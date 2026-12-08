@@ -16,11 +16,11 @@ own.
 
 *Animated demo: inventory, identify, and review. Click it for the interactive architecture diagram.*
 
-> **Status: alpha.** Package-database and language collectors, a pre-unpacked container layer
-> reader, SHA-256 hash matching, filename and binary-string heuristics, CycloneDX 1.5 / SPDX 2.3
-> export, diff, plain-language review, local index building, and a synthetic pilot corpus work
-> today. Packaged releases are next. The bundled hash index is **synthetic** and identifies
-> nothing real.
+> **Status: alpha.** [v0.1.0](https://github.com/nigamelastic/sbom-lite/releases/tag/v0.1.0) is
+> the first packaged release: package and language collectors, container layers, hash matching,
+> bounded heuristics, CycloneDX/SPDX export, diff, review, local index building, and a synthetic
+> pilot corpus. Next: a field pilot, a real licensed index, and PyPI publication. The bundled
+> hash index is **synthetic** and identifies nothing real.
 
 ---
 
@@ -181,7 +181,7 @@ The read-only guarantee is a gate for every milestone. Full detail lives in [`RO
 | **M2** Language collectors | pip, npm, gem, cargo, Go | Implemented, in review |
 | **M3** Identification | Hash matching, binary/manifest heuristics, review queue | Implemented, in review; synthetic corpus measured |
 | **M4** Exporters | CycloneDX 1.5, SPDX 2.3, diff | Implemented, in review |
-| **M5** CLI and pilot | Full CLI, docs, sample tree, pilot notes | CLI/docs done; pilot measured; release pending |
+| **M5** CLI and pilot | Full CLI, docs, sample tree, pilot notes | CLI/docs/pilot complete; v0.1.0 released |
 
 Task-level status is tracked in [`TASKS.md`](TASKS.md). Pilot numbers and their caveats are in
 [`docs/pilot.md`](docs/pilot.md).

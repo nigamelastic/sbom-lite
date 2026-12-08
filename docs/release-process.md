@@ -28,7 +28,7 @@ PyPI yet.
 ```bash
 git checkout main
 git pull --ff-only
-git tag -s vX.Y.Z -m "vX.Y.Z"
+git tag -a vX.Y.Z -m "vX.Y.Z"   # add -s if you sign tags
 git push origin vX.Y.Z
 ```
 
