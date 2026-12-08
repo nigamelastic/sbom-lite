@@ -6,4 +6,4 @@
 - Usage: read the README, ARCHITECTURE, and docs first, then open a question issue.
 
 Never paste real hostnames, paths, credentials, package hashes, or proprietary data.
-Full policy: [SUPPORT.md](https://github.com/nigamelastic/sbom-lite/blob/dev/SUPPORT.md).
+Full policy: [SUPPORT.md](https://github.com/nigamelastic/sbom-lite/blob/main/SUPPORT.md).

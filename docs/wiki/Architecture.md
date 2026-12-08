@@ -7,8 +7,8 @@ The pipeline is: **target tree → collectors → identifiers → component mode
 - The component model enforces confidence caps and evidence.
 - Exporters serialise; they never change meaning.
 
-Read the full [ARCHITECTURE.md](https://github.com/nigamelastic/sbom-lite/blob/dev/ARCHITECTURE.md)
-and the [interactive diagram](https://github.com/nigamelastic/sbom-lite/blob/dev/docs/architecture.html).
+Read the full [ARCHITECTURE.md](https://github.com/nigamelastic/sbom-lite/blob/main/ARCHITECTURE.md)
+and the [interactive diagram](https://github.com/nigamelastic/sbom-lite/blob/main/docs/architecture.html).
 
 ```text
 target tree → collectors → identifiers → Component model → CycloneDX / SPDX / review
@@ -16,4 +16,4 @@ target tree → collectors → identifiers → Component model → CycloneDX / S
              read-only guard   bundled index
 ```
 
-Key decisions are recorded in [ADRs](https://github.com/nigamelastic/sbom-lite/tree/dev/docs/adr).
+Key decisions are recorded in [ADRs](https://github.com/nigamelastic/sbom-lite/tree/main/docs/adr).

@@ -7,7 +7,8 @@ are immutable once accepted; a later ADR may supersede an earlier one.
 |---|---|---|
 | [0001](0001-read-only-runtime-guard.md) | Enforce read-only operation with a runtime guard | Accepted |
 | [0002](0002-honest-confidence.md) | Cap inferred confidence and force review below 0.7 | Accepted |
-| [0003](0003-dev-branch-and-release-flow.md) | Use `dev` as the integration branch and PR-only releases | Accepted |
+| [0003](0003-dev-branch-and-release-flow.md) | Use `dev` as the integration branch and PR-only releases | Superseded by 0004 |
+| [0004](0004-main-only-trunk.md) | Return to a `main`-only trunk with PR-only changes | Accepted |
 
 Template: copy the structure from any ADR below. Keep it to one page.
 

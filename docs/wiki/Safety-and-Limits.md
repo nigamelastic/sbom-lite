@@ -14,6 +14,6 @@ and a dedicated CI job runs the guard suite.
 Confidence is honest: inferred results stay below 1.0, carry evidence and a note, and anything
 below 0.7 is queued for review. The bundled index is synthetic.
 
-Read [docs/safety-review.md](https://github.com/nigamelastic/sbom-lite/blob/dev/docs/safety-review.md)
-and [docs/limitations.md](https://github.com/nigamelastic/sbom-lite/blob/dev/docs/limitations.md).
+Read [docs/safety-review.md](https://github.com/nigamelastic/sbom-lite/blob/main/docs/safety-review.md)
+and [docs/limitations.md](https://github.com/nigamelastic/sbom-lite/blob/main/docs/limitations.md).
 This is an inventory aid, not a certified SBOM.

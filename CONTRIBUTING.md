@@ -25,11 +25,11 @@ useful it is.
 
 1. Comment on the task or open an issue saying which task ID you are taking.
 2. Move that card's status to `[in progress]` in `TASKS.md`.
-3. Branch from `dev` as `task/T-0X-short-name`
+3. Branch from `main` as `task/T-0X-short-name`
    (for example `task/T-04-dpkg-collector`).
 4. Change only the files listed on the card. If you need more, say so in the issue first.
-5. When done, move the card to `[review]` and open a pull request **into `dev`**.
-   Releases are merged from `dev` into `main` by a maintainer; see
+5. When done, move the card to `[review]` and open a pull request **into `main`**.
+   Releases are tagged from `main` by a maintainer; see
    [`docs/branching-and-releases.md`](docs/branching-and-releases.md).
 
 Small fixes (typos, docs) do not need a task card, but they still need a pull request.

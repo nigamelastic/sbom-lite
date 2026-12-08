@@ -21,7 +21,7 @@ pull request into `docs/rfcs/`, reviewed for 14 days, and accepted by a maintain
 - Bug fixes, typo fixes, docs, tests, and fixtures.
 - A new collector inside an existing family, following the existing pattern.
 - Dependency updates that do not change the public contract.
-- Reverting a change that broke `dev`.
+- Reverting a change that broke `main`.
 
 If you are unsure, open an issue first. A maintainer will say whether an RFC is needed.
 
@@ -29,7 +29,7 @@ If you are unsure, open an issue first. A maintainer will say whether an RFC is 
 
 1. **Draft** — copy [`rfcs/0000-template.md`](rfcs/0000-template.md) to
    `docs/rfcs/0000-short-name.md`, using the next number.
-2. **Open** — pull request into `dev`, labelled `needs-design`. The pull request description
+2. **Open** — pull request into `main`, labelled `needs-design`. The pull request description
    summarises the problem; the file contains the proposal.
 3. **Review** — at least 14 days for comment. Significant objections are answered in the document,
    not only in the thread.
