@@ -1,0 +1,16 @@
+C:Q1syntheticchecksumvalue
+P:synthetic-apk-core
+V:1.0.0-r0
+A:x86_64
+L:MIT
+o:synthetic-apk-core
+m:Synthetic Maintainer <maintainer@example.invalid>
+t:1700000000
+
+C:Q1anotherchecksumvalue
+P:synthetic-apk-extra
+V:2.1.0-r1
+A:x86_64
+L:BSD-3-Clause
+o:synthetic-apk-extra
+t:1700000001

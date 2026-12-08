@@ -1,0 +1,85 @@
+# Limitations
+
+sbom-lite is an **inventory aid**, not a certified SBOM and not a compliance certificate. Read
+this before you put its output in front of an auditor, a customer, or an incident responder.
+
+---
+
+## What the output means
+
+- A component listed with confidence 1.0 came from a package database the caller declared signed.
+  sbom-lite does not verify signatures.
+- A confidence of 0.9 usually means "a package manager says this is installed". It is strong
+  evidence, not proof that the files are still on disk or unmodified.
+- A confidence of 0.95 means a file's SHA-256 matched an entry in the bundled index. The index is
+  synthetic and must be replaced for real use; matching a synthetic hash proves nothing about a
+  real system.
+- Anything with `method="inferred"` is a guess from a string, a filename, or a partial match. It
+  can be wrong in both directions: it can miss a component, and it can invent one that is not
+  there. `review` exists for exactly this reason.
+
+No output from this tool should be described as complete, certified, authoritative, or
+vulnerability-free.
+
+---
+
+## Detection gaps
+
+- **No source, no lockfile, no package database** means detection relies on heuristics, which have
+  the lowest confidence and the highest error rate.
+- **Statically linked libraries** can be invisible unless a version string survived in the binary.
+- **Stripped binaries** may contain no usable strings.
+- **Minified or bundled JavaScript** rarely preserves package names and versions.
+- **Renamed or vendored code** loses its provenance.
+- **Binary package databases.** A binary `rpmdb` is not parsed; supply a text export instead.
+  A binary file is detected and reported as skipped, never decoded as text.
+- **Ruby gemspecs** are Ruby code. sbom-lite extracts simple assignments with a regular
+  expression and does not execute them. Unusual gemspecs may be missed.
+- **Go module cache** paths are decoded from the module cache naming scheme; the cache must be
+  present on disk.
+- **Container images** are read only after the user has unpacked the layers. sbom-lite does not
+  pull images and does not call Docker, Podman, `crane`, or `skopeo`.
+- **Licences** are reported only when the package metadata contains them. Debian, for example,
+  keeps licence text in `/usr/share/doc/<pkg>/copyright`, which is not parsed yet. Missing licence
+  means "not found", not "no licence".
+
+---
+
+## Resource-limit gaps
+
+- Files larger than 8 MiB are read only up to the cap. Evidence beyond the cap is missed and the
+  file is reported as truncated.
+- Scans stop at 100,000 files by default. A scan that hits the limit is incomplete and says so.
+  The 10-minute wall-clock budget in `SPEC.md` is planned, not yet enforced; use an external
+  timeout on a very large or untrusted tree.
+- Sockets, devices, FIFOs, and symlinks that escape the scan root are skipped.
+
+---
+
+## Correctness and safety boundaries
+
+- sbom-lite does **not** modify, install, patch, or remove anything. It also cannot fix a system.
+- It does **not** check for vulnerabilities, score risk, or tell you whether a component is
+  affected by a CVE. Join its output with a vulnerability database elsewhere.
+- It does **not** verify package signatures, checksums against upstream sources, or file integrity.
+- It does **not** prove that the scanned tree is the tree that is running.
+- It does **not** upload anything and has no telemetry.
+- Redaction catches common credential shapes. It cannot catch a secret that looks like ordinary
+  text, and it cannot protect data you paste into an issue or a pull request.
+
+---
+
+## Determinism
+
+Output is deterministic for the same input tree and the same tool version, apart from optional
+timestamps. Ordering of filesystems is not guaranteed by the operating system, so sbom-lite sorts
+everything it collects. If you see two different outputs from the same tree, treat it as a bug and
+report it.
+
+---
+
+## Maturity
+
+The project is pre-1.0. Schemas, CLI flags, and the index format may change between minor
+versions. The CycloneDX and SPDX exporters target published 1.5 and 2.3 schemas respectively; a
+future schema version will be added as a new format value rather than silently changing output.

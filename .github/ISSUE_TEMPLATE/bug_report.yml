@@ -1,0 +1,64 @@
+name: Bug report
+description: Something is wrong with sbom-lite itself
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Do not report security issues here.** Use the Security tab and private reporting
+        instead. See SECURITY.md.
+
+        **Do not paste real scan output, hostnames, credentials, customer paths, or proprietary
+        file names.** Reduce the problem to a synthetic example.
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Preflight
+      options:
+        - label: I have read CONTRIBUTING.md and SECURITY.md.
+          required: true
+        - label: This is not a security issue.
+          required: true
+        - label: I have removed real data from everything below.
+          required: true
+  - type: input
+    id: version
+    attributes:
+      label: sbom-lite version or commit
+      placeholder: "0.1.0 / commit abc1234"
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: "Python 3.12.4, Ubuntu 24.04, x86_64"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Smallest synthetic tree or command that shows the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behaviour
+      description: Include the traceback or output, with sensitive values redacted.
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else
+      description: Related task ID, logs, or a minimal fixture if you have one.
+    validations:
+      required: false

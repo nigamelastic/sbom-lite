@@ -1,0 +1,212 @@
+"""End-to-end CLI tests.
+
+These exercise the full path: collect, export, write, and read back. The read-only guard runs
+inside ``scan`` itself, so a regression in the guard shows up here as a failed exit code.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from typer.testing import CliRunner
+
+from sbom_lite.cli import app
+from sbom_lite.exporters.cyclonedx import render_cyclonedx
+from sbom_lite.models import Component, Evidence, Method
+
+runner = CliRunner()
+
+FIXTURES = Path(__file__).resolve().parent / "fixtures"
+TARGET = FIXTURES / "linux" / "combined"
+
+
+def inferred_component() -> Component:
+    return Component(
+        name="synthetic-inferred",
+        version="2.0",
+        confidence=0.3,
+        method=Method.INFERRED,
+        evidence=[Evidence(type="file", path="opt/bin/app", offset=128)],
+        notes="guessed from a version string in a binary",
+    )
+
+
+def test_scan_writes_cyclonedx(tmp_path: Path) -> None:
+    output = tmp_path / "bom.json"
+
+    result = runner.invoke(app, ["scan", str(TARGET), "--out", str(output)])
+
+    assert result.exit_code == 0, result.output
+    payload = json.loads(output.read_text(encoding="utf-8"))
+    assert payload["specVersion"] == "1.5"
+    assert len(payload["components"]) == 8
+
+
+def test_scan_prints_to_stdout_without_out() -> None:
+    result = runner.invoke(app, ["scan", str(TARGET), "--no-timestamps"])
+
+    assert result.exit_code == 0, result.output
+    assert '"bomFormat": "CycloneDX"' in result.output
+
+
+def test_scan_supports_spdx(tmp_path: Path) -> None:
+    output = tmp_path / "sbom.spdx.json"
+
+    result = runner.invoke(
+        app,
+        ["scan", str(TARGET), "--format", "spdx", "--out", str(output), "--no-timestamps"],
+    )
+
+    assert result.exit_code == 0, result.output
+    payload = json.loads(output.read_text(encoding="utf-8"))
+    assert payload["spdxVersion"] == "SPDX-2.3"
+    assert payload["creationInfo"]["created"] == "1970-01-01T00:00:00Z"
+
+
+def test_scan_timestamps_are_opt_out(tmp_path: Path) -> None:
+    output = tmp_path / "bom.json"
+
+    result = runner.invoke(app, ["scan", str(TARGET), "--out", str(output)])
+
+    assert result.exit_code == 0, result.output
+    payload = json.loads(output.read_text(encoding="utf-8"))
+    assert "timestamp" in payload["metadata"]
+
+
+def test_scan_rejects_unknown_format(tmp_path: Path) -> None:
+    result = runner.invoke(app, ["scan", str(TARGET), "--format", "xml"])
+
+    assert result.exit_code == 2
+    assert "unsupported format" in result.output
+
+
+def test_scan_rejects_network_flag() -> None:
+    result = runner.invoke(app, ["scan", str(TARGET), "--allow-network"])
+
+    assert result.exit_code == 2
+    assert "network enrichment is not implemented" in result.output
+
+
+def test_scan_missing_target_is_a_read_error() -> None:
+    result = runner.invoke(app, ["scan", "/nonexistent/sbom-lite-target"])
+
+    assert result.exit_code == 1
+    assert "not a readable directory" in result.output
+
+
+def test_scan_refuses_output_inside_target(tmp_path: Path) -> None:
+    target = tmp_path / "target"
+    target.mkdir()
+    (target / "app.txt").write_text("synthetic", encoding="utf-8")
+    output = target / "sbom.json"
+
+    result = runner.invoke(app, ["scan", str(target), "--out", str(output)])
+
+    assert result.exit_code == 3
+    assert "refusing an unsafe write" in result.output
+    assert not output.exists()
+
+
+def test_scan_with_diff_reports_changes(tmp_path: Path) -> None:
+    previous = tmp_path / "previous.json"
+    previous.write_text(
+        render_cyclonedx(
+            [
+                Component(
+                    name="synthetic-core",
+                    version="0.0.1",
+                    package_type="deb",
+                    confidence=0.9,
+                    method=Method.PACKAGE_DB,
+                    evidence=[Evidence(type="file", path="var/lib/dpkg/status", line=1)],
+                )
+            ]
+        ),
+        encoding="utf-8",
+    )
+    output = tmp_path / "bom.json"
+
+    result = runner.invoke(
+        app, ["scan", str(TARGET), "--out", str(output), "--diff", str(previous)]
+    )
+
+    assert result.exit_code == 0, result.output
+    assert "diff:" in result.output
+
+
+def test_scan_with_diff_requires_out() -> None:
+    result = runner.invoke(app, ["scan", str(TARGET), "--diff", "previous.json"])
+
+    assert result.exit_code == 2
+    assert "--diff needs a new SBOM" in result.output
+
+
+def test_review_explains_low_confidence_items(tmp_path: Path) -> None:
+    path = tmp_path / "bom.json"
+    path.write_text(render_cyclonedx([inferred_component()]), encoding="utf-8")
+
+    result = runner.invoke(app, ["review", str(path)])
+
+    assert result.exit_code == 0, result.output
+    assert "need a human" in result.output
+    assert "guessed from a version string" in result.output
+    assert "How to verify" in result.output
+
+
+def test_review_says_nothing_when_everything_is_confirmed(tmp_path: Path) -> None:
+    path = tmp_path / "bom.json"
+    confirmed = Component(
+        name="synthetic-core",
+        version="1.0.0",
+        package_type="deb",
+        confidence=0.9,
+        method=Method.PACKAGE_DB,
+        evidence=[Evidence(type="file", path="var/lib/dpkg/status", line=1)],
+    )
+    path.write_text(render_cyclonedx([confirmed]), encoding="utf-8")
+
+    result = runner.invoke(app, ["review", str(path)])
+
+    assert result.exit_code == 0, result.output
+    assert "Nothing needs review" in result.output
+
+
+def test_review_rejects_unrecognised_file(tmp_path: Path) -> None:
+    path = tmp_path / "unknown.json"
+    path.write_text("{}", encoding="utf-8")
+
+    result = runner.invoke(app, ["review", str(path)])
+
+    assert result.exit_code == 2
+    assert "unrecognised SBOM format" in result.output
+
+
+def test_diff_command(tmp_path: Path) -> None:
+    before = tmp_path / "before.json"
+    after = tmp_path / "after.json"
+    base = Component(
+        name="synthetic-core",
+        version="1.0.0",
+        package_type="deb",
+        confidence=0.9,
+        method=Method.PACKAGE_DB,
+        evidence=[Evidence(type="file", path="var/lib/dpkg/status", line=1)],
+    )
+    before.write_text(render_cyclonedx([base]), encoding="utf-8")
+    after.write_text(
+        render_cyclonedx([base.model_copy(update={"version": "1.1.0"})]), encoding="utf-8"
+    )
+
+    result = runner.invoke(app, ["diff", str(before), str(after)])
+
+    assert result.exit_code == 0, result.output
+    assert "1 changed" in result.output
+    assert "1.0.0 -> 1.1.0" in result.output
+
+
+def test_version_flag() -> None:
+    result = runner.invoke(app, ["--version"])
+
+    assert result.exit_code == 0
+    assert "sbom-lite" in result.output

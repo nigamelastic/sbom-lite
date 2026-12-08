@@ -1,0 +1,205 @@
+# sbom-lite
+
+**Know what's inside, even without the source code.**
+
+`sbom-lite` is a **read-only** SBOM generator for the long tail of software: bespoke applications,
+legacy installs, and vendor binaries that have no source code, no lockfile, and no SBOM of their
+own.
+
+[![CI](https://github.com/nigamelastic/sbom-lite/actions/workflows/ci.yml/badge.svg)](https://github.com/nigamelastic/sbom-lite/actions/workflows/ci.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](pyproject.toml)
+[![Status: alpha](https://img.shields.io/badge/status-alpha-orange.svg)](ROADMAP.md)
+
+> **Status: alpha.** Package-database and language collectors, CycloneDX 1.5 / SPDX 2.3 export,
+> diff, and plain-language review work today. Binary heuristics and container layers are the next
+> milestone. The bundled hash index is **synthetic** and identifies nothing real.
+
+---
+
+## Why this exists
+
+Small organizations depend on sector-specific and bespoke software that sits outside modern
+security tooling. It has no source tree, no package manifest, and no SBOM, so scanners cannot see
+inside it. When one of those systems is compromised, it can become a trusted stepping stone into a
+larger supply chain.
+
+`sbom-lite` makes that invisible software visible without asking for source code, install rights,
+or network access. It follows the spirit of the [NTIA SBOM minimum elements](https://www.ntia.gov/report/2021/minimum-elements-software-bill-materials-sbom)
+and emits standard [CycloneDX](https://cyclonedx.org/) and [SPDX](https://spdx.dev/) documents.
+
+---
+
+## What it does
+
+| Capability | Detail |
+|---|---|
+| System packages | dpkg (`var/lib/dpkg/status`), apk (`lib/apk/db/installed`), RPM text exports |
+| Language packages | pip, npm (including scoped), Ruby gemspecs, `Cargo.lock`, `go.mod`, Go module cache |
+| Identification | SHA-256 hash index (bundled index is synthetic), bounded binary-string heuristics |
+| Output | CycloneDX 1.5 JSON, SPDX 2.3 JSON |
+| Confidence | Every component carries `confidence`, `method`, and an evidence pointer |
+| Review | `sbom-lite review` explains low-confidence guesses in plain language |
+| Change tracking | `sbom-lite diff` reports added, removed, and changed components |
+| Reproducibility | `--no-timestamps` produces byte-identical output for the same tree |
+
+### Design principles
+
+1. **Read-only.** Nothing on the target is created, modified, renamed, chmod'ed, or deleted.
+   Enforced by a runtime guard and a test suite that fails on any write attempt.
+2. **Honest confidence.** A guess is never presented as a fact. Anything inferred gets
+   `method="inferred"`, confidence below `1.0`, evidence, and a plain-language note.
+3. **Offline by default.** There is no network code in the default path and no telemetry.
+4. **Bounded.** 8 MiB per file and 100,000 files per scan. Skipped and truncated files are
+   reported, never silently ignored.
+5. **Deterministic.** The same tree produces the same bytes, apart from an optional timestamp.
+
+### What it deliberately does not do
+
+- No modifications, installs, patches, or removals on the target.
+- No exploitation, network scanning, uploads, or telemetry.
+- No calling Docker, `rpm`, `dpkg`, `pip`, `npm`, `gem`, `cargo`, or `go`.
+- No claim that the output is a certified SBOM or that an inference is certain.
+
+---
+
+## Quickstart
+
+Requires **Python 3.12+**.
+
+```bash
+git clone https://github.com/nigamelastic/sbom-lite.git
+cd sbom-lite
+python -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+
+# Inventory the synthetic fixture tree.
+sbom-lite scan tests/fixtures/linux/combined --out /tmp/bom.json --no-timestamps
+
+# Explain anything that was guessed.
+sbom-lite review /tmp/bom.json
+
+# Compare two scans.
+sbom-lite diff /tmp/previous.json /tmp/bom.json
+```
+
+`scan` prints to stdout when `--out` is omitted. The output file must be **outside** the scanned
+tree; asking to write inside it fails safely with exit code `3`.
+
+### Commands
+
+```text
+sbom-lite scan PATH [--format cyclonedx|spdx] [--out FILE] [--diff PREVIOUS] [--no-timestamps]
+sbom-lite review FILE
+sbom-lite diff PREVIOUS CURRENT
+```
+
+| Exit code | Meaning |
+|---|---|
+| `0` | Success |
+| `1` | Permission or read error |
+| `2` | Invalid format or usage |
+| `3` | Unsafe path attempt (for example, output inside the scan root) |
+
+---
+
+## Safety model
+
+Three layers enforce the read-only guarantee:
+
+1. **Code shape** — collectors use bounded read helpers only; exporters write once, to a path you
+   choose.
+2. **Runtime guard** — `sbom_lite.safety.read_guard` patches write-capable `os`, `pathlib`, and
+   `io` functions, plus `subprocess.Popen` and `os.system`, and raises on any attempt. The output
+   file is allowlisted; the scan root is always protected.
+3. **Tests and CI** — every collector test runs under the guard, and a dedicated CI job runs the
+   guard suite so it cannot be silently skipped.
+
+Credential-shaped strings are redacted before evidence or notes are stored. The full threat model
+and known gaps are in [`docs/safety-review.md`](docs/safety-review.md); what the output does and
+does not mean is in [`docs/limitations.md`](docs/limitations.md).
+
+---
+
+## Architecture
+
+![sbom-lite architecture](docs/architecture.svg)
+
+The short version: collectors observe a tree, identifiers decide identity from evidence, the
+component model enforces honesty rules, and exporters serialise without changing meaning. See
+[`ARCHITECTURE.md`](ARCHITECTURE.md) for the module map, data flow, guard design, and extension
+guide.
+
+---
+
+## Roadmap
+
+The read-only guarantee is a gate for every milestone. Full detail lives in [`ROADMAP.md`](ROADMAP.md).
+
+| Milestone | Scope | State |
+|---|---|---|
+| **M0** Foundation | Package, CI, read-only guard, component model, synthetic index | Implemented, in review |
+| **M1** System collectors | dpkg/rpm/apk, container layer reader | Collectors implemented; container planned |
+| **M2** Language collectors | pip, npm, gem, cargo, Go | Implemented, in review |
+| **M3** Identification | Hash matching, binary/manifest heuristics, review queue | Hash matching planned; review view implemented |
+| **M4** Exporters | CycloneDX 1.5, SPDX 2.3, diff | Implemented, in review |
+| **M5** CLI and pilot | Full CLI, docs, sample tree, pilot notes | `scan`/`review`/`diff` implemented; `index build` and pilot pending |
+
+Task-level status is tracked in [`TASKS.md`](TASKS.md).
+
+---
+
+## Project layout
+
+```text
+src/sbom_lite/
+├── cli.py              # scan, review, diff
+├── models.py           # Component + Evidence contract and honesty rules
+├── safefs.py           # bounded reads, root containment, safe walk
+├── redact.py           # credential redaction
+├── indexer.py          # bundled index loader and lookup
+├── review.py           # plain-language review view
+├── safety/             # read-only runtime guard
+├── collectors/         # dpkg/rpm/apk, pip/npm/gem/cargo/go, container (planned)
+├── identifiers/        # hash and heuristic identification (planned)
+├── exporters/          # CycloneDX, SPDX, diff
+└── data/               # synthetic, versioned component index
+tests/                  # unit, fixture, guard, exporter, CLI and E2E tests
+docs/                   # safety review, limitations, architecture diagram
+```
+
+---
+
+## Development
+
+```bash
+pip install -e ".[dev]"
+ruff check src tests
+ruff format --check src tests
+mypy --strict src
+bandit -c pyproject.toml -r src
+pytest -q --cov --cov-report=term-missing
+```
+
+The suite runs offline. Collector fixtures are synthetic; no real credentials, hostnames, package
+hashes, or proprietary binaries belong in this repository.
+
+---
+
+## Contributing
+
+Read [`AGENTS.md`](AGENTS.md) and [`CONTRIBUTING.md`](CONTRIBUTING.md), then claim one task from
+[`TASKS.md`](TASKS.md). The read-only guarantee is not negotiable.
+
+- [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) — how we treat each other
+- [`SECURITY.md`](SECURITY.md) — private vulnerability reporting, never a public issue
+- [`GOVERNANCE.md`](GOVERNANCE.md) — decision-making and maintainership
+- [`CHANGELOG.md`](CHANGELOG.md) — what changed
+
+---
+
+## License
+
+[Apache-2.0](LICENSE). Bundled index data is synthetic; real index data must record its origin
+and licence in [`src/sbom_lite/data/LICENSES.md`](src/sbom_lite/data/LICENSES.md).

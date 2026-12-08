@@ -1,0 +1,32 @@
+Package: synthetic-core
+Status: install ok installed
+Priority: optional
+Section: utils
+Installed-Size: 120
+Maintainer: Synthetic Maintainer <maintainer@example.invalid>
+Architecture: amd64
+Version: 1.4.2
+License: MIT
+Description: Synthetic core package
+ A multi-line description continuation that must not be mistaken
+ for a new field.
+
+Package: synthetic-tools
+Status: install ok installed
+Priority: optional
+Architecture: amd64
+Version: 0.9.0-1
+Description: Synthetic tools package with no licence field
+
+Package: synthetic-removed
+Status: deinstall ok config-files
+Architecture: amd64
+Version: 2.0.0
+Description: Removed package that must be skipped
+
+Package: synthetic-lib
+Status: install ok installed
+Architecture: arm64
+Version: 3.1.4
+License: Apache-2.0
+Description: Synthetic library package

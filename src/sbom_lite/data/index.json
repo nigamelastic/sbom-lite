@@ -1,0 +1,148 @@
+{
+  "entries": [
+    {
+      "license": "ISC",
+      "name": "libsynthetic-iota",
+      "purl": "pkg:generic/libsynthetic-iota@4.0.0",
+      "sha256": "09151da5d32010da3fd762d83ab8f1463e2f96a79c41a12b26a07f838ef9591c",
+      "version": "4.0.0"
+    },
+    {
+      "license": "MIT",
+      "name": "libsynthetic-sigma",
+      "purl": "pkg:generic/libsynthetic-sigma@2.6.0",
+      "sha256": "17d9fd47e316195d81363d65455dfb23733fd1dab26de2424704fcf35d92750d",
+      "version": "2.6.0"
+    },
+    {
+      "license": "Apache-2.0",
+      "name": "libsynthetic-beta",
+      "purl": "pkg:generic/libsynthetic-beta@1.2.3",
+      "sha256": "2ee8277e3d9707e4183d8eefe5d5b0da52951e86ec944ea56b8e6841aff0d63f",
+      "version": "1.2.3"
+    },
+    {
+      "license": "MPL-2.0",
+      "name": "libsynthetic-epsilon",
+      "purl": "pkg:generic/libsynthetic-epsilon@3.1.4",
+      "sha256": "3876dd87ed3d12fdf510bc45a3144cb49d4c377d918a625f7b6fdbfa6aa54c75",
+      "version": "3.1.4"
+    },
+    {
+      "license": "BSD-3-Clause",
+      "name": "libsynthetic-mu",
+      "purl": "pkg:generic/libsynthetic-mu@0.2.0",
+      "sha256": "4aad2424096cf5e541e2db192b4ce673d9169995973d257cea6e2543ac076c82",
+      "version": "0.2.0"
+    },
+    {
+      "license": "BSD-3-Clause",
+      "name": "libsynthetic-upsilon",
+      "purl": "pkg:generic/libsynthetic-upsilon@0.0.1",
+      "sha256": "64476cc834b58671063772ede08a8d66239aef7398ccf3ad5c0c81e49668e73d",
+      "version": "0.0.1"
+    },
+    {
+      "license": "Apache-2.0",
+      "name": "libsynthetic-tau",
+      "purl": "pkg:generic/libsynthetic-tau@1.9.0",
+      "sha256": "747f229a91a3f9dba28b11a072cb11c575b032a74414db20ba58b2bafcb33167",
+      "version": "1.9.0"
+    },
+    {
+      "license": "BSD-3-Clause",
+      "name": "libsynthetic-pi",
+      "purl": "pkg:generic/libsynthetic-pi@3.1.4",
+      "sha256": "8133ecdba10af83572c62c90ceef17dc4bbcdfd8c715a32fc26a70e81513a8c6",
+      "version": "3.1.4"
+    },
+    {
+      "license": "BSD-3-Clause",
+      "name": "libsynthetic-theta",
+      "purl": "pkg:generic/libsynthetic-theta@0.9.9",
+      "sha256": "88ebd75f0009617d2717e0c8b5fc333901298fb779058856a76a9d5d3a9c48d0",
+      "version": "0.9.9"
+    },
+    {
+      "license": "MIT",
+      "name": "libsynthetic-kappa",
+      "purl": "pkg:generic/libsynthetic-kappa@1.5.0",
+      "sha256": "89a09916722b1061a3912eefccbae616ac9ac2f3644a273e1453ec906d91b51d",
+      "version": "1.5.0"
+    },
+    {
+      "license": "Apache-2.0",
+      "name": "libsynthetic-lambda",
+      "purl": "pkg:generic/libsynthetic-lambda@2.3.4",
+      "sha256": "89a0f0dd7e65ac536320247e8a59f2cee5a49f6b3dd2bf0cc778885562d7ec91",
+      "version": "2.3.4"
+    },
+    {
+      "license": "MIT",
+      "name": "libsynthetic-alpha",
+      "purl": "pkg:generic/libsynthetic-alpha@0.1.0",
+      "sha256": "9406bee28a93653d32c43a563839022c5431d601922ffe66ce2efdf598afc733",
+      "version": "0.1.0"
+    },
+    {
+      "license": "MIT",
+      "name": "libsynthetic-zeta",
+      "purl": "pkg:generic/libsynthetic-zeta@1.0.0",
+      "sha256": "95268c99d1c13f35073cce854330edb52a5f0d6fdc4fb84bd9ed8840b393f08b",
+      "version": "1.0.0"
+    },
+    {
+      "license": "Apache-2.0",
+      "name": "libsynthetic-omicron",
+      "purl": "pkg:generic/libsynthetic-omicron@5.0.0",
+      "sha256": "a731648afce82a2dd5bd0f273f8fc5a53eb156f03786276818b8caf6dcd6d4f0",
+      "version": "5.0.0"
+    },
+    {
+      "license": "ISC",
+      "name": "libsynthetic-delta",
+      "purl": "pkg:generic/libsynthetic-delta@0.4.2",
+      "sha256": "a7713396c05b3d32e7c9cb210adac16ea2fead0e87b477e8ed1f2a94824de1f3",
+      "version": "0.4.2"
+    },
+    {
+      "license": "Apache-2.0",
+      "name": "libsynthetic-eta",
+      "purl": "pkg:generic/libsynthetic-eta@2.2.1",
+      "sha256": "adaa07a343fdb24442dea9e1d5ba31e1184b884ba216693b54c52a725186e254",
+      "version": "2.2.1"
+    },
+    {
+      "license": "ISC",
+      "name": "libsynthetic-rho",
+      "purl": "pkg:generic/libsynthetic-rho@0.7.2",
+      "sha256": "bd2d01622b58a44fda2b23b1f3e19e904ede4159038323fec2eea8fc2f66cec5",
+      "version": "0.7.2"
+    },
+    {
+      "license": "BSD-3-Clause",
+      "name": "libsynthetic-gamma",
+      "purl": "pkg:generic/libsynthetic-gamma@2.0.0",
+      "sha256": "bf739fe7003810f8df00a50cbadb286d840db170205f465ba0b38e286fb763a9",
+      "version": "2.0.0"
+    },
+    {
+      "license": "MIT",
+      "name": "libsynthetic-xi",
+      "purl": "pkg:generic/libsynthetic-xi@1.1.1",
+      "sha256": "d662441df88e8a0167d458ab44ba7a27ce263b96c013ad7515aa309a85864be4",
+      "version": "1.1.1"
+    },
+    {
+      "license": "ISC",
+      "name": "libsynthetic-nu",
+      "purl": "pkg:generic/libsynthetic-nu@3.3.3",
+      "sha256": "db1dbb58d7c8d46f8e6b09df7ae427f32aa807c22638bfc615e49afe183c74d8",
+      "version": "3.3.3"
+    }
+  ],
+  "generated_by": "tools/generate_synthetic_index.py",
+  "index_version": "1.0.0",
+  "schema_version": 1,
+  "synthetic": true
+}

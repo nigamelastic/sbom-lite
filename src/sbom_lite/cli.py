@@ -1,0 +1,226 @@
+"""Command-line interface for sbom-lite.
+
+Exit codes, matching ``SPEC.md`` §8:
+
+* ``0`` success
+* ``1`` permission or read error
+* ``2`` invalid format or usage
+* ``3`` unsafe path attempt (for example, asking to write the SBOM inside the scanned tree)
+"""
+
+from __future__ import annotations
+
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Annotated
+
+import typer
+
+from sbom_lite import __version__
+from sbom_lite.collectors import (
+    CollectorResult,
+    collect_languages,
+    collect_linux,
+    dedupe_components,
+)
+from sbom_lite.exporters.cyclonedx import render_cyclonedx
+from sbom_lite.exporters.diff import SbomFormatError, diff_files
+from sbom_lite.exporters.spdx import render_spdx
+from sbom_lite.redact import redact
+from sbom_lite.review import load_review_items, render_review
+from sbom_lite.safety.read_guard import ReadOnlyViolation, read_only_guard
+
+EXIT_OK = 0
+EXIT_READ_ERROR = 1
+EXIT_USAGE = 2
+EXIT_UNSAFE_PATH = 3
+
+_FORMATS = frozenset({"cyclonedx", "spdx"})
+
+app = typer.Typer(
+    add_completion=False,
+    no_args_is_help=False,
+    invoke_without_command=True,
+    help="Read-only SBOM generation for software without source, build files, or an SBOM.",
+)
+
+
+def _collect(root: Path) -> CollectorResult:
+    merged = CollectorResult(source="scan")
+    merged.extend(collect_linux(root))
+    merged.extend(collect_languages(root))
+    merged.components = dedupe_components(merged.components)
+    return merged
+
+
+def _report_summary(result: CollectorResult) -> None:
+    if result.truncated:
+        typer.echo(
+            f"warning: {len(result.truncated)} file(s) were truncated at the 8 MiB read limit",
+            err=True,
+        )
+    if result.skipped:
+        typer.echo(f"note: {len(result.skipped)} path(s) were skipped", err=True)
+    for warning in result.warnings:
+        typer.echo(f"warning: {redact(warning)}", err=True)
+
+
+@app.callback()
+def main(
+    ctx: typer.Context,
+    version: Annotated[
+        bool,
+        typer.Option("--version", help="Show the version and exit.", is_eager=True),
+    ] = False,
+) -> None:
+    """sbom-lite: know what's inside, even without the source code."""
+    if version:
+        typer.echo(f"sbom-lite {__version__}")
+        raise typer.Exit(EXIT_OK)
+    if ctx.invoked_subcommand is None:
+        typer.echo(ctx.get_help())
+        raise typer.Exit(EXIT_USAGE)
+
+
+@app.command()
+def scan(
+    path: Annotated[Path, typer.Argument(help="Root of the tree to inventory.")],
+    output_format: Annotated[
+        str,
+        typer.Option("--format", "-f", help="Output format: cyclonedx or spdx."),
+    ] = "cyclonedx",
+    out: Annotated[
+        Path | None,
+        typer.Option("--out", "-o", help="Write the SBOM here. Omit to print to stdout."),
+    ] = None,
+    diff: Annotated[
+        Path | None,
+        typer.Option("--diff", help="Compare against a previous SBOM and report changes."),
+    ] = None,
+    no_timestamps: Annotated[
+        bool,
+        typer.Option("--no-timestamps", help="Omit scan time for reproducible output."),
+    ] = False,
+    allow_network: Annotated[
+        bool,
+        typer.Option(
+            "--allow-network",
+            help="Reserved for opt-in enrichment. Not implemented in this version.",
+        ),
+    ] = False,
+) -> None:
+    """Inventory a filesystem tree and export an SBOM."""
+    normalised_format = output_format.strip().lower()
+    if normalised_format not in _FORMATS:
+        typer.echo(
+            f"error: unsupported format {output_format!r}; choose cyclonedx or spdx",
+            err=True,
+        )
+        raise typer.Exit(EXIT_USAGE)
+    if allow_network:
+        typer.echo(
+            "error: network enrichment is not implemented; sbom-lite never uses the network "
+            "in this version",
+            err=True,
+        )
+        raise typer.Exit(EXIT_USAGE)
+
+    root = path.resolve()
+    if not root.is_dir():
+        typer.echo(f"error: scan target is not a readable directory: {path}", err=True)
+        raise typer.Exit(EXIT_READ_ERROR)
+    if diff is not None and out is None:
+        typer.echo(
+            "error: --diff needs a new SBOM to compare, so pass --out as well",
+            err=True,
+        )
+        raise typer.Exit(EXIT_USAGE)
+
+    output = out.resolve() if out is not None else None
+    timestamp = None if no_timestamps else datetime.now(UTC)
+
+    try:
+        with read_only_guard(
+            allowed_writes=[output] if output is not None else [],
+            protected_roots=[root],
+        ):
+            result = _collect(root)
+            if normalised_format == "cyclonedx":
+                rendered = render_cyclonedx(result.components, timestamp=timestamp)
+            else:
+                rendered = render_spdx(result.components, timestamp=timestamp)
+
+            if output is None:
+                typer.echo(rendered, nl=False)
+            else:
+                output.write_text(rendered, encoding="utf-8")
+
+            if diff is not None:
+                changes = diff_files(diff, output) if output is not None else None
+                if changes is not None:
+                    typer.echo(f"diff: {changes.summary()}", err=True)
+    except ReadOnlyViolation as exc:
+        typer.echo(
+            f"error: refusing an unsafe write: {exc}. The SBOM output must be outside the "
+            f"scanned tree.",
+            err=True,
+        )
+        raise typer.Exit(EXIT_UNSAFE_PATH) from exc
+    except SbomFormatError as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(EXIT_USAGE) from exc
+    except OSError as exc:
+        typer.echo(f"error: could not complete the scan: {exc}", err=True)
+        raise typer.Exit(EXIT_READ_ERROR) from exc
+
+    _report_summary(result)
+    if output is not None:
+        typer.echo(f"wrote {output}", err=True)
+
+
+@app.command()
+def review(
+    sbom: Annotated[Path, typer.Argument(help="CycloneDX or SPDX JSON file to review.")],
+) -> None:
+    """Explain low-confidence components in plain language."""
+    try:
+        items = load_review_items(sbom)
+    except SbomFormatError as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(EXIT_USAGE) from exc
+    except OSError as exc:
+        typer.echo(f"error: could not read {sbom}: {exc}", err=True)
+        raise typer.Exit(EXIT_READ_ERROR) from exc
+
+    typer.echo(render_review(items), nl=False)
+
+
+@app.command("diff")
+def diff_command(
+    previous: Annotated[Path, typer.Argument(help="Older SBOM.")],
+    current: Annotated[Path, typer.Argument(help="Newer SBOM.")],
+) -> None:
+    """Compare two SBOMs and list added, removed, and changed components."""
+    try:
+        result = diff_files(previous, current)
+    except SbomFormatError as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(EXIT_USAGE) from exc
+    except OSError as exc:
+        typer.echo(f"error: could not read an SBOM: {exc}", err=True)
+        raise typer.Exit(EXIT_READ_ERROR) from exc
+
+    typer.echo(result.summary())
+    for item in result.added:
+        typer.echo(f"  + {item.name} {item.version or '(unknown version)'}")
+    for item in result.removed:
+        typer.echo(f"  - {item.name} {item.version or '(unknown version)'}")
+    for change in result.changed:
+        typer.echo(
+            f"  ~ {change.after.name} {change.before.version or '(unknown)'} -> "
+            f"{change.after.version or '(unknown)'}"
+        )
+
+
+if __name__ == "__main__":  # pragma: no cover - exercised through the console script tests
+    app()

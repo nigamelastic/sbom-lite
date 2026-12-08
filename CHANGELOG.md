@@ -1,0 +1,32 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project aims to follow
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+
+- Project scaffolding: Apache-2.0 licence, contribution guide, code of conduct, security policy,
+  governance notes, issue and pull request templates, and CI.
+- `sbom_lite.safety.read_guard`: a runtime guard that raises on filesystem writes and process
+  execution, with an allowlist for the SBOM output file. Enforced in tests.
+- `sbom_lite.models`: `Component` and `Evidence` models with confidence bounds, automatic
+  `needs_review` flagging below 0.7, and deterministic purl generation.
+- `sbom_lite.redact`: redaction of credentials and private keys before anything is stored.
+- `sbom_lite.indexer`: loader and lookup for the bundled, versioned, synthetic component index.
+- Bundled synthetic index with 20 obviously fake components and provenance notes.
+- `sbom_lite.safefs`: bounded reads, root-containment checks, and a deterministic walk that
+  skips sockets, devices, FIFOs, and escaping symlinks.
+- dpkg, apk, and rpm (text export) collectors with synthetic fixture trees.
+- pip, npm, gem, Cargo.lock, `go.mod`, and Go module-cache collectors. Ruby gemspecs and Go cache
+  directories are parsed textually and marked `inferred`.
+- CycloneDX 1.5 and SPDX 2.3 JSON exporters with deterministic output, confidence/evidence
+  properties, and optional timestamps.
+- SBOM diffing for CycloneDX and SPDX files.
+- `scan`, `review`, and `diff` CLI commands with documented exit codes and an end-to-end test.
+- `docs/safety-review.md` and `docs/limitations.md` describing the safety model and the honest
+  limits of the output.
+
+[Unreleased]: https://github.com/nigamelastic/sbom-lite/compare/main...HEAD

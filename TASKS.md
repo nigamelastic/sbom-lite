@@ -1,0 +1,173 @@
+# TASKS.md — sbom-lite
+
+Claim one card. **Read-only guarantee applies to every task.** Status: `[planned]` → `[in progress]` → `[review]` → `[done]`.
+
+---
+
+## T-01 — Bootstrap, read-only guard, CI `[review]`
+
+**Steps**
+1. `pyproject.toml`: Python ≥3.12, typer, pydantic v2; dev extras pytest, ruff, mypy, bandit, pip-audit.
+2. `tests/conftest.py`: fixture `assert_read_only` monkeypatching `pathlib.Path.write_text/write_bytes/mkdir/unlink`, `os.mkdir/os.remove/os.chmod/os.chown/os.symlink`, and `subprocess.Popen` to raise on any call during collector tests.
+3. CI workflow: ruff, format check, mypy, pytest, bandit.
+4. Trivial smoke test proving the guard fires when a write is attempted.
+
+**Acceptance criteria**
+- Guard demonstrably raises on a write attempt.
+- Clean install and all checks pass.
+
+**Files:** as listed. **Estimate:** 2 h. **Depends on:** none.
+
+---
+
+## T-02 — Component model `[review]`
+
+**Steps**
+1. `models.py`: `Component` per SPEC §5, `Evidence` model, `Method` enum.
+2. Validators: confidence 0.0–1.0, `needs_review` auto-true when confidence < 0.7, `notes` non-empty for inferred.
+3. Deterministic `purl` builder from name/version/type.
+4. Tests for bounds, auto-review, purl generation.
+
+**Acceptance criteria**
+- All SPEC §5 fields present and validated.
+- Inferred components cannot have confidence 1.0.
+
+**Files:** `models.py`, tests. **Estimate:** 2 h. **Depends on:** T-01.
+
+---
+
+## T-03 — Bundled synthetic index `[review]`
+
+**Steps**
+1. `index/index.json` with 20 synthetic components (name, version, sha256, purl, license).
+2. `index/VERSION`, `index/LICENSES.md` explaining all data is synthetic and how to replace it.
+3. `indexer.py`: `load_index(path)`, `lookup(sha256)`, `lookup_many(hashes)`.
+4. Tests: exact match, miss, duplicate hash handling, malformed index error.
+
+**Acceptance criteria**
+- No real component hashes or copyrighted data in the index.
+- Deterministic ordering of results.
+
+**Files:** `index/`, `indexer.py`, tests. **Estimate:** 2 h. **Depends on:** T-02.
+
+---
+
+## T-04 — dpkg / rpm / apk collectors `[review]`
+
+**Steps**
+1. `collectors/linux.py`: parse synthetic fixture trees for `/var/lib/dpkg/status`, `/var/lib/rpm/`, `/lib/apk/db/installed`.
+2. Mark signed DB entries confidence 1.0, unsigned 0.9, method `package_db`.
+3. Handle absent files gracefully.
+4. Synthetic fixtures with 3–5 packages each.
+
+**Acceptance criteria**
+- Correct names, versions, licenses from fixtures.
+- Read-only guard passes for every collector.
+- Missing DB returns empty list, no error.
+
+**Files:** `collectors/linux.py`, fixtures, tests. **Estimate:** 3 h. **Depends on:** T-02.
+
+---
+
+## T-05 — Language package collectors `[review]`
+
+**Steps**
+1. `collectors/languages.py`: pip (`*.dist-info/METADATA`), npm (`node_modules/*/package.json`), gem (`specifications/*.gemspec`), cargo (`Cargo.lock`), Go (`go.mod` + module cache dirs).
+2. Never execute package managers. Parse files only.
+3. Synthetic fixture tree with all five ecosystems.
+4. Tests for each, including missing/partial metadata.
+
+**Acceptance criteria**
+- All five ecosystems produce Components with correct versions.
+- Zero subprocess calls.
+- Read-only guard passes.
+
+**Files:** `collectors/languages.py`, fixtures, tests. **Estimate:** 4 h. **Depends on:** T-02.
+
+---
+
+## T-06 — Heuristics and inference `[planned]`
+
+**Steps**
+1. `identifiers/heuristics.py`: hash lookup against bundled index; binary string extraction for `name-version` patterns; manifest filename/version inference.
+2. Every heuristic result: `method="inferred"`, confidence 0.2–0.8, evidence pointer with file path and offset/line, plain-language note.
+3. Bound reads at 8 MiB; count skipped large files.
+4. Redact credential-looking strings before storing evidence.
+5. Tests for a synthetic binary-like file with embedded version strings and a fake secret.
+
+**Acceptance criteria**
+- No heuristic result has confidence 1.0.
+- Fake secret does not appear in output.
+- Large-file skip is reported.
+
+**Files:** `identifiers/`, tests. **Estimate:** 4 h. **Depends on:** T-03.
+
+---
+
+## T-07 — Container image layer reader `[planned]`
+
+**Steps**
+1. `collectors/container.py`: read an exported layer directory (already unpacked by the user) — **do not invoke docker or crane**.
+2. Reuse linux/language collectors on the layer root.
+3. Handle duplicate paths across layers with a documented precedence rule.
+4. Synthetic two-layer fixture.
+
+**Acceptance criteria**
+- Components from both layers merged with correct precedence.
+- No external tool invoked; no writes.
+- Read-only guard passes.
+
+**Files:** `collectors/container.py`, fixtures, tests. **Estimate:** 3 h. **Depends on:** T-04, T-05.
+
+---
+
+## T-08 — CycloneDX exporter `[review]`
+
+**Steps**
+1. `exporters/cyclonedx.py`: produce CycloneDX 1.5 JSON with `bomFormat`, `specVersion`, `serialNumber` optional, `components[]` with type, name, version, purl, hashes, licenses, properties for confidence/method/evidence.
+2. `--no-timestamps` omits all time fields.
+3. Escape all strings properly; deterministic ordering.
+4. Validate against a vendored minimal schema check in tests.
+
+**Acceptance criteria**
+- Output has correct `specVersion: "1.5"`.
+- Two runs with `--no-timestamps` are byte-identical.
+- Confidence/method visible as properties.
+
+**Files:** `exporters/cyclonedx.py`, tests. **Estimate:** 3 h. **Depends on:** T-02.
+
+---
+
+## T-09 — SPDX exporter and diff `[review]`
+
+**Steps**
+1. `exporters/spdx.py`: SPDX 2.3 JSON with `spdxVersion`, `dataLicense`, `packages[]`, `relationships`, checksums, `licenseConcluded` only when known.
+2. `diff.py`: added/removed/changed components between two SBOM JSON files.
+3. Tests for schema fields and three diff cases.
+
+**Acceptance criteria**
+- `spdxVersion: "SPDX-2.3"` present.
+- No invented license where unknown — use `NOASSERTION`.
+- Diff reports correct counts.
+
+**Files:** `exporters/spdx.py`, `diff.py`, tests. **Estimate:** 3 h. **Depends on:** T-02.
+
+---
+
+## T-10 — CLI, review command, docs, pilot `[in progress]`
+
+**Steps**
+1. `cli.py`: `scan`, `review`, `index build` commands per SPEC §8.
+2. `review` prints low-confidence items in plain language with "how we guessed" and "how to verify".
+3. End-to-end test on a synthetic mini filesystem tree.
+4. README quickstart, `docs/safety-review.md`, `docs/limitations.md` (states this is an inventory aid, not a certified SBOM).
+5. Record precision/recall from the 20-app corpus.
+
+**Remaining for `[review]`:** `index build`, heuristic wiring into `scan`, the pilot notes, and precision/recall measurement. `scan`, `review`, and `diff` are implemented and tested.
+
+**Acceptance criteria**
+- E2E passes with read-only guard active.
+- Non-expert can produce an SBOM from the sample tree in <10 min.
+- No certainty or certification claim in docs.
+
+**Files:** `cli.py`, tests, docs. **Estimate:** 4 h. **Depends on:** T-01–T-09.

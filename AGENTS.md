@@ -1,0 +1,133 @@
+# AGENTS.md — sbom-lite
+
+**Authoritative instructions. This file wins on conflict.**
+
+---
+
+## 1. Mission
+
+Build a **read-only** open-source tool that produces a Software Bill of Materials (SBOM) for machines and applications that have no source code, no build file, and no existing SBOM — the "long tail" of small-organization software.
+
+One-sentence product: *"Know what's inside, even without the source code."*
+
+---
+
+## 2. Scope guard
+
+**IN SCOPE**
+- Reading package-manager databases (dpkg, rpm, apk, pip, npm, gem, cargo, Go module cache).
+- Reading container images and filesystem trees in read-only mode.
+- Hash-based component identification against a bundled, versioned index.
+- Heuristic extraction of names/versions from binary strings and manifests.
+- Exporting CycloneDX 1.5 and SPDX 2.3 JSON.
+- Confidence scores, evidence pointers, and a "needs review" queue.
+- Synthetic test fixtures.
+
+**OUT OF SCOPE**
+- Modifying, installing, or uninstalling anything on the target.
+- Exploitation, patching, or vulnerability exploitation.
+- Network scanning or reaching arbitrary hosts.
+- Claiming certainty for inferred results.
+- Uploading SBOMs anywhere.
+- Cracking, decrypting, or bypassing licensing/DRM.
+
+Stop and ask a human if a task appears to require any of these.
+
+---
+
+## 3. Technical conventions
+
+| Area | Decision |
+|---|---|
+| Language | Python 3.12+ |
+| Layout | `src/sbom_lite/`, `collectors/`, `identifiers/`, `exporters/`, `tests/` |
+| CLI | `typer` |
+| Data | `pydantic` v2; CycloneDX 1.5 and SPDX 2.3 JSON via local schema models |
+| Index | Bundled JSON index, versioned, offline by default |
+| Testing | `pytest`; fixtures are synthetic directories/filesystems; coverage ≥85% |
+| Lint | `ruff`, `ruff format --check`, `mypy --strict src`, `bandit` |
+| License | Apache-2.0 |
+
+**Commands:**
+```bash
+pip install -e ".[dev]"
+ruff check src tests && ruff format --check src tests
+mypy --strict src
+pytest -q
+sbom-lite --help
+```
+
+---
+
+## 4. Working protocol
+
+1. Read `AGENTS.md`, `README.md`, `SPEC.md`, `ROADMAP.md`, `TASKS.md`.
+2. Claim **one** task ID and announce it.
+3. Branch `task/T-0X-short-name`, touch only listed files.
+4. Build synthetic fixtures before collectors where possible.
+5. Run all checks; update status to `[review]`; stop.
+
+**Commit style:** `T-05: add dpkg collector` — task ID prefix, under 72 chars.
+
+---
+
+## 5. Non-negotiable rules
+
+1. **Read-only Guarantee.** No collector may call write, mkdir, unlink, chmod, chown, symlink creation, or subprocess with write intent. Enforce with a pytest guard that monkeypatches `os` and `pathlib` write functions to raise.
+2. **Label inference honestly.** Any component not confirmed by a package DB or signed manifest gets `confidence < 1.0` and evidence field `"method": "inferred"`. Never present it as fact.
+3. **Bounded resource use.** Cap file reads at 8 MiB each and total scan at a documented limit; skip large files with a warning.
+4. **No secrets in SBOM.** Redact any string that looks like a credential before storing hashes and evidence.
+5. **No network by default.** Optional enrichment is `--allow-network` only, documented, and never includes hostnames from the target in a request unless the user opts in explicitly.
+6. **Deterministic output.** Same input tree → byte-identical SBOM (timestamps excepted, and those must be optional).
+7. **No exploit content.** No payloads, no proof-of-concept code.
+
+---
+
+## 6. Definition of done
+
+- [ ] Task acceptance criteria met.
+- [ ] Tests pass, including read-only guard where relevant.
+- [ ] `ruff`, format check, `mypy --strict`, `pytest` all pass.
+- [ ] Inferred results clearly marked.
+- [ ] Fixtures synthetic.
+- [ ] Docs updated for user-visible changes.
+- [ ] Status moved to `[review]`.
+
+---
+
+## 7. Task dispatch
+
+| ID | Task | Primary files |
+|---|---|---|
+| T-01 | Bootstrap + read-only guard + CI | `pyproject.toml`, `tests/conftest.py`, CI |
+| T-02 | Component model + confidence + evidence | `models.py`, tests |
+| T-03 | Bundled component index (synthetic) | `index/`, `indexer.py`, tests |
+| T-04 | dpkg / rpm / apk collectors | `collectors/linux.py`, fixtures, tests |
+| T-05 | pip / npm / gem / cargo collectors | `collectors/languages.py`, fixtures, tests |
+| T-06 | Binary string + manifest heuristics | `identifiers/heuristics.py`, tests |
+| T-07 | Container image layer reader (read-only) | `collectors/container.py`, tests |
+| T-08 | CycloneDX 1.5 exporter | `exporters/cyclonedx.py`, tests |
+| T-09 | SPDX 2.3 exporter | `exporters/spdx.py`, tests |
+| T-10 | CLI, diff between scans, docs, pilot | `cli.py`, `tests/test_e2e.py`, README |
+
+---
+
+## 8. Stop conditions
+
+- A collector needs to write to the target to work.
+- A fixture contains a real credential or a real internal hostname.
+- A task asks for certainty language about a heuristic result.
+- Optional network enrichment would reveal target data without explicit opt-in.
+- You find a real vulnerability in a dependency — report privately.
+
+---
+
+## 9. Vocabulary
+
+| Term | Meaning here |
+|---|---|
+| SBOM | Machine-readable ingredients list of software components. |
+| Collector | Module that reads one source of component information. |
+| Inferred | Guessed from evidence, not confirmed by a package database. |
+| Evidence pointer | Where the guess came from (file path + line/offset). |
+| Confidence | 0.0–1.0 trust level; 1.0 reserved for confirmed sources. |

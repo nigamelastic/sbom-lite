@@ -1,0 +1,4 @@
+# Synthetic text export of an RPM package list. One package per line.
+synthetic-rpm-core-1.2.3-1.x86_64
+synthetic-rpm-lib-4.5.6-2.aarch64
+synthetic-rpm-doc-0.1.0-7.noarch

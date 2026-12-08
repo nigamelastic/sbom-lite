@@ -1,0 +1,5 @@
+{
+  "name": "synthetic-application",
+  "version": "9.9.9",
+  "description": "Project manifest outside node_modules; must be ignored by the npm collector."
+}

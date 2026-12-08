@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use sbom-lite in research or a product, cite it using this metadata."
+title: "sbom-lite"
+abstract: >-
+  A read-only tool that produces CycloneDX and SPDX SBOMs for software that has no
+  source code, build file, or existing SBOM. It parses package databases and
+  language manifests, labels inferences honestly, and never modifies the target.
+type: software
+authors:
+  - name: "The sbom-lite Authors"
+    website: "https://github.com/nigamelastic/sbom-lite"
+license: Apache-2.0
+repository-code: "https://github.com/nigamelastic/sbom-lite"
+url: "https://github.com/nigamelastic/sbom-lite"
+version: 0.1.0
+date-released: "2026-12-08"
+keywords:
+  - sbom
+  - cyclonedx
+  - spdx
+  - software-supply-chain
+  - security
+  - read-only

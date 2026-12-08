@@ -1,0 +1,10 @@
+version = 3
+
+[[package]]
+name = "synthetic-cargo"
+version = "0.4.0"
+license = "BSD-3-Clause"
+
+[[package]]
+name = "synthetic-cargo-dep"
+version = "1.1.1"
