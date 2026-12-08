@@ -75,6 +75,7 @@ The diagram above is also available as a rendered SVG in
 | `sbom_lite.exporters.spdx` | SPDX 2.3 serialisation | No |
 | `sbom_lite.exporters.diff` | Read back and compare two SBOMs | No |
 | `sbom_lite.review` | Explain flagged components | No |
+| `sbom_lite.pilot` | Synthetic corpus and precision/recall harness (development only) | Only to the corpus destination |
 | `sbom_lite.safety.read_guard` | Patch write APIs and process spawning at runtime | No |
 
 ---
@@ -222,6 +223,8 @@ filename in a collector; that belongs in `identifiers/`, where it is labelled `i
 - Container collection reads pre-unpacked layers only; image pulling and layer unpacking are
   deliberately out of scope.
 - `index build` relies on versioned filenames; a manifest-driven builder is not implemented.
+- The pilot corpus is synthetic and only covers supported formats; it is a regression harness,
+  not a field-accuracy claim.
 - The wall-clock scan budget is documented but not enforced; use an external timeout.
 - Signature verification is out of scope. `signed=True` is a caller assertion.
 - The time budget, container CLI flag, and pilot measurements are tracked in [`TASKS.md`](TASKS.md).

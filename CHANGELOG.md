@@ -33,6 +33,8 @@ All notable changes to this project are documented here. The format follows
 - `scan`, `layers`, `review`, `diff`, and `index build` CLI commands with documented exit codes
   and end-to-end tests.
 - `sbom_lite.index_build`: deterministic local index construction from versioned artefacts.
+- `sbom_lite.pilot`: deterministic 20-app synthetic corpus and precision/recall harness, with
+  results recorded in `docs/pilot.md` and a reproducible `tools/run_pilot.py`.
 - `docs/safety-review.md` and `docs/limitations.md` describing the safety model and the honest
   limits of the output.
 

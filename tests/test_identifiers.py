@@ -76,7 +76,7 @@ def test_archive_filename_is_inferred(assert_read_only: ReadOnlyGuard) -> None:
 
 def test_binary_string_inference_carries_offset(assert_read_only: ReadOnlyGuard) -> None:
     result = collect_identifiers(FIXTURES)
-    embedded = by_name(result.components)["libsynthetic-embedded"]
+    embedded = by_name(result.components)["synthetic-embedded"]
     offset = embedded.evidence[0].offset
     data = (FIXTURES / "opt" / "app" / "synthetic-binary.bin").read_bytes()
 

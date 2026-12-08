@@ -17,8 +17,8 @@ own.
 
 > **Status: alpha.** Package-database and language collectors, a pre-unpacked container layer
 > reader, SHA-256 hash matching, filename and binary-string heuristics, CycloneDX 1.5 / SPDX 2.3
-> export, diff, plain-language review, and local index building work today. Pilot measurements
-> and packaged releases are next. The bundled hash index is **synthetic** and identifies
+> export, diff, plain-language review, local index building, and a synthetic pilot corpus work
+> today. Packaged releases are next. The bundled hash index is **synthetic** and identifies
 > nothing real.
 
 ---
@@ -49,6 +49,7 @@ and emits standard [CycloneDX](https://cyclonedx.org/) and [SPDX](https://spdx.d
 | Review | `sbom-lite review` explains low-confidence guesses in plain language |
 | Change tracking | `sbom-lite diff` reports added, removed, and changed components |
 | Local index | `index build` hashes versioned artefacts into a deterministic index |
+| Evaluation | 20-app synthetic corpus with recorded precision/recall in [`docs/pilot.md`](docs/pilot.md) |
 | Reproducibility | `--no-timestamps` produces byte-identical output for the same tree |
 
 ### Design principles
@@ -177,11 +178,12 @@ The read-only guarantee is a gate for every milestone. Full detail lives in [`RO
 | **M0** Foundation | Package, CI, read-only guard, component model, synthetic index | Implemented, in review |
 | **M1** System collectors | dpkg/rpm/apk, container layer reader | Implemented, in review |
 | **M2** Language collectors | pip, npm, gem, cargo, Go | Implemented, in review |
-| **M3** Identification | Hash matching, binary/manifest heuristics, review queue | Implemented, in review; corpus measurement pending |
+| **M3** Identification | Hash matching, binary/manifest heuristics, review queue | Implemented, in review; synthetic corpus measured |
 | **M4** Exporters | CycloneDX 1.5, SPDX 2.3, diff | Implemented, in review |
-| **M5** CLI and pilot | Full CLI, docs, sample tree, pilot notes | `scan`/`review`/`diff`/`index build` implemented; pilot pending |
+| **M5** CLI and pilot | Full CLI, docs, sample tree, pilot notes | CLI/docs done; pilot measured; release pending |
 
-Task-level status is tracked in [`TASKS.md`](TASKS.md).
+Task-level status is tracked in [`TASKS.md`](TASKS.md). Pilot numbers and their caveats are in
+[`docs/pilot.md`](docs/pilot.md).
 
 ---
 

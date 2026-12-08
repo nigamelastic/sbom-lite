@@ -9,9 +9,9 @@ The read-only guarantee is a gate for **every** milestone.
 | M0 Foundation | Implemented, in review |
 | M1 System collectors | dpkg/rpm/apk and container layer reader implemented, in review |
 | M2 Language collectors | Implemented, in review |
-| M3 Identification & review | Hash matching, heuristics, and review view implemented; corpus measurement pending |
+| M3 Identification & review | Hash matching, heuristics, review view, and synthetic corpus implemented |
 | M4 Exporters & diff | Implemented, in review |
-| M5 CLI & pilot | `scan`, `review`, `diff`, and `index build` implemented; pilot notes pending |
+| M5 CLI & pilot | CLI and pilot corpus implemented; packaged release pending |
 
 No milestone is marked done until every card in it reaches `[done]` in `TASKS.md`.
 
