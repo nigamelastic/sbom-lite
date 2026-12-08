@@ -11,6 +11,10 @@ own.
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](pyproject.toml)
 [![Status: alpha](https://img.shields.io/badge/status-alpha-orange.svg)](ROADMAP.md)
 
+[![Animated terminal demo: scan, heuristics, and review](docs/media/demo.gif)](docs/architecture.html)
+
+*Animated demo: inventory, identify, and review. Click it for the interactive architecture diagram.*
+
 > **Status: alpha.** Package-database and language collectors, a pre-unpacked container layer
 > reader, SHA-256 hash matching, filename and binary-string heuristics, CycloneDX 1.5 / SPDX 2.3
 > export, diff, plain-language review, and local index building work today. Pilot measurements
