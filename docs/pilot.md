@@ -1,7 +1,7 @@
 # Pilot: synthetic corpus
 
 - Tool version: `0.1.0`
-- Commit: `e044391`
+- Commit: `1c3d954`
 - Apps: 20
 - Expected components: 220
 - Predicted component identities: 220
