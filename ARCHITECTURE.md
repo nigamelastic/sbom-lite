@@ -219,8 +219,8 @@ filename in a collector; that belongs in `identifiers/`, where it is labelled `i
 
 - The bundled hash index is synthetic, so a fresh clone cannot match real software by hash.
 - Heuristics trade recall for noise; every inferred result is queued for review below 0.7.
-- The CLI has no `--layers` flag yet; container collection is a library API over pre-unpacked
-  layer directories.
+- Container collection reads pre-unpacked layers only; image pulling and layer unpacking are
+  deliberately out of scope.
 - `index build` relies on versioned filenames; a manifest-driven builder is not implemented.
 - The wall-clock scan budget is documented but not enforced; use an external timeout.
 - Signature verification is out of scope. `signed=True` is a caller assertion.

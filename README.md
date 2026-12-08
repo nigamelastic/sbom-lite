@@ -38,7 +38,7 @@ and emits standard [CycloneDX](https://cyclonedx.org/) and [SPDX](https://spdx.d
 |---|---|
 | System packages | dpkg (`var/lib/dpkg/status`), apk (`lib/apk/db/installed`), RPM text exports |
 | Language packages | pip, npm (including scoped), Ruby gemspecs, `Cargo.lock`, `go.mod`, Go module cache |
-| Containers | Pre-unpacked OCI layers, later-layer precedence, whiteout handling |
+| Containers | `layers` command over pre-unpacked OCI layers, later-layer precedence, whiteouts |
 | Identification | SHA-256 hash index (bundled index is synthetic), bounded binary-string heuristics |
 | Output | CycloneDX 1.5 JSON, SPDX 2.3 JSON |
 | Confidence | Every component carries `confidence`, `method`, and an evidence pointer |
@@ -87,6 +87,9 @@ sbom-lite review /tmp/bom.json
 # Compare two scans.
 sbom-lite diff /tmp/previous.json /tmp/bom.json
 
+# Inventory pre-unpacked container layers (base first).
+sbom-lite layers ./layer1 ./layer2 --out /tmp/layers.json
+
 # Build a local index from versioned artefacts (optional).
 sbom-lite index build --source ./known-artifacts --out ./index.json
 ```
@@ -98,6 +101,7 @@ tree; asking to write inside it fails safely with exit code `3`.
 
 ```text
 sbom-lite scan PATH [--format cyclonedx|spdx] [--out FILE] [--diff PREVIOUS] [--no-timestamps]
+sbom-lite layers LAYER [LAYER ...] [--format cyclonedx|spdx] [--out FILE] [--no-timestamps]
 sbom-lite review FILE
 sbom-lite diff PREVIOUS CURRENT
 sbom-lite index build --source DIR --out FILE [--index-version LABEL]
