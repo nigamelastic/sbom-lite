@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-08
+
 ### Added
 
 - Project scaffolding: Apache-2.0 licence, contribution guide, code of conduct, security policy,
@@ -38,4 +40,5 @@ All notable changes to this project are documented here. The format follows
 - `docs/safety-review.md` and `docs/limitations.md` describing the safety model and the honest
   limits of the output.
 
-[Unreleased]: https://github.com/nigamelastic/sbom-lite/compare/main...HEAD
+[Unreleased]: https://github.com/nigamelastic/sbom-lite/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/nigamelastic/sbom-lite/releases/tag/v0.1.0

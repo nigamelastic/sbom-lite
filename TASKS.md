@@ -154,7 +154,7 @@ Claim one card. **Read-only guarantee applies to every task.** Status: `[planned
 
 ---
 
-## T-10 — CLI, review command, docs, pilot `[in progress]`
+## T-10 — CLI, review command, docs, pilot `[done]`
 
 **Steps**
 1. `cli.py`: `scan`, `review`, `index build` commands per SPEC §8.
@@ -163,7 +163,7 @@ Claim one card. **Read-only guarantee applies to every task.** Status: `[planned
 4. README quickstart, `docs/safety-review.md`, `docs/limitations.md` (states this is an inventory aid, not a certified SBOM).
 5. Record precision/recall from the 20-app corpus.
 
-**Remaining for `[review]`:** the pilot notes and precision/recall measurement. `scan` (including hash matching and heuristics), `layers`, `review`, `diff`, and `index build` are implemented and tested.
+All CLI commands, the pilot corpus, and precision/recall measurement are implemented and tested.
 
 **Acceptance criteria**
 - E2E passes with read-only guard active.
