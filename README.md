@@ -49,7 +49,7 @@ and emits standard [CycloneDX](https://cyclonedx.org/) and [SPDX](https://spdx.d
 | Confidence | Every component carries `confidence`, `method`, and an evidence pointer |
 | Review | `sbom-lite review` explains low-confidence guesses in plain language |
 | Change tracking | `sbom-lite diff` reports added, removed, and changed components |
-| Local index | `index build` hashes versioned artefacts into a deterministic index |
+| Local index | Filename or manifest-driven `index build`, usable with `scan --index`; see [`docs/index.md`](docs/index.md) |
 | Evaluation | 20-app synthetic corpus with recorded precision/recall in [`docs/pilot.md`](docs/pilot.md) |
 | Reproducibility | `--no-timestamps` produces byte-identical output for the same tree |
 
@@ -98,6 +98,9 @@ sbom-lite layers ./layer1 ./layer2 --out /tmp/layers.json
 
 # Build a local index from versioned artefacts (optional).
 sbom-lite index build --source ./known-artifacts --out ./index.json
+
+# Or map identities explicitly with a manifest.
+sbom-lite index build --source ./known-artifacts --manifest ./index-manifest.json --out ./index.json
 ```
 
 `scan` prints to stdout when `--out` is omitted. The output file must be **outside** the scanned
@@ -106,11 +109,11 @@ tree; asking to write inside it fails safely with exit code `3`.
 ### Commands
 
 ```text
-sbom-lite scan PATH [--format cyclonedx|spdx] [--out FILE] [--diff PREVIOUS] [--no-timestamps]
+sbom-lite scan PATH [--format cyclonedx|spdx] [--out FILE] [--diff PREVIOUS] [--index INDEX] [--no-timestamps]
 sbom-lite layers LAYER [LAYER ...] [--format cyclonedx|spdx] [--out FILE] [--no-timestamps]
 sbom-lite review FILE
 sbom-lite diff PREVIOUS CURRENT
-sbom-lite index build --source DIR --out FILE [--index-version LABEL]
+sbom-lite index build --source DIR --out FILE [--manifest FILE] [--index-version LABEL]
 ```
 
 | Exit code | Meaning |

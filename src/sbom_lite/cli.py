@@ -30,6 +30,7 @@ from sbom_lite.exporters.diff import SbomFormatError, diff_files
 from sbom_lite.exporters.spdx import render_spdx
 from sbom_lite.identifiers import collect_identifiers
 from sbom_lite.index_build import IndexBuildError, build_index
+from sbom_lite.indexer import ComponentIndex, IndexFormatError, load_index
 from sbom_lite.models import Component
 from sbom_lite.redact import redact
 from sbom_lite.review import load_review_items, render_review
@@ -56,11 +57,11 @@ index_app = typer.Typer(
 app.add_typer(index_app, name="index")
 
 
-def _collect(root: Path) -> CollectorResult:
+def _collect(root: Path, index: ComponentIndex | None = None) -> CollectorResult:
     merged = CollectorResult(source="scan")
     merged.extend(collect_linux(root))
     merged.extend(collect_languages(root))
-    merged.extend(collect_identifiers(root))
+    merged.extend(collect_identifiers(root, index=index))
     merged.components = dedupe_components(merged.components)
     return merged
 
@@ -126,6 +127,10 @@ def scan(
         bool,
         typer.Option("--no-timestamps", help="Omit scan time for reproducible output."),
     ] = False,
+    index: Annotated[
+        Path | None,
+        typer.Option("--index", help="Use a local index built by 'index build'."),
+    ] = None,
     allow_network: Annotated[
         bool,
         typer.Option(
@@ -161,6 +166,17 @@ def scan(
         )
         raise typer.Exit(EXIT_USAGE)
 
+    custom_index: ComponentIndex | None = None
+    if index is not None:
+        try:
+            custom_index = load_index(index.resolve())
+        except IndexFormatError as exc:
+            typer.echo(f"error: invalid index: {exc}", err=True)
+            raise typer.Exit(EXIT_USAGE) from exc
+        except OSError as exc:
+            typer.echo(f"error: could not read the index: {exc}", err=True)
+            raise typer.Exit(EXIT_READ_ERROR) from exc
+
     output = out.resolve() if out is not None else None
     timestamp = None if no_timestamps else datetime.now(UTC)
 
@@ -169,7 +185,7 @@ def scan(
             allowed_writes=[output] if output is not None else [],
             protected_roots=[root],
         ):
-            result = _collect(root)
+            result = _collect(root, custom_index)
             rendered = _render(result.components, normalised_format, timestamp)
             _write(rendered, output)
 
@@ -312,12 +328,19 @@ def index_build_command(
         Path,
         typer.Option("--out", help="Write the index JSON here."),
     ],
+    manifest: Annotated[
+        Path | None,
+        typer.Option(
+            "--manifest",
+            help="JSON file mapping relative paths to explicit component identities.",
+        ),
+    ] = None,
     index_version: Annotated[
         str,
         typer.Option("--index-version", help="Version label stored in the index."),
     ] = "local",
 ) -> None:
-    """Hash versioned files into an index that scan can use."""
+    """Hash versioned files or manifest entries into an index that scan can use."""
     source_root = source.resolve()
     if not source_root.is_dir():
         typer.echo(f"error: index source is not a readable directory: {source}", err=True)
@@ -326,7 +349,11 @@ def index_build_command(
     output = out.resolve()
     try:
         with read_only_guard(allowed_writes=[output], protected_roots=[source_root]):
-            built = build_index(source_root, index_version=index_version)
+            built = build_index(
+                source_root,
+                manifest=manifest,
+                index_version=index_version,
+            )
             output.write_text(
                 json.dumps(built.document, indent=2, sort_keys=True) + "\n",
                 encoding="utf-8",
