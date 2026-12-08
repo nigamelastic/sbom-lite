@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -66,7 +67,7 @@ def test_build_index_rejects_a_tree_without_versioned_files(tmp_path: Path) -> N
     source.mkdir()
     (source / "notes.txt").write_text("nothing to index", encoding="utf-8")
 
-    with pytest.raises(IndexBuildError, match="no versioned files"):
+    with pytest.raises(IndexBuildError, match="no components were indexed"):
         build_index(source)
 
 
@@ -143,4 +144,115 @@ def test_cli_index_build_empty_source_is_usage_error(tmp_path: Path) -> None:
     )
 
     assert result.exit_code == 2
-    assert "no versioned files" in result.output
+    assert "no components were indexed" in result.output
+
+
+def write_manifest(path: Path, files: list[dict[str, str]]) -> Path:
+    path.write_text(
+        json.dumps({"schema_version": 1, "files": files}),
+        encoding="utf-8",
+    )
+    return path
+
+
+def test_manifest_index_uses_explicit_identity(tmp_path: Path) -> None:
+    source = tmp_path / "source"
+    (source / "vendor").mkdir(parents=True)
+    payload = b"synthetic vendor blob with no versioned filename"
+    (source / "vendor" / "blob.bin").write_bytes(payload)
+    manifest = write_manifest(
+        tmp_path / "manifest.json",
+        [
+            {
+                "path": "vendor/blob.bin",
+                "name": "vendor-lib",
+                "version": "1.2.3",
+                "package_type": "generic",
+                "license": "MIT",
+            }
+        ],
+    )
+
+    built = build_index(source, manifest=manifest)
+
+    assert len(built.document["entries"]) == 1
+    entry = built.document["entries"][0]
+    assert entry["name"] == "vendor-lib"
+    assert entry["version"] == "1.2.3"
+    assert entry["purl"] == "pkg:generic/vendor-lib@1.2.3"
+    assert entry["license"] == "MIT"
+    assert entry["sha256"] == hashlib.sha256(payload).hexdigest()
+    assert built.warnings == []
+
+
+def test_cli_manifest_build_is_loadable(tmp_path: Path) -> None:
+    source = tmp_path / "source"
+    source.mkdir()
+    (source / "artifact.bin").write_text("artifact", encoding="utf-8")
+    manifest = write_manifest(
+        tmp_path / "manifest.json",
+        [{"path": "artifact.bin", "name": "synthetic-artifact", "version": "9.9.9"}],
+    )
+    output = tmp_path / "index.json"
+
+    result = runner.invoke(
+        app,
+        [
+            "index",
+            "build",
+            "--source",
+            str(source),
+            "--manifest",
+            str(manifest),
+            "--out",
+            str(output),
+        ],
+    )
+
+    assert result.exit_code == 0, result.output
+    index = load_index(output)
+    assert len(index) == 1
+    assert index.lookup(index.entries[0].sha256).name == "synthetic-artifact"  # type: ignore[union-attr]
+
+
+def test_manifest_rejects_absolute_and_escaping_paths(tmp_path: Path) -> None:
+    source = tmp_path / "source"
+    source.mkdir()
+    absolute = write_manifest(
+        tmp_path / "absolute.json",
+        [{"path": "/etc/passwd", "name": "passwd", "version": "1.0.0"}],
+    )
+    escaping = write_manifest(
+        tmp_path / "escaping.json",
+        [{"path": "../outside.bin", "name": "outside", "version": "1.0.0"}],
+    )
+
+    with pytest.raises(IndexBuildError, match="relative"):
+        build_index(source, manifest=absolute)
+    with pytest.raises(IndexBuildError, match="escapes the source root"):
+        build_index(source, manifest=escaping)
+
+
+def test_manifest_rejects_missing_files(tmp_path: Path) -> None:
+    source = tmp_path / "source"
+    source.mkdir()
+    manifest = write_manifest(
+        tmp_path / "manifest.json",
+        [{"path": "missing.bin", "name": "missing", "version": "1.0.0"}],
+    )
+
+    with pytest.raises(IndexBuildError, match="not a readable file"):
+        build_index(source, manifest=manifest)
+
+
+def test_manifest_rejects_invalid_schema(tmp_path: Path) -> None:
+    source = tmp_path / "source"
+    source.mkdir()
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(
+        json.dumps({"schema_version": 1, "files": [{"path": "x.bin", "name": "x"}]}),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(IndexBuildError, match="schema"):
+        build_index(source, manifest=manifest)

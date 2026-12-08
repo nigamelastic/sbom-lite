@@ -109,6 +109,9 @@ sbom-lite --help
 | T-08 | CycloneDX 1.5 exporter | `exporters/cyclonedx.py`, tests |
 | T-09 | SPDX 2.3 exporter | `exporters/spdx.py`, tests |
 | T-10 | CLI, diff between scans, docs, pilot | `cli.py`, `tests/test_e2e.py`, README |
+| T-11 | Container layer CLI | `cli.py`, tests |
+| T-12 | Pilot corpus and metrics | `pilot.py`, `tools/run_pilot.py`, `docs/pilot.md` |
+| T-13 | Manifest index build and scan | `index_build.py`, `cli.py`, `docs/index.md`, tests |
 
 ---
 

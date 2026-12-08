@@ -204,3 +204,21 @@ All CLI commands, the pilot corpus, and precision/recall measurement are impleme
 - No certainty or certification claim appears in the results.
 
 **Files:** `tools/`, `docs/pilot.md`, tests. **Estimate:** 4 h. **Depends on:** T-06.
+
+---
+
+## T-13 — Manifest-driven index build and scan `[review]`
+
+**Steps**
+1. Add an explicit `--manifest` mode to `index build` for files without a versioned filename.
+2. Validate manifest paths, schema, file size, and package identity.
+3. Add `scan --index FILE` so a local index can be used without replacing the bundled one.
+4. Document the format, licensing rules, and examples in `docs/index.md`.
+
+**Acceptance criteria**
+- Manifest entries produce correct digests and purls.
+- Absolute and escaping paths are rejected.
+- `scan --index` finds a manifest-indexed file with method `hash_index` and confidence `0.95`.
+- Output stays deterministic and the read-only guard remains active.
+
+**Files:** `index_build.py`, `cli.py`, `docs/index.md`, tests. **Estimate:** 3 h. **Depends on:** T-03, T-06.

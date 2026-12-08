@@ -14,6 +14,7 @@ from typer.testing import CliRunner
 
 from sbom_lite.cli import app
 from sbom_lite.exporters.cyclonedx import render_cyclonedx
+from sbom_lite.index_build import build_index
 from sbom_lite.models import Component, Evidence, Method
 
 runner = CliRunner()
@@ -274,3 +275,67 @@ def test_layers_requires_at_least_one_argument() -> None:
     result = runner.invoke(app, ["layers"])
 
     assert result.exit_code == 2
+
+
+def test_scan_uses_a_custom_index(tmp_path: Path) -> None:
+    target = tmp_path / "target"
+    target.mkdir()
+    (target / "artifact.bin").write_bytes(b"synthetic custom index payload")
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "files": [
+                    {
+                        "path": "artifact.bin",
+                        "name": "custom-lib",
+                        "version": "1.2.3",
+                        "license": "MIT",
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    built = build_index(target, manifest=manifest)
+    index = tmp_path / "index.json"
+    index.write_text(json.dumps(built.document), encoding="utf-8")
+    output = tmp_path / "bom.json"
+
+    result = runner.invoke(
+        app,
+        [
+            "scan",
+            str(target),
+            "--index",
+            str(index),
+            "--out",
+            str(output),
+            "--no-timestamps",
+        ],
+    )
+
+    assert result.exit_code == 0, result.output
+    payload = json.loads(output.read_text(encoding="utf-8"))
+    component = next(item for item in payload["components"] if item["name"] == "custom-lib")
+    properties = {item["name"]: item["value"] for item in component["properties"]}
+    assert properties["sbom-lite:method"] == "hash_index"
+    assert properties["sbom-lite:confidence"] == "0.95"
+    assert properties["sbom-lite:needs_review"] == "false"
+
+
+def test_scan_rejects_an_invalid_custom_index(tmp_path: Path) -> None:
+    target = tmp_path / "target"
+    target.mkdir()
+    (target / "artifact.bin").write_text("payload", encoding="utf-8")
+    index = tmp_path / "index.json"
+    index.write_text("{not json", encoding="utf-8")
+
+    result = runner.invoke(
+        app,
+        ["scan", str(target), "--index", str(index), "--out", str(tmp_path / "bom.json")],
+    )
+
+    assert result.exit_code == 2
+    assert "invalid index" in result.output

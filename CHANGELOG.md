@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `index build --manifest` for explicit file-to-component identities, including path-escape
+  and schema validation.
+- `scan --index FILE` to use a locally built index instead of the bundled synthetic one.
+- `docs/index.md` describing both index-building modes, usage, and licensing rules.
+
 ## [0.1.0] - 2026-12-08
 
 ### Added
