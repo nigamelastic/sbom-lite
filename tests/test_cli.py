@@ -7,6 +7,7 @@ inside ``scan`` itself, so a regression in the guard shows up here as a failed e
 from __future__ import annotations
 
 import json
+import shutil
 from pathlib import Path
 
 from typer.testing import CliRunner
@@ -19,6 +20,8 @@ runner = CliRunner()
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 TARGET = FIXTURES / "linux" / "combined"
+LAYER1 = FIXTURES / "container" / "layer1"
+LAYER2 = FIXTURES / "container" / "layer2"
 
 
 def inferred_component() -> Component:
@@ -210,3 +213,64 @@ def test_version_flag() -> None:
 
     assert result.exit_code == 0
     assert "sbom-lite" in result.output
+
+
+def test_layers_merges_in_image_order(tmp_path: Path) -> None:
+    output = tmp_path / "layers.json"
+
+    result = runner.invoke(
+        app,
+        ["layers", str(LAYER1), str(LAYER2), "--out", str(output), "--no-timestamps"],
+    )
+
+    assert result.exit_code == 0, result.output
+    payload = json.loads(output.read_text(encoding="utf-8"))
+    components = {component["name"]: component for component in payload["components"]}
+    assert components["synthetic-container-a"]["version"] == "2.0.0"
+    assert components["synthetic-container-b"]["version"] == "3.0.0"
+    assert "synthetic-container-stale" not in components
+    assert "example.invalid/current-dependency" in components
+
+
+def test_layers_supports_spdx(tmp_path: Path) -> None:
+    output = tmp_path / "layers.spdx.json"
+
+    result = runner.invoke(
+        app,
+        ["layers", str(LAYER1), str(LAYER2), "--format", "spdx", "--out", str(output)],
+    )
+
+    assert result.exit_code == 0, result.output
+    payload = json.loads(output.read_text(encoding="utf-8"))
+    assert payload["spdxVersion"] == "SPDX-2.3"
+    assert len(payload["packages"]) == 3
+
+
+def test_layers_refuses_output_inside_a_layer(tmp_path: Path) -> None:
+    first = tmp_path / "layer1"
+    second = tmp_path / "layer2"
+    shutil.copytree(LAYER1, first)
+    shutil.copytree(LAYER2, second)
+    output = first / "bom.json"
+
+    result = runner.invoke(
+        app,
+        ["layers", str(first), str(second), "--out", str(output)],
+    )
+
+    assert result.exit_code == 3
+    assert "refusing an unsafe write" in result.output
+    assert not output.exists()
+
+
+def test_layers_missing_directory_is_a_read_error() -> None:
+    result = runner.invoke(app, ["layers", str(LAYER1), "/nonexistent/layer"])
+
+    assert result.exit_code == 1
+    assert "not readable" in result.output
+
+
+def test_layers_requires_at_least_one_argument() -> None:
+    result = runner.invoke(app, ["layers"])
+
+    assert result.exit_code == 2

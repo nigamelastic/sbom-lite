@@ -1,0 +1,16 @@
+# Architecture Decision Records
+
+An ADR records a decision that has been made, the context it was made in, and what it costs. ADRs
+are immutable once accepted; a later ADR may supersede an earlier one.
+
+| ADR | Decision | Status |
+|---|---|---|
+| [0001](0001-read-only-runtime-guard.md) | Enforce read-only operation with a runtime guard | Accepted |
+| [0002](0002-honest-confidence.md) | Cap inferred confidence and force review below 0.7 | Accepted |
+| [0003](0003-dev-branch-and-release-flow.md) | Use `dev` as the integration branch and PR-only releases | Accepted |
+
+Template: copy the structure from any ADR below. Keep it to one page.
+
+- **Context** — the forces at play.
+- **Decision** — what we will do.
+- **Consequences** — what becomes easier, what becomes harder, what we accept.
