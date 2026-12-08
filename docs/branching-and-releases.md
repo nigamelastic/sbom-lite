@@ -52,7 +52,9 @@ Rules:
 4. CI must pass. The release pull request uses a merge commit, not a squash, so `dev` and `main`
    share history and the next merge is clean.
 5. Merge, tag `vX.Y.Z`, and let the release workflow build the artefacts.
-6. Merge `main` back into `dev` so the version bump and changelog are present on both branches.
+6. If the release introduced commits that are not on `dev` (for example a hotfix), open a
+   `chore/sync-main-into-dev` pull request into `dev` and merge it. A release whose content
+   already came from `dev` needs no back-merge.
 
 ## Hotfixes
 

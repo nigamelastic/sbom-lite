@@ -18,7 +18,8 @@ publish to PyPI yet.
 1. Open `release: vX.Y.Z` from `dev` into `main`.
 2. Confirm CI is green on the pull request.
 3. Merge with a **merge commit** (not squash) so `dev` and `main` share history.
-4. Merge `main` back into `dev`. Do not skip this; the next release merge will conflict otherwise.
+4. If the release introduced commits that are not on `dev` (for example a hotfix), open a
+   `chore/sync-main-into-dev` pull request into `dev` and merge it.
 
 ## Tag and build
 
