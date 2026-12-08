@@ -232,6 +232,7 @@ Read [`AGENTS.md`](AGENTS.md) and [`CONTRIBUTING.md`](CONTRIBUTING.md), then cla
 - [`docs/triage.md`](docs/triage.md) — labels, priorities, response targets
 - [`docs/rfc-process.md`](docs/rfc-process.md) — proposals for contract changes
 - [`docs/oss-practices.md`](docs/oss-practices.md) — what we borrowed from other projects
+- [`docs/wiki/`](docs/wiki/) — wiki pages, mirrored for review
 - [`CHANGELOG.md`](CHANGELOG.md) — what changed
 
 ---
