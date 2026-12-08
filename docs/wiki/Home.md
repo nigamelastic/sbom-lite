@@ -1,0 +1,30 @@
+# sbom-lite
+
+**Know what's inside, even without the source code.**
+
+sbom-lite is a read-only SBOM generator for bespoke, legacy, and vendor software that has no
+source code, build file, or existing SBOM. It reads package databases, language metadata,
+binaries, and pre-unpacked container layers, then exports CycloneDX 1.5 or SPDX 2.3.
+
+- [Repository](https://github.com/nigamelastic/sbom-lite)
+- [README](https://github.com/nigamelastic/sbom-lite/blob/dev/README.md)
+- [Architecture](Architecture)
+- [Safety and limits](Safety-and-Limits)
+- [Contributing](Contributing)
+- [Branching and releases](Branching-and-Releases)
+- [Triage](Triage)
+- [Roadmap](Roadmap)
+- [Support](Support)
+
+## Quickstart
+
+```bash
+git clone https://github.com/nigamelastic/sbom-lite.git
+cd sbom-lite
+python -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+sbom-lite scan tests/fixtures/linux/combined --out /tmp/bom.json --no-timestamps
+sbom-lite review /tmp/bom.json
+```
+
+> Alpha software. The bundled hash index is synthetic and identifies nothing real.

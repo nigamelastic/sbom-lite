@@ -27,7 +27,7 @@ not to copy their scale; it is to copy the parts that keep a small project predi
 | Task cards and milestones | `TASKS.md`, `ROADMAP.md` |
 | Issue forms and pull request checklist | `.github/ISSUE_TEMPLATE/`, `.github/PULL_REQUEST_TEMPLATE.md` |
 | CI, release, and label automation | `.github/workflows/`, `tools/setup_github.sh` |
-| Wiki for readers who do not browse the tree | GitHub wiki, mirrored from `docs/` |
+| Wiki for readers who do not browse the tree | GitHub wiki, mirrored from `docs/wiki/` by `tools/sync_wiki.sh` |
 
 ## Principles behind the choices
 
