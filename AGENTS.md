@@ -63,9 +63,9 @@ sbom-lite --help
 
 1. Read `AGENTS.md`, `README.md`, `SPEC.md`, `ROADMAP.md`, `TASKS.md`.
 2. Claim **one** task ID and announce it.
-3. Branch `task/T-0X-short-name`, touch only listed files.
+3. Branch `task/T-0X-short-name` from `dev`, touch only listed files.
 4. Build synthetic fixtures before collectors where possible.
-5. Run all checks; update status to `[review]`; stop.
+5. Run all checks; update status to `[review]`; open a pull request into `dev`.
 
 **Commit style:** `T-05: add dpkg collector` — task ID prefix, under 72 chars.
 

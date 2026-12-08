@@ -171,3 +171,36 @@ Claim one card. **Read-only guarantee applies to every task.** Status: `[planned
 - No certainty or certification claim in docs.
 
 **Files:** `cli.py`, tests, docs. **Estimate:** 4 h. **Depends on:** T-01–T-09.
+
+---
+
+## T-11 — Container layer CLI `[planned]`
+
+**Steps**
+1. Add a `layers` command that accepts two or more pre-unpacked layer directories in image order.
+2. Reuse `collect_container`, the exporters, and the read-only guard with every layer protected.
+3. Add CLI tests for merged output, SPDX output, and an output path inside a layer.
+
+**Acceptance criteria**
+- Later layers win and stale components are absent from the exported SBOM.
+- Writing inside any layer fails with exit code 3.
+- No external container tool is invoked.
+
+**Files:** `cli.py`, tests. **Estimate:** 2 h. **Depends on:** T-07.
+
+---
+
+## T-12 — Pilot corpus and precision/recall `[planned]`
+
+**Steps**
+1. Add a generator for a synthetic 20-app corpus with ground-truth component lists.
+2. Run `collect_linux`, `collect_languages`, and `collect_identifiers` over it.
+3. Record precision and recall, per method, in `docs/pilot.md`.
+4. Add a CI check that the corpus generator is deterministic.
+
+**Acceptance criteria**
+- Results are recorded with the tool version and commit.
+- The document states that the corpus is synthetic, not field data.
+- No certainty or certification claim appears in the results.
+
+**Files:** `tools/`, `docs/pilot.md`, tests. **Estimate:** 4 h. **Depends on:** T-06.
