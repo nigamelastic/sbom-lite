@@ -5,7 +5,7 @@ not to copy their scale; it is to copy the parts that keep a small project predi
 
 | Project | Practice we adopted | What we deliberately did not copy |
 |---|---|---|
-| [Home Assistant](https://github.com/home-assistant/core/blob/dev/CONTRIBUTING.md) | A `dev` integration branch, pull requests against `dev`, an explicit AI-contribution policy | Its very large review and bot ecosystem |
+| [Home Assistant](https://github.com/home-assistant/core/blob/dev/CONTRIBUTING.md) | A strict pull-request flow and an explicit AI-contribution policy | Its very large review and bot ecosystem |
 | [Kubernetes community](https://github.com/kubernetes/community/blob/master/contributors/guide/README.md) | A contributor guide, code of conduct, role ladder, and public communication norms | CLA signing and SIG structure; this project uses DCO sign-off |
 | [Rust RFCs](https://github.com/rust-lang/rfcs) | A written RFC process for changes that are expensive to undo, with public review before implementation | A separate sub-team and final-comment-period bureaucracy |
 | [Django](https://docs.djangoproject.com/en/dev/internals/contributing/) | Triage states, clear “good first issue” criteria, and a documented review process | A ticket triager role and long deprecation timelines |
@@ -31,8 +31,8 @@ not to copy their scale; it is to copy the parts that keep a small project predi
 
 ## Principles behind the choices
 
-1. **One obvious target.** Contributors open pull requests against `dev`; nobody has to guess
-   whether `main` accepts changes.
+1. **One obvious target.** Contributors open pull requests against `main`; there is no second
+   integration branch to synchronise.
 2. **Decisions leave a trace.** A task card for ordinary work, an RFC for a contract change, an ADR
    for a decision that will be cited later.
 3. **Automate enforcement, not conversation.** CI and branch rulesets enforce safety; labels and

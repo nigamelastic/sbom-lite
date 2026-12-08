@@ -45,7 +45,7 @@ needs-triage
 accepted ──► task card in TASKS.md ──► milestone
    │
    ▼
-pull request ──► review ──► dev ──► release
+pull request ──► review ──► main ──► release
 ```
 
 ## Response targets

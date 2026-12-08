@@ -1,68 +1,74 @@
 # Branching and releases
 
-sbom-lite uses a small integration-branch model, similar to projects such as Home Assistant:
-`dev` is the default branch where work lands, and `main` is the release branch.
+sbom-lite uses a **main-only trunk**. `main` is the default branch, the release branch, and the
+only long-lived branch. Feature work happens on short-lived branches and lands through a pull
+request.
 
 ```text
 task/T-11-container-cli ─┐
-docs/project-management ─┼──► dev ──► main ──► tag vX.Y.Z
-fix/... ─────────────────┘        (PR)      (release PR)
+docs/readme-demo ────────┼──► main ──► tag vX.Y.Z
+fix/scan-exit-code ──────┘   (PR + checks)
 ```
 
 ## Branches
 
-| Branch | Purpose | Who merges into it |
+| Branch | Purpose | Merge target |
 |---|---|---|
-| `dev` | Integration branch, GitHub default. All feature work lands here. | Pull requests only |
-| `main` | Release branch. Every commit on `main` is a released or release-ready state. | `dev` via release PR, or a `hotfix/*` PR |
-| `task/T-XX-short-name` | One task card from `TASKS.md`. | PR into `dev` |
-| `docs/short-name` | Documentation and process changes. | PR into `dev` |
-| `fix/short-name` | Non-urgent bug fix. | PR into `dev` |
-| `hotfix/short-name` | Urgent production fix. | PR into `main`, then back-merged into `dev` |
-| `release/X.Y` | Maintenance branch for an older minor release. | Backport PRs only |
+| `main` | Trunk, GitHub default. Every merge is release-ready. | Pull requests only |
+| `task/T-XX-short-name` | One task card from `TASKS.md`. | `main` |
+| `docs/short-name` | Documentation and process changes. | `main` |
+| `fix/short-name` | Bug fix. | `main` |
+| `chore/short-name` | Build, CI, dependency, or repository maintenance. | `main` |
+| `release/X.Y` | Optional maintenance branch for an older minor release. | Backport PRs only |
 
 Rules:
 
-1. Branch from `dev` unless you are fixing a released version.
-2. Open the pull request against `dev`. Release and hotfix pull requests target `main`.
-3. Never force-push a shared branch. Rewrite your own feature branch only before review.
+1. Branch from an up-to-date `main`.
+2. Open the pull request against `main`.
+3. Never force-push `main` or rewrite reviewed history.
 4. Delete the feature branch after merge.
 5. Keep one logical change per pull request.
 
 ## Pull request flow
 
-1. Claim one task in `TASKS.md` and move it to `[in progress]`.
-2. Create `task/T-XX-short-name` from `dev`.
+1. Claim one task in `TASKS.md` and move it to `[in progress]`, or label the change `docs`, `fix`,
+   or `chore`.
+2. Create `task/T-XX-short-name` from `main`.
 3. Make the change, add tests and synthetic fixtures, update docs.
 4. Run the full local check suite from `CONTRIBUTING.md`.
-5. Open a pull request into `dev` and fill in the template.
-6. CI must pass: lint, format, mypy, bandit, tests on 3.12–3.14, the read-only guarantee job,
-   and the dependency audit.
+5. Open the pull request against `main` and fill in the template.
+6. Required checks must pass:
+   - `pr-title` — the title matches `T-XX: ...`, `docs: ...`, `fix: ...`, or another allowed type.
+   - `lint, types, tests (Python 3.12|3.13|3.14)`
+   - `read-only guarantee`
+   - `dependency audit`
+   - `dependency-review` — no high-severity dependency change.
 7. A maintainer reviews. Address feedback with new commits; do not rewrite reviewed history.
 8. Squash-merge. The squash subject follows `T-05: add pip collector`.
-9. Move the task to `[done]` when the change is in `dev` and no follow-up is required.
+9. Move the task to `[done]` once it is on `main` and no follow-up is required.
 
-## Release flow
+CodeQL runs on every pull request as an additional signal. It is not a required gate yet, because
+its check name can change between CodeQL releases.
 
-`dev` is merged into `main` through a release pull request, never by direct push.
+## Releases
 
-1. Confirm every card for the milestone is `[done]` or explicitly deferred.
-2. Run the release checklist in [`release-process.md`](release-process.md).
-3. Open a pull request titled `release: vX.Y.Z` from `dev` into `main`.
-4. CI must pass. The release pull request uses a merge commit, not a squash, so `dev` and `main`
-   share history and the next merge is clean.
-5. Merge, tag `vX.Y.Z`, and let the release workflow build the artefacts.
-6. If the release introduced commits that are not on `dev` (for example a hotfix), open a
-   `chore/sync-main-into-dev` pull request into `dev` and merge it. A release whose content
-   already came from `dev` needs no back-merge.
+`main` is always release-ready. A release is a version-bump pull request followed by a tag:
+
+1. Bump the version in `pyproject.toml`, `src/sbom_lite/__init__.py`, and `CITATION.cff`.
+2. Update `CHANGELOG.md`.
+3. Open `release: vX.Y.Z` against `main` (title type `release:`).
+4. Merge after CI. Tag `vX.Y.Z` from `main`.
+5. The release workflow builds the artefacts, checks that the tag matches the package version,
+   smoke-tests the wheel, and creates the GitHub Release.
+
+The detailed checklist is in [`release-process.md`](release-process.md).
 
 ## Hotfixes
 
 1. Branch `hotfix/short-name` from `main`.
 2. Fix, test, and open a pull request into `main`.
-3. After merge, tag a patch release if appropriate.
-4. Merge `main` back into `dev` immediately. A hotfix that is not back-merged will be reverted by
-   the next release merge.
+3. Tag a patch release when appropriate.
+4. If an older `release/X.Y` line is supported, backport with a separate pull request.
 
 ## Versioning
 
@@ -74,6 +80,7 @@ The project follows [Semantic Versioning](https://semver.org/):
 
 ## Enforcement
 
-Branch rulesets on `main` and `dev` require a pull request, the CI checks above, and block force
-pushes and branch deletion. The rules are recorded in GitHub so they cannot be forgotten; the
-intent is documented here so contributors can predict them.
+The `main` branch ruleset requires a pull request, the checks above, and blocks force pushes and
+branch deletion. PR titles are validated by `.github/workflows/pr-title.yml`; dependency changes by
+`.github/workflows/dependency-review.yml`. Rules are recorded in GitHub so they cannot be
+forgotten, and here so contributors can predict them.

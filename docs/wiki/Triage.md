@@ -10,5 +10,5 @@ Labels include `bug`, `enhancement`, `documentation`, `security`, `good first is
 Response targets (volunteer, not an SLA): acknowledge issues within 7 days, security reports
 within 3 working days, first PR response within 10 days.
 
-Full labels and stale policy: [docs/triage.md](https://github.com/nigamelastic/sbom-lite/blob/dev/docs/triage.md).
+Full labels and stale policy: [docs/triage.md](https://github.com/nigamelastic/sbom-lite/blob/main/docs/triage.md).
 Report vulnerabilities privately via the Security tab, never a public issue.

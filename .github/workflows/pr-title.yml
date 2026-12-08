@@ -1,0 +1,38 @@
+name: PR title
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-title-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  pr-title:
+    name: pr-title
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate the pull request title
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import re
+
+          title = os.environ["TITLE"].strip()
+          pattern = re.compile(
+              r"^(T-\d+|docs|fix|feat|chore|ci|test|refactor|release)"
+              r"(\([^)]+\))?: .{3,}$"
+          )
+          if not pattern.match(title):
+              raise SystemExit(
+                  "error: PR title must look like 'T-11: add container CLI', "
+                  "'docs: explain release flow', or 'release: v0.2.0'"
+              )
+          print(f"ok: {title}")
+          PY

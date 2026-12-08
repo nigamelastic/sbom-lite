@@ -1,16 +1,16 @@
 # Contributing
 
-1. Read [AGENTS.md](https://github.com/nigamelastic/sbom-lite/blob/dev/AGENTS.md) and
-   [CONTRIBUTING.md](https://github.com/nigamelastic/sbom-lite/blob/dev/CONTRIBUTING.md).
-2. Claim one task in [TASKS.md](https://github.com/nigamelastic/sbom-lite/blob/dev/TASKS.md).
-3. Branch from `dev` as `task/T-XX-short-name`.
-4. Open a pull request into `dev`.
+1. Read [AGENTS.md](https://github.com/nigamelastic/sbom-lite/blob/main/AGENTS.md) and
+   [CONTRIBUTING.md](https://github.com/nigamelastic/sbom-lite/blob/main/CONTRIBUTING.md).
+2. Claim one task in [TASKS.md](https://github.com/nigamelastic/sbom-lite/blob/main/TASKS.md).
+3. Branch from `main` as `task/T-XX-short-name`.
+4. Open a pull request into `main`.
 
-Required checks: ruff, format, mypy, bandit, tests on 3.12–3.14, the read-only guarantee job, and
-the dependency audit.
+Required checks: `pr-title`, ruff/format/mypy/bandit plus tests on 3.12–3.14, the read-only
+guarantee job, the dependency audit, and dependency review.
 
 AI-assisted contributions are allowed with disclosure; you remain responsible for the result.
 Never paste real scan data, credentials, or proprietary code into a prompt or issue.
 
 See [Branching and releases](Branching-and-Releases), [Triage](Triage), and the
-[RFC process](https://github.com/nigamelastic/sbom-lite/blob/dev/docs/rfc-process.md).
+[RFC process](https://github.com/nigamelastic/sbom-lite/blob/main/docs/rfc-process.md).

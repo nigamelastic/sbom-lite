@@ -7,7 +7,7 @@ source code, build file, or existing SBOM. It reads package databases, language 
 binaries, and pre-unpacked container layers, then exports CycloneDX 1.5 or SPDX 2.3.
 
 - [Repository](https://github.com/nigamelastic/sbom-lite)
-- [README](https://github.com/nigamelastic/sbom-lite/blob/dev/README.md)
+- [README](https://github.com/nigamelastic/sbom-lite/blob/main/README.md)
 - [Architecture](Architecture)
 - [Safety and limits](Safety-and-Limits)
 - [Contributing](Contributing)

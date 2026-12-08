@@ -1,6 +1,6 @@
 # ADR 0003: Use `dev` as the integration branch and PR-only releases
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR 0004](0004-main-only-trunk.md)
 - **Date:** 2026-12-08
 
 ## Context

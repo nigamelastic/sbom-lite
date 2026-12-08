@@ -1,7 +1,7 @@
 # Release process
 
-Releases are made from `main` and tagged. The release workflow builds the artefacts; it does not
-publish to PyPI yet.
+Releases are tagged from `main`. The release workflow builds the artefacts; it does not publish to
+PyPI yet.
 
 ## Before the release pull request
 
@@ -15,11 +15,13 @@ publish to PyPI yet.
 
 ## Release pull request
 
-1. Open `release: vX.Y.Z` from `dev` into `main`.
-2. Confirm CI is green on the pull request.
-3. Merge with a **merge commit** (not squash) so `dev` and `main` share history.
-4. If the release introduced commits that are not on `dev` (for example a hotfix), open a
-   `chore/sync-main-into-dev` pull request into `dev` and merge it.
+1. Create `release/vX.Y.Z` from an up-to-date `main`.
+2. Bump the version and changelog, then open `release: vX.Y.Z` against `main`.
+3. Confirm required CI checks are green:
+   `pr-title`, the Python 3.12–3.14 matrix, `read-only guarantee`, `dependency audit`, and
+   `dependency-review`.
+4. Squash-merge.
+5. Merge any follow-up documentation fix through a normal pull request; never push to `main`.
 
 ## Tag and build
 
@@ -37,8 +39,8 @@ The tag triggers `.github/workflows/release.yml`, which:
 3. installs the wheel and checks `sbom-lite --version`,
 4. creates a GitHub Release with generated notes and the artefacts attached.
 
-If the workflow fails, delete the tag, fix the problem on `dev` through a pull request, and re-tag
-after the fix is on `main`. Do not move a published tag.
+If the workflow fails, delete the tag, fix the problem on `main` through a pull request, and re-tag
+after the fix. Do not move a published tag.
 
 ## Verify
 
