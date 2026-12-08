@@ -16,6 +16,9 @@ All notable changes to this project are documented here. The format follows
   `needs_review` flagging below 0.7, and deterministic purl generation.
 - `sbom_lite.redact`: redaction of credentials and private keys before anything is stored.
 - `sbom_lite.indexer`: loader and lookup for the bundled, versioned, synthetic component index.
+- `sbom_lite.identifiers`: SHA-256 index matching, shared-library and archive filename inference,
+  and bounded printable-string extraction from binaries. Inferred results stay below 1.0,
+  carry evidence offsets, and are queued for review.
 - Bundled synthetic index with 20 obviously fake components and provenance notes.
 - `sbom_lite.safefs`: bounded reads, root-containment checks, and a deterministic walk that
   skips sockets, devices, FIFOs, and escaping symlinks.

@@ -11,9 +11,10 @@ own.
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](pyproject.toml)
 [![Status: alpha](https://img.shields.io/badge/status-alpha-orange.svg)](ROADMAP.md)
 
-> **Status: alpha.** Package-database and language collectors, CycloneDX 1.5 / SPDX 2.3 export,
-> diff, and plain-language review work today. Binary heuristics and container layers are the next
-> milestone. The bundled hash index is **synthetic** and identifies nothing real.
+> **Status: alpha.** Package-database and language collectors, SHA-256 hash matching, filename and
+> binary-string heuristics, CycloneDX 1.5 / SPDX 2.3 export, diff, and plain-language review work
+> today. Container layers and the index-build command are next. The bundled hash index is
+> **synthetic** and identifies nothing real.
 
 ---
 
@@ -102,6 +103,25 @@ sbom-lite diff PREVIOUS CURRENT
 | `2` | Invalid format or usage |
 | `3` | Unsafe path attempt (for example, output inside the scan root) |
 
+### What review looks like
+
+A real run against the synthetic identifier fixtures:
+
+```text
+$ sbom-lite review identifiers-bom.json
+3 component(s) need a human to look at them.
+These were guessed or only weakly confirmed, so treat them as leads, not facts.
+
+1. libsynthetic-embedded (2.3.4)
+   How it was identified: inferred, confidence 0.40 (1.00 would mean a signed package database entry).
+   Why it is in the inventory: name and version appeared as a printable string in a binary; ...
+   Evidence:
+     - file:opt/app/synthetic-binary.bin:@5
+   How to verify: check the application's own version output, ask the supplier, or inspect the evidence above.
+```
+
+Output shortened for readability; the note and evidence lines are reproduced exactly.
+
 ---
 
 ## Safety model
@@ -142,7 +162,7 @@ The read-only guarantee is a gate for every milestone. Full detail lives in [`RO
 | **M0** Foundation | Package, CI, read-only guard, component model, synthetic index | Implemented, in review |
 | **M1** System collectors | dpkg/rpm/apk, container layer reader | Collectors implemented; container planned |
 | **M2** Language collectors | pip, npm, gem, cargo, Go | Implemented, in review |
-| **M3** Identification | Hash matching, binary/manifest heuristics, review queue | Hash matching planned; review view implemented |
+| **M3** Identification | Hash matching, binary/manifest heuristics, review queue | Implemented, in review; corpus measurement pending |
 | **M4** Exporters | CycloneDX 1.5, SPDX 2.3, diff | Implemented, in review |
 | **M5** CLI and pilot | Full CLI, docs, sample tree, pilot notes | `scan`/`review`/`diff` implemented; `index build` and pilot pending |
 
@@ -162,7 +182,7 @@ src/sbom_lite/
 ├── review.py           # plain-language review view
 ├── safety/             # read-only runtime guard
 ├── collectors/         # dpkg/rpm/apk, pip/npm/gem/cargo/go, container (planned)
-├── identifiers/        # hash and heuristic identification (planned)
+├── identifiers/        # hash matching, filename and binary-string heuristics
 ├── exporters/          # CycloneDX, SPDX, diff
 └── data/               # synthetic, versioned component index
 tests/                  # unit, fixture, guard, exporter, CLI and E2E tests

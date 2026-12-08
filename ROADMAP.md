@@ -9,7 +9,7 @@ The read-only guarantee is a gate for **every** milestone.
 | M0 Foundation | Implemented, in review |
 | M1 System collectors | dpkg/rpm/apk implemented; container layer reader still planned (`T-07`) |
 | M2 Language collectors | Implemented, in review |
-| M3 Identification & review | Review view implemented; heuristics and hash-index wiring still planned (`T-06`) |
+| M3 Identification & review | Hash matching, heuristics, and review view implemented; corpus measurement pending |
 | M4 Exporters & diff | Implemented, in review |
 | M5 CLI & pilot | `scan`, `review`, and `diff` implemented; `index build` and pilot notes pending |
 

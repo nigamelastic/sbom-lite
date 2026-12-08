@@ -26,6 +26,7 @@ from sbom_lite.collectors import (
 from sbom_lite.exporters.cyclonedx import render_cyclonedx
 from sbom_lite.exporters.diff import SbomFormatError, diff_files
 from sbom_lite.exporters.spdx import render_spdx
+from sbom_lite.identifiers import collect_identifiers
 from sbom_lite.redact import redact
 from sbom_lite.review import load_review_items, render_review
 from sbom_lite.safety.read_guard import ReadOnlyViolation, read_only_guard
@@ -49,6 +50,7 @@ def _collect(root: Path) -> CollectorResult:
     merged = CollectorResult(source="scan")
     merged.extend(collect_linux(root))
     merged.extend(collect_languages(root))
+    merged.extend(collect_identifiers(root))
     merged.components = dedupe_components(merged.components)
     return merged
 

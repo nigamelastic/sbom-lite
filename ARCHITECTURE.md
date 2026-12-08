@@ -65,7 +65,7 @@ The diagram above is also available as a rendered SVG in
 | `sbom_lite.collectors.linux` | dpkg, apk, and RPM text-export parsing | No |
 | `sbom_lite.collectors.languages` | pip, npm, gem, Cargo.lock, Go metadata | No |
 | `sbom_lite.collectors.container` | Pre-unpacked OCI layers (planned) | No |
-| `sbom_lite.identifiers` | Hash index and heuristic identification (planned) | No |
+| `sbom_lite.identifiers` | Hash matching plus filename and binary-string heuristics | No |
 | `sbom_lite.models` | `Component`, `Evidence`, confidence rules, purl builder | No |
 | `sbom_lite.safefs` | Bounded reads, containment checks, deterministic walk | No |
 | `sbom_lite.redact` | Credential redaction | No |
@@ -212,8 +212,8 @@ filename in a collector; that belongs in `identifiers/`, where it is labelled `i
 
 ## 10. Known architectural gaps
 
-- The hash index is not yet wired into `scan`; the bundled index is synthetic.
-- Binary and filename heuristics are planned (`T-06`).
+- The bundled hash index is synthetic, so a fresh clone cannot match real software by hash.
+- Heuristics trade recall for noise; every inferred result is queued for review below 0.7.
 - Container layers are planned (`T-07`); the tool will read pre-unpacked layers only.
 - The wall-clock scan budget is documented but not enforced; use an external timeout.
 - Signature verification is out of scope. `signed=True` is a caller assertion.
