@@ -30,7 +30,9 @@ All notable changes to this project are documented here. The format follows
 - `sbom_lite.collectors.container`: pre-unpacked layer reader with later-layer precedence and
   `.wh.` / opaque whiteout handling; stale components are dropped when their evidence is hidden.
 - SBOM diffing for CycloneDX and SPDX files.
-- `scan`, `review`, and `diff` CLI commands with documented exit codes and an end-to-end test.
+- `scan`, `review`, `diff`, and `index build` CLI commands with documented exit codes and
+  end-to-end tests.
+- `sbom_lite.index_build`: deterministic local index construction from versioned artefacts.
 - `docs/safety-review.md` and `docs/limitations.md` describing the safety model and the honest
   limits of the output.
 

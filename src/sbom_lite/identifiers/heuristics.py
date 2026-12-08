@@ -93,44 +93,57 @@ def _clean_name(value: str) -> str | None:
     return name if len(name) >= 3 else None
 
 
-def _infer_from_filename(root: Path, path: Path) -> Component | None:
-    """Infer a component from a versioned archive or shared-library filename."""
-    parts = path.relative_to(root).parts if root in path.parents else path.parts
-    if _MANAGED_DIRS.intersection(parts):
-        return None
+def identity_from_filename(path: Path) -> tuple[str, str, str] | None:
+    """Return ``(name, version, package_type)`` from a versioned filename, if any.
 
+    Recognised shapes are versioned archives (``name-1.2.3.jar``) and shared libraries
+    (``libname.so.1.2.3``). The identity comes from the filename, so callers must label it as
+    inferred unless the file was independently confirmed.
+    """
     match = _ARCHIVE_NAME.match(path.name)
     if match is not None:
-        package_type = _EXTENSION_TYPES.get(match.group("ext").lower(), "generic")
-        return Component(
-            name=match.group("name"),
-            version=match.group("version"),
-            package_type=package_type,
-            confidence=0.5,
-            method=Method.INFERRED,
-            evidence=[Evidence(type="file", path=relative_posix(root, path))],
-            notes=(
-                "name and version come from an archive filename, not from inside the archive; "
-                "verify by listing or extracting the archive"
-            ),
+        return (
+            match.group("name"),
+            match.group("version"),
+            _EXTENSION_TYPES.get(match.group("ext").lower(), "generic"),
         )
 
     match = _SHARED_LIBRARY.match(path.name)
     if match is not None and match.group("version"):
         name = _clean_name(match.group("name"))
         if name is not None:
-            return Component(
-                name=name,
-                version=match.group("version"),
-                confidence=0.5,
-                method=Method.INFERRED,
-                evidence=[Evidence(type="file", path=relative_posix(root, path))],
-                notes=(
-                    "name and version come from a shared-library filename; verify with the "
-                    "library package manager or the application's own version output"
-                ),
-            )
+            return name, match.group("version"), "generic"
     return None
+
+
+def _infer_from_filename(root: Path, path: Path) -> Component | None:
+    """Infer a component from a versioned archive or shared-library filename."""
+    parts = path.relative_to(root).parts if root in path.parents else path.parts
+    if _MANAGED_DIRS.intersection(parts):
+        return None
+
+    identity = identity_from_filename(path)
+    if identity is None:
+        return None
+    name, version, package_type = identity
+
+    is_archive = _ARCHIVE_NAME.match(path.name) is not None
+    note = (
+        "name and version come from an archive filename, not from inside the archive; "
+        "verify by listing or extracting the archive"
+        if is_archive
+        else "name and version come from a shared-library filename; verify with the "
+        "library package manager or the application's own version output"
+    )
+    return Component(
+        name=name,
+        version=version,
+        package_type=package_type,
+        confidence=0.5,
+        method=Method.INFERRED,
+        evidence=[Evidence(type="file", path=relative_posix(root, path))],
+        notes=note,
+    )
 
 
 def _binary_components(root: Path, path: Path, data: bytes) -> list[Component]:

@@ -69,7 +69,8 @@ The diagram above is also available as a rendered SVG in
 | `sbom_lite.models` | `Component`, `Evidence`, confidence rules, purl builder | No |
 | `sbom_lite.safefs` | Bounded reads, containment checks, deterministic walk | No |
 | `sbom_lite.redact` | Credential redaction | No |
-| `sbom_lite.indexer` | Bundled index load and lookup | No |
+| `sbom_lite.indexer` | Index load and lookup | No |
+| `sbom_lite.index_build` | Hash versioned artefacts into a local index | Only through the CLI output allowlist |
 | `sbom_lite.exporters.cyclonedx` | CycloneDX 1.5 serialisation | No |
 | `sbom_lite.exporters.spdx` | SPDX 2.3 serialisation | No |
 | `sbom_lite.exporters.diff` | Read back and compare two SBOMs | No |
@@ -106,7 +107,8 @@ guessed.
 - Two components that share a name, version, and package type collapse to the strongest evidence.
 
 The bundled index is synthetic. It exercises the code path and cannot identify real software until
-a real, licensed index is supplied.
+a real, licensed index is supplied. `sbom-lite index build` produces a local index from files
+whose names already carry a `name-version` identity; it never guesses an identity from content.
 
 ### 4.3 Model
 
@@ -219,6 +221,7 @@ filename in a collector; that belongs in `identifiers/`, where it is labelled `i
 - Heuristics trade recall for noise; every inferred result is queued for review below 0.7.
 - The CLI has no `--layers` flag yet; container collection is a library API over pre-unpacked
   layer directories.
+- `index build` relies on versioned filenames; a manifest-driven builder is not implemented.
 - The wall-clock scan budget is documented but not enforced; use an external timeout.
 - Signature verification is out of scope. `signed=True` is a caller assertion.
-- The time budget, index build CLI, and pilot measurements are tracked in [`TASKS.md`](TASKS.md).
+- The time budget, container CLI flag, and pilot measurements are tracked in [`TASKS.md`](TASKS.md).

@@ -13,8 +13,9 @@ own.
 
 > **Status: alpha.** Package-database and language collectors, a pre-unpacked container layer
 > reader, SHA-256 hash matching, filename and binary-string heuristics, CycloneDX 1.5 / SPDX 2.3
-> export, diff, and plain-language review work today. The index-build command and pilot
-> measurements are next. The bundled hash index is **synthetic** and identifies nothing real.
+> export, diff, plain-language review, and local index building work today. Pilot measurements
+> and packaged releases are next. The bundled hash index is **synthetic** and identifies
+> nothing real.
 
 ---
 
@@ -43,6 +44,7 @@ and emits standard [CycloneDX](https://cyclonedx.org/) and [SPDX](https://spdx.d
 | Confidence | Every component carries `confidence`, `method`, and an evidence pointer |
 | Review | `sbom-lite review` explains low-confidence guesses in plain language |
 | Change tracking | `sbom-lite diff` reports added, removed, and changed components |
+| Local index | `index build` hashes versioned artefacts into a deterministic index |
 | Reproducibility | `--no-timestamps` produces byte-identical output for the same tree |
 
 ### Design principles
@@ -84,6 +86,9 @@ sbom-lite review /tmp/bom.json
 
 # Compare two scans.
 sbom-lite diff /tmp/previous.json /tmp/bom.json
+
+# Build a local index from versioned artefacts (optional).
+sbom-lite index build --source ./known-artifacts --out ./index.json
 ```
 
 `scan` prints to stdout when `--out` is omitted. The output file must be **outside** the scanned
@@ -95,6 +100,7 @@ tree; asking to write inside it fails safely with exit code `3`.
 sbom-lite scan PATH [--format cyclonedx|spdx] [--out FILE] [--diff PREVIOUS] [--no-timestamps]
 sbom-lite review FILE
 sbom-lite diff PREVIOUS CURRENT
+sbom-lite index build --source DIR --out FILE [--index-version LABEL]
 ```
 
 | Exit code | Meaning |
@@ -165,7 +171,7 @@ The read-only guarantee is a gate for every milestone. Full detail lives in [`RO
 | **M2** Language collectors | pip, npm, gem, cargo, Go | Implemented, in review |
 | **M3** Identification | Hash matching, binary/manifest heuristics, review queue | Implemented, in review; corpus measurement pending |
 | **M4** Exporters | CycloneDX 1.5, SPDX 2.3, diff | Implemented, in review |
-| **M5** CLI and pilot | Full CLI, docs, sample tree, pilot notes | `scan`/`review`/`diff` implemented; `index build` and pilot pending |
+| **M5** CLI and pilot | Full CLI, docs, sample tree, pilot notes | `scan`/`review`/`diff`/`index build` implemented; pilot pending |
 
 Task-level status is tracked in [`TASKS.md`](TASKS.md).
 
@@ -180,6 +186,7 @@ src/sbom_lite/
 ├── safefs.py           # bounded reads, root containment, safe walk
 ├── redact.py           # credential redaction
 ├── indexer.py          # bundled index loader and lookup
+├── index_build.py      # build a local index from versioned artefacts
 ├── review.py           # plain-language review view
 ├── safety/             # read-only runtime guard
 ├── collectors/         # dpkg/rpm/apk, pip/npm/gem/cargo/go, container layers

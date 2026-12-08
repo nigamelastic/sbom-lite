@@ -10,6 +10,7 @@ Exit codes, matching ``SPEC.md`` §8:
 
 from __future__ import annotations
 
+import json
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Annotated
@@ -27,6 +28,7 @@ from sbom_lite.exporters.cyclonedx import render_cyclonedx
 from sbom_lite.exporters.diff import SbomFormatError, diff_files
 from sbom_lite.exporters.spdx import render_spdx
 from sbom_lite.identifiers import collect_identifiers
+from sbom_lite.index_build import IndexBuildError, build_index
 from sbom_lite.redact import redact
 from sbom_lite.review import load_review_items, render_review
 from sbom_lite.safety.read_guard import ReadOnlyViolation, read_only_guard
@@ -44,6 +46,12 @@ app = typer.Typer(
     invoke_without_command=True,
     help="Read-only SBOM generation for software without source, build files, or an SBOM.",
 )
+
+index_app = typer.Typer(
+    no_args_is_help=True,
+    help="Build a local component index from versioned artefacts.",
+)
+app.add_typer(index_app, name="index")
 
 
 def _collect(root: Path) -> CollectorResult:
@@ -222,6 +230,60 @@ def diff_command(
             f"  ~ {change.after.name} {change.before.version or '(unknown)'} -> "
             f"{change.after.version or '(unknown)'}"
         )
+
+
+@index_app.command("build")
+def index_build_command(
+    source: Annotated[
+        Path,
+        typer.Option("--source", help="Directory containing versioned artefacts."),
+    ],
+    out: Annotated[
+        Path,
+        typer.Option("--out", help="Write the index JSON here."),
+    ],
+    index_version: Annotated[
+        str,
+        typer.Option("--index-version", help="Version label stored in the index."),
+    ] = "local",
+) -> None:
+    """Hash versioned files into an index that scan can use."""
+    source_root = source.resolve()
+    if not source_root.is_dir():
+        typer.echo(f"error: index source is not a readable directory: {source}", err=True)
+        raise typer.Exit(EXIT_READ_ERROR)
+
+    output = out.resolve()
+    try:
+        with read_only_guard(allowed_writes=[output], protected_roots=[source_root]):
+            built = build_index(source_root, index_version=index_version)
+            output.write_text(
+                json.dumps(built.document, indent=2, sort_keys=True) + "\n",
+                encoding="utf-8",
+            )
+    except ReadOnlyViolation as exc:
+        typer.echo(
+            f"error: refusing an unsafe write: {exc}. The index output must be outside the "
+            f"source tree.",
+            err=True,
+        )
+        raise typer.Exit(EXIT_UNSAFE_PATH) from exc
+    except IndexBuildError as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(EXIT_USAGE) from exc
+    except ValueError as exc:
+        typer.echo(f"error: invalid index version or data: {exc}", err=True)
+        raise typer.Exit(EXIT_USAGE) from exc
+    except OSError as exc:
+        typer.echo(f"error: could not build the index: {exc}", err=True)
+        raise typer.Exit(EXIT_READ_ERROR) from exc
+
+    for warning in built.warnings:
+        typer.echo(f"warning: {redact(warning)}", err=True)
+    typer.echo(
+        f"wrote {len(built.document['entries'])} entries to {output}",
+        err=True,
+    )
 
 
 if __name__ == "__main__":  # pragma: no cover - exercised through the console script tests
