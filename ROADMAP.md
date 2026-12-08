@@ -11,7 +11,7 @@ The read-only guarantee is a gate for **every** milestone.
 | M2 Language collectors | Implemented, in review |
 | M3 Identification & review | Hash matching, heuristics, review view, and synthetic corpus implemented |
 | M4 Exporters & diff | Implemented, in review |
-| M5 CLI & pilot | CLI and pilot corpus implemented; packaged release pending |
+| M5 CLI & pilot | CLI, pilot corpus, and release workflow complete; v0.1.0 tagged |
 
 No milestone is marked done until every card in it reaches `[done]` in `TASKS.md`.
 
