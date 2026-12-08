@@ -1,0 +1,11 @@
+Package: synthetic-container-a
+Status: install ok installed
+Architecture: amd64
+Version: 2.0.0
+Description: Updated in the second layer
+
+Package: synthetic-container-b
+Status: install ok installed
+Architecture: amd64
+Version: 3.0.0
+Description: Added in the second layer

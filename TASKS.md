@@ -104,7 +104,7 @@ Claim one card. **Read-only guarantee applies to every task.** Status: `[planned
 
 ---
 
-## T-07 — Container image layer reader `[planned]`
+## T-07 — Container image layer reader `[review]`
 
 **Steps**
 1. `collectors/container.py`: read an exported layer directory (already unpacked by the user) — **do not invoke docker or crane**.

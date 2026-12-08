@@ -7,7 +7,7 @@ The read-only guarantee is a gate for **every** milestone.
 | Milestone | State |
 |---|---|
 | M0 Foundation | Implemented, in review |
-| M1 System collectors | dpkg/rpm/apk implemented; container layer reader still planned (`T-07`) |
+| M1 System collectors | dpkg/rpm/apk and container layer reader implemented, in review |
 | M2 Language collectors | Implemented, in review |
 | M3 Identification & review | Hash matching, heuristics, and review view implemented; corpus measurement pending |
 | M4 Exporters & diff | Implemented, in review |

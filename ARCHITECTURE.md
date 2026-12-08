@@ -64,7 +64,7 @@ The diagram above is also available as a rendered SVG in
 | `sbom_lite.cli` | Argument parsing, guard installation, exit codes | Only through the allowlisted output path |
 | `sbom_lite.collectors.linux` | dpkg, apk, and RPM text-export parsing | No |
 | `sbom_lite.collectors.languages` | pip, npm, gem, Cargo.lock, Go metadata | No |
-| `sbom_lite.collectors.container` | Pre-unpacked OCI layers (planned) | No |
+| `sbom_lite.collectors.container` | Pre-unpacked OCI layers with whiteout precedence | No |
 | `sbom_lite.identifiers` | Hash matching plus filename and binary-string heuristics | No |
 | `sbom_lite.models` | `Component`, `Evidence`, confidence rules, purl builder | No |
 | `sbom_lite.safefs` | Bounded reads, containment checks, deterministic walk | No |
@@ -92,6 +92,9 @@ guessed.
 - Ruby gemspecs are parsed with a narrow regular expression and marked `inferred`; Ruby is never
   executed.
 - A binary RPM database is detected by NUL bytes and skipped with an explanation.
+- Container layers are user-unpacked directories in image order. Later layers replace earlier
+  paths, and `.wh.*` / `.wh..wh..opq` whiteouts hide lower-layer contents. A component survives
+  only when its evidence path is supplied by the layer that produced it.
 
 ### 4.2 Identify
 
@@ -214,7 +217,8 @@ filename in a collector; that belongs in `identifiers/`, where it is labelled `i
 
 - The bundled hash index is synthetic, so a fresh clone cannot match real software by hash.
 - Heuristics trade recall for noise; every inferred result is queued for review below 0.7.
-- Container layers are planned (`T-07`); the tool will read pre-unpacked layers only.
+- The CLI has no `--layers` flag yet; container collection is a library API over pre-unpacked
+  layer directories.
 - The wall-clock scan budget is documented but not enforced; use an external timeout.
 - Signature verification is out of scope. `signed=True` is a caller assertion.
 - The time budget, index build CLI, and pilot measurements are tracked in [`TASKS.md`](TASKS.md).

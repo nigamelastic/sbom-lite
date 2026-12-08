@@ -1,0 +1,11 @@
+Package: synthetic-container-a
+Status: install ok installed
+Architecture: amd64
+Version: 1.0.0
+Description: Base-layer package
+
+Package: synthetic-container-stale
+Status: install ok installed
+Architecture: amd64
+Version: 0.1.0
+Description: Removed by the next layer

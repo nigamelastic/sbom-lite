@@ -11,10 +11,10 @@ own.
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](pyproject.toml)
 [![Status: alpha](https://img.shields.io/badge/status-alpha-orange.svg)](ROADMAP.md)
 
-> **Status: alpha.** Package-database and language collectors, SHA-256 hash matching, filename and
-> binary-string heuristics, CycloneDX 1.5 / SPDX 2.3 export, diff, and plain-language review work
-> today. Container layers and the index-build command are next. The bundled hash index is
-> **synthetic** and identifies nothing real.
+> **Status: alpha.** Package-database and language collectors, a pre-unpacked container layer
+> reader, SHA-256 hash matching, filename and binary-string heuristics, CycloneDX 1.5 / SPDX 2.3
+> export, diff, and plain-language review work today. The index-build command and pilot
+> measurements are next. The bundled hash index is **synthetic** and identifies nothing real.
 
 ---
 
@@ -37,6 +37,7 @@ and emits standard [CycloneDX](https://cyclonedx.org/) and [SPDX](https://spdx.d
 |---|---|
 | System packages | dpkg (`var/lib/dpkg/status`), apk (`lib/apk/db/installed`), RPM text exports |
 | Language packages | pip, npm (including scoped), Ruby gemspecs, `Cargo.lock`, `go.mod`, Go module cache |
+| Containers | Pre-unpacked OCI layers, later-layer precedence, whiteout handling |
 | Identification | SHA-256 hash index (bundled index is synthetic), bounded binary-string heuristics |
 | Output | CycloneDX 1.5 JSON, SPDX 2.3 JSON |
 | Confidence | Every component carries `confidence`, `method`, and an evidence pointer |
@@ -160,7 +161,7 @@ The read-only guarantee is a gate for every milestone. Full detail lives in [`RO
 | Milestone | Scope | State |
 |---|---|---|
 | **M0** Foundation | Package, CI, read-only guard, component model, synthetic index | Implemented, in review |
-| **M1** System collectors | dpkg/rpm/apk, container layer reader | Collectors implemented; container planned |
+| **M1** System collectors | dpkg/rpm/apk, container layer reader | Implemented, in review |
 | **M2** Language collectors | pip, npm, gem, cargo, Go | Implemented, in review |
 | **M3** Identification | Hash matching, binary/manifest heuristics, review queue | Implemented, in review; corpus measurement pending |
 | **M4** Exporters | CycloneDX 1.5, SPDX 2.3, diff | Implemented, in review |
@@ -181,7 +182,7 @@ src/sbom_lite/
 ├── indexer.py          # bundled index loader and lookup
 ├── review.py           # plain-language review view
 ├── safety/             # read-only runtime guard
-├── collectors/         # dpkg/rpm/apk, pip/npm/gem/cargo/go, container (planned)
+├── collectors/         # dpkg/rpm/apk, pip/npm/gem/cargo/go, container layers
 ├── identifiers/        # hash matching, filename and binary-string heuristics
 ├── exporters/          # CycloneDX, SPDX, diff
 └── data/               # synthetic, versioned component index
