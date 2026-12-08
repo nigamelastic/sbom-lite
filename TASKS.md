@@ -207,7 +207,7 @@ All CLI commands, the pilot corpus, and precision/recall measurement are impleme
 
 ---
 
-## T-13 — Manifest-driven index build and scan `[review]`
+## T-13 — Manifest-driven index build and scan `[done]`
 
 **Steps**
 1. Add an explicit `--manifest` mode to `index build` for files without a versioned filename.
