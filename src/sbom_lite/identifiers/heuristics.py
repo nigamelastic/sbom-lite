@@ -83,9 +83,11 @@ def _package_type_from_purl(purl: str) -> str:
     return candidate if candidate in KNOWN_PURL_TYPES else "generic"
 
 
-def _clean_name(value: str) -> str | None:
+def _clean_name(value: str, *, strip_library_prefix: bool = False) -> str | None:
     """Drop trailing library suffixes and separators; reject implausibly short names."""
     name = value.strip(" .-_")
+    if strip_library_prefix and name.lower().startswith("lib") and len(name) > 3:
+        name = name[3:]
     for suffix in (".so", ".dll", ".dylib"):
         if name.lower().endswith(suffix):
             name = name[: -len(suffix)]
@@ -158,7 +160,11 @@ def _binary_components(root: Path, path: Path, data: bytes) -> list[Component]:
         raw_string = string_match.group()
         for pattern in (_BINARY_LIBRARY, _BINARY_VERSIONED):
             for match in pattern.finditer(raw_string):
-                name = _clean_name(match.group(1).decode("ascii", errors="replace"))
+                suffix = raw_string[match.end() : match.end() + 6].lower()
+                name = _clean_name(
+                    match.group(1).decode("ascii", errors="replace"),
+                    strip_library_prefix=suffix.startswith((b".so", b".dylib", b".dll")),
+                )
                 version = match.group(2).decode("ascii", errors="replace")
                 if name is None or (name.casefold(), version) in seen:
                     continue
