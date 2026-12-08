@@ -163,7 +163,7 @@ Claim one card. **Read-only guarantee applies to every task.** Status: `[planned
 4. README quickstart, `docs/safety-review.md`, `docs/limitations.md` (states this is an inventory aid, not a certified SBOM).
 5. Record precision/recall from the 20-app corpus.
 
-**Remaining for `[review]`:** the pilot notes and precision/recall measurement, plus a CLI flag for container layers. `scan` (including hash matching and heuristics), `review`, `diff`, and `index build` are implemented and tested.
+**Remaining for `[review]`:** the pilot notes and precision/recall measurement. `scan` (including hash matching and heuristics), `layers`, `review`, `diff`, and `index build` are implemented and tested.
 
 **Acceptance criteria**
 - E2E passes with read-only guard active.
@@ -174,7 +174,7 @@ Claim one card. **Read-only guarantee applies to every task.** Status: `[planned
 
 ---
 
-## T-11 — Container layer CLI `[review]`
+## T-11 — Container layer CLI `[done]`
 
 **Steps**
 1. Add a `layers` command that accepts two or more pre-unpacked layer directories in image order.
