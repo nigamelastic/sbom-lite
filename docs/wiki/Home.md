@@ -9,6 +9,7 @@ binaries, and pre-unpacked container layers, then exports CycloneDX 1.5 or SPDX 
 - [Repository](https://github.com/nigamelastic/sbom-lite)
 - [README](https://github.com/nigamelastic/sbom-lite/blob/main/README.md)
 - [Architecture](Architecture)
+- [Component index](Index)
 - [Safety and limits](Safety-and-Limits)
 - [Contributing](Contributing)
 - [Branching and releases](Branching-and-Releases)
