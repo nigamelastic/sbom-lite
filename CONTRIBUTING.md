@@ -25,12 +25,18 @@ useful it is.
 
 1. Comment on the task or open an issue saying which task ID you are taking.
 2. Move that card's status to `[in progress]` in `TASKS.md`.
-3. Branch from `main` as `task/T-0X-short-name`
+3. Branch from `dev` as `task/T-0X-short-name`
    (for example `task/T-04-dpkg-collector`).
 4. Change only the files listed on the card. If you need more, say so in the issue first.
-5. When done, move the card to `[review]` and open a pull request.
+5. When done, move the card to `[review]` and open a pull request **into `dev`**.
+   Releases are merged from `dev` into `main` by a maintainer; see
+   [`docs/branching-and-releases.md`](docs/branching-and-releases.md).
 
 Small fixes (typos, docs) do not need a task card, but they still need a pull request.
+
+Process documents: [branching and releases](docs/branching-and-releases.md),
+[triage](docs/triage.md), [RFCs](docs/rfc-process.md), and
+[architecture decisions](docs/adr/).
 
 ---
 
@@ -114,6 +120,23 @@ synthetic fixtures, tests, and documentation for user-visible changes. Expect at
 review round; a maintainer merges when the definition of done in `AGENTS.md` §6 is met.
 
 ---
+
+
+## AI-assisted contributions
+
+AI assistants are allowed. The rules are the same as for any other tool:
+
+- **You are responsible for the result**, including code you did not personally write. Do not
+  submit a change you cannot explain or test.
+- **Disclose it** in the pull request description. A short "used an AI assistant for X" is enough.
+- **No unreviewed bulk output.** Large generated files, speculative collectors, or documentation
+  that restates the code without evidence will be rejected.
+- **Never paste real scan data, credentials, hostnames, or proprietary code** into a prompt or a
+  pull request. Use synthetic fixtures.
+- **The read-only guarantee, honest-confidence rules, and test requirements still apply.** "The
+  model wrote it" is not a reason to waive a check.
+
+Maintainers may ask you to redo a contribution by hand or reduce its scope.
 
 ## Licensing
 

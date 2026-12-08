@@ -223,6 +223,11 @@ Read [`AGENTS.md`](AGENTS.md) and [`CONTRIBUTING.md`](CONTRIBUTING.md), then cla
 - [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) — how we treat each other
 - [`SECURITY.md`](SECURITY.md) — private vulnerability reporting, never a public issue
 - [`GOVERNANCE.md`](GOVERNANCE.md) — decision-making and maintainership
+- [`SUPPORT.md`](SUPPORT.md) — where to ask for help
+- [`docs/branching-and-releases.md`](docs/branching-and-releases.md) — `dev` → `main` flow
+- [`docs/triage.md`](docs/triage.md) — labels, priorities, response targets
+- [`docs/rfc-process.md`](docs/rfc-process.md) — proposals for contract changes
+- [`docs/oss-practices.md`](docs/oss-practices.md) — what we borrowed from other projects
 - [`CHANGELOG.md`](CHANGELOG.md) — what changed
 
 ---
