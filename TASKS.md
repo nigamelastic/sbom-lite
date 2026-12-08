@@ -174,7 +174,7 @@ Claim one card. **Read-only guarantee applies to every task.** Status: `[planned
 
 ---
 
-## T-11 — Container layer CLI `[planned]`
+## T-11 — Container layer CLI `[review]`
 
 **Steps**
 1. Add a `layers` command that accepts two or more pre-unpacked layer directories in image order.

@@ -20,6 +20,7 @@ import typer
 from sbom_lite import __version__
 from sbom_lite.collectors import (
     CollectorResult,
+    collect_container,
     collect_languages,
     collect_linux,
     dedupe_components,
@@ -29,6 +30,7 @@ from sbom_lite.exporters.diff import SbomFormatError, diff_files
 from sbom_lite.exporters.spdx import render_spdx
 from sbom_lite.identifiers import collect_identifiers
 from sbom_lite.index_build import IndexBuildError, build_index
+from sbom_lite.models import Component
 from sbom_lite.redact import redact
 from sbom_lite.review import load_review_items, render_review
 from sbom_lite.safety.read_guard import ReadOnlyViolation, read_only_guard
@@ -73,6 +75,19 @@ def _report_summary(result: CollectorResult) -> None:
         typer.echo(f"note: {len(result.skipped)} path(s) were skipped", err=True)
     for warning in result.warnings:
         typer.echo(f"warning: {redact(warning)}", err=True)
+
+
+def _render(components: list[Component], output_format: str, timestamp: datetime | None) -> str:
+    if output_format == "cyclonedx":
+        return render_cyclonedx(components, timestamp=timestamp)
+    return render_spdx(components, timestamp=timestamp)
+
+
+def _write(rendered: str, output: Path | None) -> None:
+    if output is None:
+        typer.echo(rendered, nl=False)
+    else:
+        output.write_text(rendered, encoding="utf-8")
 
 
 @app.callback()
@@ -155,15 +170,8 @@ def scan(
             protected_roots=[root],
         ):
             result = _collect(root)
-            if normalised_format == "cyclonedx":
-                rendered = render_cyclonedx(result.components, timestamp=timestamp)
-            else:
-                rendered = render_spdx(result.components, timestamp=timestamp)
-
-            if output is None:
-                typer.echo(rendered, nl=False)
-            else:
-                output.write_text(rendered, encoding="utf-8")
+            rendered = _render(result.components, normalised_format, timestamp)
+            _write(rendered, output)
 
             if diff is not None:
                 changes = diff_files(diff, output) if output is not None else None
@@ -181,6 +189,68 @@ def scan(
         raise typer.Exit(EXIT_USAGE) from exc
     except OSError as exc:
         typer.echo(f"error: could not complete the scan: {exc}", err=True)
+        raise typer.Exit(EXIT_READ_ERROR) from exc
+
+    _report_summary(result)
+    if output is not None:
+        typer.echo(f"wrote {output}", err=True)
+
+
+@app.command()
+def layers(
+    layer_paths: Annotated[
+        list[Path],
+        typer.Argument(help="Layer directories in image order: base first, newest last."),
+    ],
+    output_format: Annotated[
+        str,
+        typer.Option("--format", "-f", help="Output format: cyclonedx or spdx."),
+    ] = "cyclonedx",
+    out: Annotated[
+        Path | None,
+        typer.Option("--out", "-o", help="Write the SBOM here. Omit to print to stdout."),
+    ] = None,
+    no_timestamps: Annotated[
+        bool,
+        typer.Option("--no-timestamps", help="Omit scan time for reproducible output."),
+    ] = False,
+) -> None:
+    """Inventory pre-unpacked container layers, later layers taking precedence."""
+    normalised_format = output_format.strip().lower()
+    if normalised_format not in _FORMATS:
+        typer.echo(
+            f"error: unsupported format {output_format!r}; choose cyclonedx or spdx",
+            err=True,
+        )
+        raise typer.Exit(EXIT_USAGE)
+
+    roots: list[Path] = []
+    for layer in layer_paths:
+        root = layer.resolve()
+        if not root.is_dir():
+            typer.echo(f"error: container layer is not readable: {layer}", err=True)
+            raise typer.Exit(EXIT_READ_ERROR)
+        roots.append(root)
+
+    output = out.resolve() if out is not None else None
+    timestamp = None if no_timestamps else datetime.now(UTC)
+
+    try:
+        with read_only_guard(
+            allowed_writes=[output] if output is not None else [],
+            protected_roots=roots,
+        ):
+            result = collect_container(roots)
+            rendered = _render(result.components, normalised_format, timestamp)
+            _write(rendered, output)
+    except ReadOnlyViolation as exc:
+        typer.echo(
+            f"error: refusing an unsafe write: {exc}. The SBOM output must be outside every layer.",
+            err=True,
+        )
+        raise typer.Exit(EXIT_UNSAFE_PATH) from exc
+    except OSError as exc:
+        typer.echo(f"error: could not read the layers: {exc}", err=True)
         raise typer.Exit(EXIT_READ_ERROR) from exc
 
     _report_summary(result)
