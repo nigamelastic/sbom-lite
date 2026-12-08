@@ -190,7 +190,7 @@ Claim one card. **Read-only guarantee applies to every task.** Status: `[planned
 
 ---
 
-## T-12 — Pilot corpus and precision/recall `[review]`
+## T-12 — Pilot corpus and precision/recall `[done]`
 
 **Steps**
 1. Add a generator for a synthetic 20-app corpus with ground-truth component lists.
