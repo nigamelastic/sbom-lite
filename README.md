@@ -21,7 +21,8 @@ own.
 > the first packaged release: package and language collectors, container layers, hash matching,
 > bounded heuristics, CycloneDX/SPDX export, diff, review, local index building, and a synthetic
 > pilot corpus. Next: a field pilot, a real licensed index, and PyPI publication. The bundled
-> hash index is **synthetic** and identifies nothing real.
+> hash index is **synthetic** and identifies nothing real; build a local index with
+> `index build --manifest` and pass it with `scan --index`.
 
 ---
 

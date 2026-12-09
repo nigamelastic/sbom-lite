@@ -9,6 +9,13 @@ The index shipped in `src/sbom_lite/data/index.json` is **synthetic**. It exists
 lookup path and cannot identify real software. The provenance and licence rules are in
 [`src/sbom_lite/data/LICENSES.md`](../src/sbom_lite/data/LICENSES.md).
 
+### Why it stays synthetic
+
+A real bundled index would need a redistributable, licensed data source, provenance per entry,
+a refresh process, and a review of data that maps private software to identities. Instead, real
+indexes are built locally and passed with `--index`; nothing is redistributed. This is recorded
+in [`adr/0005-synthetic-index-policy.md`](adr/0005-synthetic-index-policy.md).
+
 ## Build a local index
 
 ```bash
