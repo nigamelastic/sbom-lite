@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-09
+
+### Fixed
+
+- Corrected the project URLs published to PyPI; 0.2.0 still referenced the example
+  placeholder in `project.urls`.
+
 ## [0.2.0] - 2026-12-09
 
 ### Added
@@ -53,6 +60,7 @@ All notable changes to this project are documented here. The format follows
 - `docs/safety-review.md` and `docs/limitations.md` describing the safety model and the honest
   limits of the output.
 
-[Unreleased]: https://github.com/nigamelastic/sbom-lite/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/nigamelastic/sbom-lite/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/nigamelastic/sbom-lite/releases/tag/v0.2.1
 [0.2.0]: https://github.com/nigamelastic/sbom-lite/releases/tag/v0.2.0
 [0.1.0]: https://github.com/nigamelastic/sbom-lite/releases/tag/v0.1.0

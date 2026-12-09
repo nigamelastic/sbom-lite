@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "sbom-lite"
-version = "0.2.0"
+version = "0.2.1"
 description = "Read-only SBOM generator for software that has no source code, build file, or existing SBOM."
 readme = "README.md"
 requires-python = ">=3.12"
@@ -47,11 +47,11 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/example/sbom-lite"
-Repository = "https://github.com/example/sbom-lite"
-Issues = "https://github.com/example/sbom-lite/issues"
-Changelog = "https://github.com/example/sbom-lite/blob/main/CHANGELOG.md"
-Security = "https://github.com/example/sbom-lite/security/policy"
+Homepage = "https://github.com/nigamelastic/sbom-lite"
+Repository = "https://github.com/nigamelastic/sbom-lite"
+Issues = "https://github.com/nigamelastic/sbom-lite/issues"
+Changelog = "https://github.com/nigamelastic/sbom-lite/blob/main/CHANGELOG.md"
+Security = "https://github.com/nigamelastic/sbom-lite/security/policy"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/sbom_lite"]
