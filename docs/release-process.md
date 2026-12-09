@@ -51,5 +51,13 @@ after the fix. Do not move a published tag.
 
 ## PyPI
 
-Not yet. PyPI publication requires a separate decision because it introduces a credential and a
-permanent name. Until then, users install from a clone or a GitHub Release wheel.
+Publishing uses **trusted publishing** (OIDC), not an API token:
+
+- The `publish-pypi` job targets the protected `pypi` environment.
+- The environment allows only `v*` tags and requires maintainer approval.
+- PyPI is configured with a trusted publisher for `nigamelastic/sbom-lite`, workflow
+  `release.yml`, environment `pypi`.
+- The job runs after the build job and before the GitHub Release job.
+
+If publishing fails, fix the problem, delete the tag, and re-tag after the fix. A version that was
+successfully uploaded cannot be reused.
