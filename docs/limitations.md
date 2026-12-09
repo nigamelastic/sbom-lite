@@ -25,6 +25,9 @@ vulnerability-free.
 
 ## Detection gaps
 
+- **Hash matching requires a local index.** The bundled index is synthetic, and repository policy
+  does not ship third-party hash data. Build one with `index build --manifest` and pass it with
+  `scan --index`; see `docs/index.md` and ADR 0005.
 - **No source, no lockfile, no package database** means detection relies on heuristics, which have
   the lowest confidence and the highest error rate.
 - **Statically linked libraries** can be invisible unless a version string survived in the binary.

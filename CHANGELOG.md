@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Documented and ratified the synthetic-index policy (ADR 0005): the repository ships no
+  third-party hash data and real indexes are built locally with `index build` and `scan --index`.
+
 ## [0.2.1] - 2026-12-09
 
 ### Fixed

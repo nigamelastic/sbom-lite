@@ -1,7 +1,9 @@
 # Component index
 
 The index maps a file's SHA-256 digest to a component identity. `scan --index FILE` uses a local
-index; the bundled index is synthetic and cannot identify real software.
+index; the bundled index is synthetic and cannot identify real software. The repository does not
+ship third-party hash data: a real bundled index would need a licensed, redistributable source,
+provenance, and a refresh process. Build a local index instead (ADR 0005).
 
 Build one from versioned filenames:
 
