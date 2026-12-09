@@ -6,11 +6,11 @@ on:
       - "v*"
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  release:
-    name: build and publish GitHub release
+  build:
+    name: build and verify
     runs-on: ubuntu-latest
     steps:
       - name: Check out tagged commit
@@ -51,6 +51,52 @@ jobs:
           /tmp/release-venv/bin/pip install --quiet dist/*.whl
           /tmp/release-venv/bin/sbom-lite --version
           /tmp/release-venv/bin/python -c "from sbom_lite.indexer import load_index; assert len(load_index()) == 20"
+
+      - name: Store distribution artefacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  publish-pypi:
+    name: publish to PyPI
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/sbom-lite
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - name: Download distribution artefacts
+        uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+      - name: Publish to PyPI with trusted publishing
+        uses: pypa/gh-action-pypi-publish@release/v1
+
+  release:
+    name: publish GitHub release
+    needs: publish-pypi
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out tagged commit
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Download distribution artefacts
+        uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
 
       - name: Create GitHub release
         env:

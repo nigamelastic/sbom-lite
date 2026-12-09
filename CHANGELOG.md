@@ -6,12 +6,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-09
+
 ### Added
 
 - `index build --manifest` for explicit file-to-component identities, including path-escape
   and schema validation.
 - `scan --index FILE` to use a locally built index instead of the bundled synthetic one.
 - `docs/index.md` describing both index-building modes, usage, and licensing rules.
+
+### Distribution
+
+- PyPI trusted publishing through GitHub Actions OIDC; no long-lived token.
 
 ## [0.1.0] - 2026-12-08
 
@@ -47,5 +53,6 @@ All notable changes to this project are documented here. The format follows
 - `docs/safety-review.md` and `docs/limitations.md` describing the safety model and the honest
   limits of the output.
 
-[Unreleased]: https://github.com/nigamelastic/sbom-lite/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/nigamelastic/sbom-lite/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/nigamelastic/sbom-lite/releases/tag/v0.2.0
 [0.1.0]: https://github.com/nigamelastic/sbom-lite/releases/tag/v0.1.0
