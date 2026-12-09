@@ -44,7 +44,7 @@ after the fix. Do not move a published tag.
 
 ## Verify
 
-- `pip install` the wheel from the release in a clean virtual environment.
+- `pip install sbom-lite==X.Y.Z` from PyPI in a clean virtual environment, and confirm the GitHub Release wheel installs too.
 - Run `sbom-lite scan tests/fixtures/linux/combined --out /tmp/bom.json --no-timestamps`.
 - Confirm the release notes mention the read-only guarantee and link `CHANGELOG.md`.
 - Confirm `CITATION.cff` and the repository licence still resolve.
