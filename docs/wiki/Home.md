@@ -17,6 +17,12 @@ binaries, and pre-unpacked container layers, then exports CycloneDX 1.5 or SPDX 
 - [Roadmap](Roadmap)
 - [Support](Support)
 
+## Install
+
+```bash
+pip install sbom-lite
+```
+
 ## Quickstart
 
 ```bash

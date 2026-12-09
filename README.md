@@ -11,6 +11,7 @@ own.
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](pyproject.toml)
 [![Status: alpha](https://img.shields.io/badge/status-alpha-orange.svg)](ROADMAP.md)
 [![Release](https://img.shields.io/github/v/release/nigamelastic/sbom-lite?label=release)](https://github.com/nigamelastic/sbom-lite/releases)
+[![PyPI](https://img.shields.io/pypi/v/sbom-lite)](https://pypi.org/project/sbom-lite/)
 
 [![Animated terminal demo: scan, heuristics, and review](docs/media/demo.gif)](docs/architecture.html)
 
@@ -73,9 +74,15 @@ and emits standard [CycloneDX](https://cyclonedx.org/) and [SPDX](https://spdx.d
 
 ---
 
-## Quickstart
+## Install
 
 Requires **Python 3.12+**.
+
+```bash
+pip install sbom-lite
+```
+
+To work on sbom-lite itself, install from a clone:
 
 ```bash
 git clone https://github.com/nigamelastic/sbom-lite.git
@@ -83,7 +90,11 @@ cd sbom-lite
 python -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
+```
 
+## Quickstart
+
+```bash
 # Inventory the synthetic fixture tree.
 sbom-lite scan tests/fixtures/linux/combined --out /tmp/bom.json --no-timestamps
 
