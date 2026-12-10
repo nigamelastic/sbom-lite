@@ -17,6 +17,9 @@ binaries, and pre-unpacked container layers, then exports CycloneDX 1.5 or SPDX 
 - [Roadmap](Roadmap)
 - [Support](Support)
 
+Current release: **v0.4.0**. Next milestone: M6, coverage and assurance. See the
+[handoff brief](https://github.com/nigamelastic/sbom-lite/blob/main/docs/handoff.md) for state and next tasks.
+
 ## Install
 
 ```bash

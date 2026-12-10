@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Documentation
+
+- `docs/handoff.md` records the current release state, verification commands, invariants, and
+  the next task queue so work can resume without prior context.
+- `TASKS.md` marks T-01–T-15 done and adds T-16–T-21 for M6.
+
 ## [0.4.0] - 2026-12-10
 
 ### Added

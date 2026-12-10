@@ -61,11 +61,13 @@ sbom-lite --help
 
 ## 4. Working protocol
 
-1. Read `AGENTS.md`, `README.md`, `SPEC.md`, `ROADMAP.md`, `TASKS.md`.
+1. Read `AGENTS.md`, `README.md`, `SPEC.md`, `ROADMAP.md`, `TASKS.md`, and
+   `docs/handoff.md` (current state, verification commands, next queue).
 2. Claim **one** task ID and announce it.
 3. Branch `task/T-0X-short-name` from `main`, touch only listed files.
 4. Build synthetic fixtures before collectors where possible.
 5. Run all checks; update status to `[review]`; open a pull request into `main`.
+6. After the change is merged, set the card to `[done]` and record it in `docs/handoff.md`.
 
 **Commit style:** `T-05: add dpkg collector` — task ID prefix, under 72 chars.
 
@@ -112,6 +114,14 @@ sbom-lite --help
 | T-11 | Container layer CLI | `cli.py`, tests |
 | T-12 | Pilot corpus and metrics | `pilot.py`, `tools/run_pilot.py`, `docs/pilot.md` |
 | T-13 | Manifest index build and scan | `index_build.py`, `cli.py`, `docs/index.md`, tests |
+| T-14 | Scan time budget | `safefs.py`, `collectors/`, `cli.py`, tests |
+| T-15 | Scan completeness in the SBOM | `models.py`, `exporters/`, `cli.py`, tests |
+| T-16 | Homebrew and Nix collectors | `collectors/native.py`, `models.py`, fixtures, tests |
+| T-17 | Schema validation in CI | `tests/schemas/`, `tests/test_exporters.py`, `pyproject.toml` |
+| T-18 | Bounded `index build` | `index_build.py`, `cli.py`, `safefs.py`, tests |
+| T-19 | Determinism and performance guards | `tests/`, `tools/run_pilot.py`, `docs/pilot.md` |
+| T-20 | Extended read-only guard | `tests/conftest.py`, `tests/test_read_only.py` |
+| T-21 | Parser fuzzing | `tests/`, `collectors/`, `identifiers/`, `pyproject.toml` |
 
 ---
 

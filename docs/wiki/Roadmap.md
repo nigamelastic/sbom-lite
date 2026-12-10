@@ -2,12 +2,16 @@
 
 | Milestone | Scope | State |
 |---|---|---|
-| M0 Foundation | Package, CI, guard, model, synthetic index | Implemented |
-| M1 System collectors | dpkg/rpm/apk, container layers | Implemented |
-| M2 Language collectors | pip, npm, gem, cargo, Go | Implemented |
-| M3 Identification | Hash matching, heuristics, review | Implemented; synthetic corpus measured |
-| M4 Exporters | CycloneDX 1.5, SPDX 2.3, diff | Implemented |
-| M5 CLI and pilot | Full CLI, docs, pilot, release | v0.4.0 released |
+| M0 Foundation | Package, CI, guard, model, synthetic index | Done, released in v0.1.0 |
+| M1 System collectors | dpkg/rpm/apk, container layers | Done |
+| M2 Language collectors | pip, npm, gem, cargo, Go | Done |
+| M3 Identification | Hash matching, heuristics, review | Done; synthetic corpus measured |
+| M4 Exporters | CycloneDX 1.5, SPDX 2.3, diff | Done |
+| M5 CLI and pilot | Full CLI, docs, pilot, release | Done; v0.4.0 released |
+| M6 Coverage and assurance | Homebrew/Nix, schema checks, bounded `index build`, determinism, fuzzing | Planned (T-16–T-21) |
+
+No milestone is marked done until every card in it reaches `[done]` in `TASKS.md`.
 
 Task-level status: [TASKS.md](https://github.com/nigamelastic/sbom-lite/blob/main/TASKS.md).
+Current state and the next queue: [docs/handoff.md](https://github.com/nigamelastic/sbom-lite/blob/main/docs/handoff.md).
 Milestone gates: [ROADMAP.md](https://github.com/nigamelastic/sbom-lite/blob/main/ROADMAP.md).
