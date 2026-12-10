@@ -514,3 +514,30 @@ def test_review_warns_about_an_incomplete_scan(tmp_path: Path) -> None:
     assert result.exit_code == 0, result.output
     assert "SBOM is incomplete" in result.output
     assert "may miss components" in result.output
+
+
+def test_scan_collects_homebrew(tmp_path: Path) -> None:
+    output = tmp_path / "bom.json"
+
+    result = runner.invoke(
+        app,
+        ["scan", str(FIXTURES / "native" / "homebrew"), "--out", str(output)],
+    )
+
+    assert result.exit_code == 0, result.output
+    purls = {item["purl"] for item in json.loads(output.read_text(encoding="utf-8"))["components"]}
+    assert "pkg:brew/synthetic-alpha@1.2.3" in purls
+    assert "pkg:brew/synthetic-beta@2.0.0" in purls
+
+
+def test_scan_collects_nix(tmp_path: Path) -> None:
+    output = tmp_path / "bom.json"
+
+    result = runner.invoke(
+        app,
+        ["scan", str(FIXTURES / "native" / "nix"), "--out", str(output)],
+    )
+
+    assert result.exit_code == 0, result.output
+    purls = {item["purl"] for item in json.loads(output.read_text(encoding="utf-8"))["components"]}
+    assert "pkg:generic/synthetic-gamma@3.1.4?distro=nix" in purls

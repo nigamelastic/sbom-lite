@@ -36,6 +36,12 @@ vulnerability-free.
 - **Renamed or vendored code** loses its provenance.
 - **Binary package databases.** A binary `rpmdb` is not parsed; supply a text export instead.
   A binary file is detected and reported as skipped, never decoded as text.
+- **Homebrew receipts are unsigned.** A readable `INSTALL_RECEIPT.json` gives confidence `0.9`,
+  not `1.0`. A missing or malformed receipt falls back to the Cellar directory name at
+  confidence `0.8` and is marked `inferred`.
+- **Nix store paths are names, not a database.** A path can identify a package and version,
+  but outputs such as `-doc` and `-source`, derivations, and paths without a version are
+  skipped. Nix profiles and the store database are not decoded.
 - **Ruby gemspecs** are Ruby code. sbom-lite extracts simple assignments with a regular
   expression and does not execute them. Unusual gemspecs may be missed.
 - **Go module cache** paths are decoded from the module cache naming scheme; the cache must be
