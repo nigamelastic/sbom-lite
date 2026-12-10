@@ -126,12 +126,14 @@ whose names already carry a `name-version` identity; it never guesses an identit
 
 Exporters sort components and serialise them. They never change confidence or drop evidence. The
 project's honesty fields travel as `sbom-lite:*` properties in CycloneDX and as a structured
-comment in SPDX.
+comment in SPDX. Scan completeness travels with them: CycloneDX metadata properties such as
+`sbom-lite:scan:complete`, and a scan-status sentence in the SPDX document comment.
 
 - CycloneDX output has `specVersion: "1.5"`.
 - SPDX output has `spdxVersion: "SPDX-2.3"` and uses `NOASSERTION` when a licence is unknown.
 - `--no-timestamps` removes CycloneDX timestamps and uses a documented fixed epoch in SPDX, where
   the schema requires a creation time.
+- `diff` and `review` read the completeness marker and warn when an input was a partial scan.
 
 ---
 

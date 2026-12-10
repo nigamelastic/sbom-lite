@@ -8,12 +8,13 @@ the same pair of SBOMs always produces the same diff.
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from sbom_lite.models import Component
+from sbom_lite.models import Component, ScanStatus
 
 
 class SbomFormatError(ValueError):
@@ -48,6 +49,7 @@ class DiffResult:
     added: list[ComponentRef]
     removed: list[ComponentRef]
     changed: list[ChangedComponent]
+    warnings: list[str] = field(default_factory=list)
 
     @property
     def counts(self) -> dict[str, int]:
@@ -120,26 +122,110 @@ def diff_components(
 
 def diff_files(previous_path: Path, current_path: Path) -> DiffResult:
     """Compare two exported SBOM files."""
-    return diff_components(
-        load_components(previous_path),
-        load_components(current_path),
+    previous_payload = _load_payload(previous_path)
+    current_payload = _load_payload(current_path)
+    result = diff_components(
+        _components_from_payload(previous_payload, source=previous_path),
+        _components_from_payload(current_payload, source=current_path),
     )
+    for label, payload in (("previous", previous_payload), ("current", current_payload)):
+        status = scan_status_from_payload(payload)
+        if status is not None and not status.complete:
+            result.warnings.append(
+                f"the {label} SBOM is incomplete ({status.reason or 'reason not recorded'}); "
+                f"this diff may be misleading"
+            )
+    return result
 
 
-def load_components(path: Path) -> list[ComponentRef]:
-    """Read component references from a CycloneDX 1.5 or SPDX 2.3 JSON file."""
+def _load_payload(path: Path) -> dict[str, Any]:
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
     except json.JSONDecodeError as exc:
         raise SbomFormatError(f"not valid JSON: {path}") from exc
-
     if not isinstance(payload, dict):
         raise SbomFormatError(f"expected a JSON object at the top level: {path}")
+    return payload
+
+
+def _components_from_payload(
+    payload: dict[str, Any], *, source: Path | None = None
+) -> list[ComponentRef]:
     if payload.get("bomFormat") == "CycloneDX":
         return _from_cyclonedx(payload)
     if isinstance(payload.get("spdxVersion"), str):
         return _from_spdx(payload)
-    raise SbomFormatError(f"unrecognised SBOM format: {path}")
+    suffix = f": {source}" if source is not None else ""
+    raise SbomFormatError(f"unrecognised SBOM format{suffix}")
+
+
+def load_components(path: Path) -> list[ComponentRef]:
+    """Read component references from a CycloneDX 1.5 or SPDX 2.3 JSON file."""
+    return _components_from_payload(_load_payload(path), source=path)
+
+
+_SCAN_INCOMPLETE = re.compile(r"Scan status: INCOMPLETE \(([^)]*)\)")
+
+
+def scan_status_from_payload(payload: dict[str, Any]) -> ScanStatus | None:
+    """Read sbom-lite completeness metadata, or ``None`` when the SBOM has none."""
+    if payload.get("bomFormat") == "CycloneDX":
+        metadata = payload.get("metadata")
+        properties = metadata.get("properties") if isinstance(metadata, dict) else None
+        if not isinstance(properties, list):
+            return None
+        values = {
+            entry["name"]: entry["value"]
+            for entry in properties
+            if isinstance(entry, dict)
+            and isinstance(entry.get("name"), str)
+            and isinstance(entry.get("value"), str)
+        }
+        complete = values.get("sbom-lite:scan:complete")
+        if complete is None:
+            return None
+        return ScanStatus(
+            complete=complete == "true",
+            reason=values.get("sbom-lite:scan:reason"),
+            skipped=_as_int(values.get("sbom-lite:scan:skipped")),
+            truncated=_as_int(values.get("sbom-lite:scan:truncated")),
+            max_seconds=_as_optional_int(values.get("sbom-lite:scan:max_seconds")),
+        )
+
+    if isinstance(payload.get("spdxVersion"), str):
+        creation = payload.get("creationInfo")
+        comment = creation.get("comment") if isinstance(creation, dict) else None
+        if not isinstance(comment, str):
+            return None
+        match = _SCAN_INCOMPLETE.search(comment)
+        if match is not None:
+            return ScanStatus(complete=False, reason=match.group(1))
+        if "Scan status: complete." in comment:
+            return ScanStatus(complete=True)
+    return None
+
+
+def load_scan_status(path: Path) -> ScanStatus | None:
+    """Read sbom-lite completeness metadata from a file, or ``None`` when absent."""
+    return scan_status_from_payload(_load_payload(path))
+
+
+def _as_int(value: str | None) -> int:
+    if value is None:
+        return 0
+    try:
+        return int(value)
+    except ValueError:
+        return 0
+
+
+def _as_optional_int(value: str | None) -> int | None:
+    if value is None:
+        return None
+    try:
+        return int(value)
+    except ValueError:
+        return None
 
 
 def _from_cyclonedx(payload: dict[str, Any]) -> list[ComponentRef]:

@@ -28,12 +28,12 @@ from sbom_lite.collectors import (
     dedupe_components,
 )
 from sbom_lite.exporters.cyclonedx import render_cyclonedx
-from sbom_lite.exporters.diff import SbomFormatError, diff_files
+from sbom_lite.exporters.diff import SbomFormatError, diff_files, load_scan_status
 from sbom_lite.exporters.spdx import render_spdx
 from sbom_lite.identifiers import collect_identifiers
 from sbom_lite.index_build import IndexBuildError, build_index
 from sbom_lite.indexer import ComponentIndex, IndexFormatError, load_index
-from sbom_lite.models import Component
+from sbom_lite.models import Component, ScanStatus
 from sbom_lite.redact import redact
 from sbom_lite.review import load_review_items, render_review
 from sbom_lite.safefs import MAX_SCAN_SECONDS, Deadline
@@ -75,13 +75,21 @@ def _collect(
     )
     for phase in phases:
         if deadline is not None and deadline.expired():
-            merged.mark_incomplete(deadline)
+            merged.mark_incomplete(deadline.reason)
             break
         merged.extend(phase())
-        if merged.incomplete:
-            break
     merged.components = dedupe_components(merged.components)
     return merged
+
+
+def _scan_status(result: CollectorResult, max_seconds: int) -> ScanStatus:
+    return ScanStatus(
+        complete=not result.incomplete,
+        reason=result.incomplete_reason,
+        skipped=len(result.skipped),
+        truncated=len(result.truncated),
+        max_seconds=max_seconds,
+    )
 
 
 def _report_summary(result: CollectorResult) -> None:
@@ -96,10 +104,15 @@ def _report_summary(result: CollectorResult) -> None:
         typer.echo(f"warning: {redact(warning)}", err=True)
 
 
-def _render(components: list[Component], output_format: str, timestamp: datetime | None) -> str:
+def _render(
+    components: list[Component],
+    output_format: str,
+    timestamp: datetime | None,
+    status: ScanStatus,
+) -> str:
     if output_format == "cyclonedx":
-        return render_cyclonedx(components, timestamp=timestamp)
-    return render_spdx(components, timestamp=timestamp)
+        return render_cyclonedx(components, timestamp=timestamp, status=status)
+    return render_spdx(components, timestamp=timestamp, status=status)
 
 
 def _write(rendered: str, output: Path | None) -> None:
@@ -213,12 +226,15 @@ def scan(
             protected_roots=[root],
         ):
             result = _collect(root, custom_index, deadline=deadline)
-            rendered = _render(result.components, normalised_format, timestamp)
+            status = _scan_status(result, max_seconds)
+            rendered = _render(result.components, normalised_format, timestamp, status)
             _write(rendered, output)
 
             if diff is not None:
                 changes = diff_files(diff, output) if output is not None else None
                 if changes is not None:
+                    for warning in changes.warnings:
+                        typer.echo(f"warning: {warning}", err=True)
                     typer.echo(f"diff: {changes.summary()}", err=True)
     except ReadOnlyViolation as exc:
         typer.echo(
@@ -295,7 +311,8 @@ def layers(
             protected_roots=roots,
         ):
             result = collect_container(roots, deadline=deadline)
-            rendered = _render(result.components, normalised_format, timestamp)
+            status = _scan_status(result, max_seconds)
+            rendered = _render(result.components, normalised_format, timestamp, status)
             _write(rendered, output)
     except ReadOnlyViolation as exc:
         typer.echo(
@@ -321,6 +338,7 @@ def review(
     """Explain low-confidence components in plain language."""
     try:
         items = load_review_items(sbom)
+        status = load_scan_status(sbom)
     except SbomFormatError as exc:
         typer.echo(f"error: {exc}", err=True)
         raise typer.Exit(EXIT_USAGE) from exc
@@ -328,6 +346,12 @@ def review(
         typer.echo(f"error: could not read {sbom}: {exc}", err=True)
         raise typer.Exit(EXIT_READ_ERROR) from exc
 
+    if status is not None and not status.complete:
+        typer.echo(
+            f"warning: this SBOM is incomplete ({status.reason or 'reason not recorded'}); "
+            f"review may miss components",
+            err=True,
+        )
     typer.echo(render_review(items), nl=False)
 
 
@@ -347,6 +371,8 @@ def diff_command(
         raise typer.Exit(EXIT_READ_ERROR) from exc
 
     typer.echo(result.summary())
+    for warning in result.warnings:
+        typer.echo(f"warning: {warning}", err=True)
     for item in result.added:
         typer.echo(f"  + {item.name} {item.version or '(unknown version)'}")
     for item in result.removed:

@@ -17,7 +17,7 @@ from sbom_lite.cli import app
 from sbom_lite.collectors.base import CollectorResult
 from sbom_lite.exporters.cyclonedx import render_cyclonedx
 from sbom_lite.index_build import build_index
-from sbom_lite.models import Component, Evidence, Method
+from sbom_lite.models import Component, Evidence, Method, ScanStatus
 
 runner = CliRunner()
 
@@ -389,7 +389,7 @@ def test_scan_reports_an_incomplete_scan(tmp_path: Path, monkeypatch) -> None:
     def fake_collect(root, index=None, *, deadline=None):
         assert deadline is not None
         result = CollectorResult(source="scan")
-        result.mark_incomplete(deadline)
+        result.mark_incomplete("scan time budget of 60s expired")
         return result
 
     monkeypatch.setattr(cli_module, "_collect", fake_collect)
@@ -402,6 +402,49 @@ def test_scan_reports_an_incomplete_scan(tmp_path: Path, monkeypatch) -> None:
     assert result.exit_code == 4
     assert "results are incomplete" in result.output
     assert output.exists()
+    payload = json.loads(output.read_text(encoding="utf-8"))
+    properties = {entry["name"]: entry["value"] for entry in payload["metadata"]["properties"]}
+    assert properties["sbom-lite:scan:complete"] == "false"
+    assert properties["sbom-lite:scan:reason"] == "scan time budget of 60s expired"
+    assert properties["sbom-lite:scan:max_seconds"] == "600"
+
+
+def test_scan_records_a_complete_status(tmp_path: Path) -> None:
+    output = tmp_path / "bom.json"
+
+    result = runner.invoke(
+        app,
+        ["scan", str(TARGET), "--out", str(output), "--no-timestamps"],
+    )
+
+    assert result.exit_code == 0, result.output
+    payload = json.loads(output.read_text(encoding="utf-8"))
+    properties = {entry["name"]: entry["value"] for entry in payload["metadata"]["properties"]}
+    assert properties["sbom-lite:scan:complete"] == "true"
+    assert properties["sbom-lite:scan:skipped"] == "0"
+    assert properties["sbom-lite:scan:max_seconds"] == "600"
+
+
+def test_scan_records_a_file_limit_as_incomplete(tmp_path: Path, monkeypatch) -> None:
+    output = tmp_path / "bom.json"
+
+    def fake_collect(root, index=None, *, deadline=None):
+        result = CollectorResult(source="scan")
+        result.mark_incomplete("scan file limit of 100000 reached")
+        return result
+
+    monkeypatch.setattr(cli_module, "_collect", fake_collect)
+
+    result = runner.invoke(
+        app,
+        ["scan", str(TARGET), "--out", str(output), "--no-timestamps"],
+    )
+
+    assert result.exit_code == 4
+    payload = json.loads(output.read_text(encoding="utf-8"))
+    properties = {entry["name"]: entry["value"] for entry in payload["metadata"]["properties"]}
+    assert properties["sbom-lite:scan:complete"] == "false"
+    assert "file limit" in properties["sbom-lite:scan:reason"]
 
 
 def test_layers_reports_an_incomplete_scan(tmp_path: Path, monkeypatch) -> None:
@@ -410,7 +453,7 @@ def test_layers_reports_an_incomplete_scan(tmp_path: Path, monkeypatch) -> None:
     def fake_container(layers, *, deadline=None, max_files=100_000):
         assert deadline is not None
         result = CollectorResult(source="container")
-        result.mark_incomplete(deadline)
+        result.mark_incomplete("scan time budget of 60s expired")
         return result
 
     monkeypatch.setattr(cli_module, "collect_container", fake_container)
@@ -423,3 +466,51 @@ def test_layers_reports_an_incomplete_scan(tmp_path: Path, monkeypatch) -> None:
     assert result.exit_code == 4
     assert "results are incomplete" in result.output
     assert output.exists()
+    payload = json.loads(output.read_text(encoding="utf-8"))
+    properties = {entry["name"]: entry["value"] for entry in payload["metadata"]["properties"]}
+    assert properties["sbom-lite:scan:complete"] == "false"
+    assert properties["sbom-lite:scan:reason"] == "scan time budget of 60s expired"
+
+
+def test_diff_warns_about_an_incomplete_input(tmp_path: Path) -> None:
+    incomplete = tmp_path / "incomplete.json"
+    complete = tmp_path / "complete.json"
+    item = Component(
+        name="synthetic-core",
+        version="1.0.0",
+        package_type="deb",
+        confidence=0.9,
+        method=Method.PACKAGE_DB,
+        evidence=[Evidence(type="file", path="var/lib/dpkg/status", line=1)],
+    )
+    incomplete.write_text(
+        render_cyclonedx(
+            [item],
+            status=ScanStatus(complete=False, reason="scan time budget of 1s expired"),
+        ),
+        encoding="utf-8",
+    )
+    complete.write_text(render_cyclonedx([item]), encoding="utf-8")
+
+    result = runner.invoke(app, ["diff", str(incomplete), str(complete)])
+
+    assert result.exit_code == 0, result.output
+    assert "incomplete" in result.output
+    assert "may be misleading" in result.output
+
+
+def test_review_warns_about_an_incomplete_scan(tmp_path: Path) -> None:
+    path = tmp_path / "bom.json"
+    path.write_text(
+        render_cyclonedx(
+            [inferred_component()],
+            status=ScanStatus(complete=False, reason="scan time budget of 1s expired"),
+        ),
+        encoding="utf-8",
+    )
+
+    result = runner.invoke(app, ["review", str(path)])
+
+    assert result.exit_code == 0, result.output
+    assert "SBOM is incomplete" in result.output
+    assert "may miss components" in result.output

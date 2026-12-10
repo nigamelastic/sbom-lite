@@ -54,8 +54,9 @@ vulnerability-free.
   file is reported as truncated.
 - Scans stop at 100,000 files by default and at 10 minutes by default. A scan that hits either
   limit is incomplete and says so. Lower the time budget with `--max-seconds N`; a timed-out
-  scan writes partial output and exits with code `4`. A timed-out scan is not reproducible
-  byte for byte because the stopping point depends on machine speed.
+  scan writes partial output, records `sbom-lite:scan:complete=false`, and exits with code `4`.
+  A timed-out scan is not reproducible byte for byte because the stopping point depends on
+  machine speed.
 - Sockets, devices, FIFOs, and symlinks that escape the scan root are skipped.
 
 ---

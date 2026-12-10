@@ -17,7 +17,7 @@ from sbom_lite.exporters.diff import (
     load_components,
 )
 from sbom_lite.exporters.spdx import render_spdx
-from sbom_lite.models import Component, Evidence, Method
+from sbom_lite.models import Component, Evidence, Method, ScanStatus
 
 
 def component(name: str, version: str, package_type: str = "generic") -> Component:
@@ -138,3 +138,68 @@ def test_unrecognised_documents_are_rejected(tmp_path: Path, payload: str) -> No
 
     with pytest.raises(SbomFormatError):
         load_components(path)
+
+
+def test_diff_warns_when_a_cyclonedx_input_is_incomplete(tmp_path: Path) -> None:
+    item = component("libalpha", "1.0")
+    previous = tmp_path / "previous.json"
+    current = tmp_path / "current.json"
+    previous.write_text(
+        render_cyclonedx(
+            [item],
+            status=ScanStatus(
+                complete=False,
+                reason="scan time budget of 1s expired",
+                max_seconds=1,
+            ),
+        ),
+        encoding="utf-8",
+    )
+    current.write_text(render_cyclonedx([item]), encoding="utf-8")
+
+    result = diff_files(previous, current)
+
+    assert result.warnings
+    assert "previous SBOM is incomplete" in result.warnings[0]
+    assert "scan time budget of 1s expired" in result.warnings[0]
+
+
+def test_diff_warns_when_an_spdx_input_is_incomplete(tmp_path: Path) -> None:
+    item = component("libalpha", "1.0")
+    previous = tmp_path / "previous.json"
+    current = tmp_path / "current.json"
+    previous.write_text(render_spdx([item]), encoding="utf-8")
+    current.write_text(
+        render_spdx(
+            [item],
+            status=ScanStatus(
+                complete=False,
+                reason="scan file limit of 100000 reached",
+            ),
+        ),
+        encoding="utf-8",
+    )
+
+    result = diff_files(previous, current)
+
+    assert result.warnings
+    assert "current SBOM is incomplete" in result.warnings[0]
+    assert "scan file limit of 100000 reached" in result.warnings[0]
+
+
+def test_diff_is_quiet_when_both_inputs_are_complete(tmp_path: Path) -> None:
+    item = component("libalpha", "1.0")
+    previous = tmp_path / "previous.json"
+    current = tmp_path / "current.json"
+    previous.write_text(
+        render_cyclonedx([item], status=ScanStatus(complete=True, max_seconds=600)),
+        encoding="utf-8",
+    )
+    current.write_text(
+        render_cyclonedx([item], status=ScanStatus(complete=True, max_seconds=600)),
+        encoding="utf-8",
+    )
+
+    result = diff_files(previous, current)
+
+    assert result.warnings == []

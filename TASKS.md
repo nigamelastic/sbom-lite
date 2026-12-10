@@ -241,3 +241,25 @@ All CLI commands, the pilot corpus, and precision/recall measurement are impleme
 
 **Files:** `safefs.py`, `collectors/*.py`, `identifiers/heuristics.py`, `cli.py`, tests, docs.
 **Estimate:** 2 h. **Depends on:** T-01, T-10.
+
+---
+
+## T-15 — Record scan completeness in the SBOM `[review]`
+
+**Steps**
+1. Distinguish a time-budget stop from the 100,000-file cap in the safe walk.
+2. Carry an incomplete reason through collectors and mark file-capped scans incomplete.
+3. Add `ScanStatus` to CycloneDX (`metadata.properties`) and SPDX (`creationInfo.comment`).
+4. Exit `4` for either limit and document the machine-readable markers.
+5. Make `diff` and `review` warn when an input SBOM is marked incomplete.
+
+**Acceptance criteria**
+- A complete scan records `sbom-lite:scan:complete=true` (or the SPDX equivalent).
+- A timed-out or file-capped scan records `false` with a reason and still writes partial output.
+- Both formats validate against the test schemas with the added status fields.
+- Existing scans without status stay byte-identical when the argument is omitted.
+- `diff` surfaces incomplete inputs instead of comparing them silently, and `review` warns that it
+  may miss components.
+
+**Files:** `models.py`, `safefs.py`, `collectors/*.py`, `exporters/*.py`, `cli.py`, tests, docs.
+**Estimate:** 2 h. **Depends on:** T-14.

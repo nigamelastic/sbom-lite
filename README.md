@@ -118,8 +118,9 @@ sbom-lite index build --source ./known-artifacts --manifest ./index-manifest.jso
 
 `scan` prints to stdout when `--out` is omitted. The output file must be **outside** the scanned
 tree; asking to write inside it fails safely with exit code `3`. Scans stop after 10 minutes by
-default; lower the budget with `--max-seconds N`. A timed-out scan writes the partial SBOM,
-reports what it skipped, and exits with code `4`.
+default; lower the budget with `--max-seconds N`. A timed-out or file-capped scan writes the
+partial SBOM, records `sbom-lite:scan:complete=false` (or an `INCOMPLETE` note in SPDX), and
+exits with code `4`.
 
 ### Commands
 
@@ -139,7 +140,7 @@ sbom-lite index build --source DIR --out FILE [--manifest FILE] [--index-version
 | `1` | Permission or read error |
 | `2` | Invalid format or usage |
 | `3` | Unsafe path attempt (for example, output inside the scan root) |
-| `4` | Scan incomplete because the time budget expired; partial output is still written |
+| `4` | Scan incomplete because the time budget or file limit was reached; partial output is still written |
 
 ### What review looks like
 
