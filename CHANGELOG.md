@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-10
+
 ### Added
 
 - `--max-seconds N` on `scan` and `layers`, enforcing the documented 10-minute wall-clock
@@ -70,7 +72,8 @@ All notable changes to this project are documented here. The format follows
 - `docs/safety-review.md` and `docs/limitations.md` describing the safety model and the honest
   limits of the output.
 
-[Unreleased]: https://github.com/nigamelastic/sbom-lite/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/nigamelastic/sbom-lite/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/nigamelastic/sbom-lite/releases/tag/v0.3.0
 [0.2.1]: https://github.com/nigamelastic/sbom-lite/releases/tag/v0.2.1
 [0.2.0]: https://github.com/nigamelastic/sbom-lite/releases/tag/v0.2.0
 [0.1.0]: https://github.com/nigamelastic/sbom-lite/releases/tag/v0.1.0
