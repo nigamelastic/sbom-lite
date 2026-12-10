@@ -113,7 +113,7 @@ def _iter_paths(
     """Yield files until the budget runs out, marking the result incomplete once."""
     for path in files:
         if deadline is not None and deadline.expired():
-            result.mark_incomplete(deadline)
+            result.mark_incomplete(deadline.reason)
             return
         yield path
 
@@ -419,11 +419,11 @@ def _collect_go_cache(
 ) -> None:
     modules = _go_cache_modules(root, files, deadline)
     if deadline is not None and deadline.expired():
-        result.mark_incomplete(deadline)
+        result.mark_incomplete(deadline.reason)
         return
     for (module, version), directory in modules.items():
         if deadline is not None and deadline.expired():
-            result.mark_incomplete(deadline)
+            result.mark_incomplete(deadline.reason)
             return
         result.components.append(
             _manifest_component(
@@ -454,19 +454,16 @@ def collect_languages(
     result = CollectorResult(source="languages", skipped=list(walk.skipped))
     if walk.timed_out:
         if deadline is not None:
-            result.mark_incomplete(deadline)
+            result.mark_incomplete(deadline.reason)
         return result
+    if walk.hit_file_limit:
+        result.mark_incomplete(f"scan file limit of {max_files} reached")
 
     _collect_pip(root, walk.files, result, deadline)
-    if not result.incomplete:
-        _collect_npm(root, walk.files, result, deadline)
-    if not result.incomplete:
-        _collect_gem(root, walk.files, result, deadline)
-    if not result.incomplete:
-        _collect_cargo(root, walk.files, result, deadline)
-    if not result.incomplete:
-        _collect_go_mod(root, walk.files, result, deadline)
-    if not result.incomplete:
-        _collect_go_cache(root, walk.files, result, deadline)
+    _collect_npm(root, walk.files, result, deadline)
+    _collect_gem(root, walk.files, result, deadline)
+    _collect_cargo(root, walk.files, result, deadline)
+    _collect_go_mod(root, walk.files, result, deadline)
+    _collect_go_cache(root, walk.files, result, deadline)
     result.components = dedupe_components(result.components)
     return result

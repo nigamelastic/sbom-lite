@@ -15,7 +15,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 from sbom_lite import __version__
-from sbom_lite.models import Component, Evidence, sort_components
+from sbom_lite.models import Component, Evidence, ScanStatus, sort_components
 
 _HASH_ALGORITHMS = {"sha256": "SHA256", "sha1": "SHA1", "md5": "MD5"}
 
@@ -34,8 +34,13 @@ def _format_timestamp(value: datetime | None) -> str | None:
     return moment.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def _document_namespace(ordered: list[Component]) -> str:
+def _document_namespace(
+    ordered: list[Component],
+    status: ScanStatus | None = None,
+) -> str:
     seed = "\n".join(f"{component.purl}|{component.version or ''}" for component in ordered)
+    if status is not None:
+        seed = f"{seed}\ncomplete:{status.complete}|{status.reason or ''}"
     digest = hashlib.sha256(seed.encode("utf-8")).hexdigest()[:16]
     return f"https://sbom-lite.invalid/spdx/{digest}"
 
@@ -62,6 +67,20 @@ def _comment(component: Component) -> str:
     if component.notes:
         parts.append(f"notes={component.notes}")
     return "; ".join(parts)
+
+
+def _scan_comment(status: ScanStatus) -> str:
+    if status.complete:
+        headline = "Scan status: complete."
+    else:
+        headline = f"Scan status: INCOMPLETE ({status.reason or 'reason not recorded'})."
+    details = [
+        f"Paths skipped: {status.skipped}.",
+        f"Files truncated: {status.truncated}.",
+    ]
+    if status.max_seconds is not None:
+        details.append(f"Time budget: {status.max_seconds}s.")
+    return " ".join([headline, *details])
 
 
 def _checksums(component: Component) -> list[dict[str, str]] | None:
@@ -111,6 +130,7 @@ def to_spdx(
     *,
     timestamp: datetime | None = None,
     tool_version: str = __version__,
+    status: ScanStatus | None = None,
 ) -> dict[str, Any]:
     """Build an SPDX 2.3 document as a plain mapping."""
     ordered = sort_components(components)
@@ -118,6 +138,8 @@ def to_spdx(
     comment = _DOCUMENT_COMMENT
     if timestamp is None:
         comment = f"{comment} Timestamps are disabled; created is a fixed epoch."
+    if status is not None:
+        comment = f"{comment} {_scan_comment(status)}"
 
     packages: list[dict[str, Any]] = []
     relationships: list[dict[str, str]] = []
@@ -137,7 +159,7 @@ def to_spdx(
         "dataLicense": "CC0-1.0",
         "SPDXID": "SPDXRef-DOCUMENT",
         "name": "sbom-lite-scan",
-        "documentNamespace": _document_namespace(ordered),
+        "documentNamespace": _document_namespace(ordered, status),
         "creationInfo": {
             "created": created,
             "creators": [f"Tool: sbom-lite-{tool_version}"],
@@ -153,10 +175,16 @@ def render_spdx(
     *,
     timestamp: datetime | None = None,
     tool_version: str = __version__,
+    status: ScanStatus | None = None,
 ) -> str:
     """Render an SPDX 2.3 JSON document with a trailing newline.
 
     With ``timestamp=None`` the output is byte-identical for the same components.
     """
-    payload = to_spdx(components, timestamp=timestamp, tool_version=tool_version)
+    payload = to_spdx(
+        components,
+        timestamp=timestamp,
+        tool_version=tool_version,
+        status=status,
+    )
     return json.dumps(payload, indent=2, ensure_ascii=False) + "\n"

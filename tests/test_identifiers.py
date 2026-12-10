@@ -188,3 +188,12 @@ def test_budget_expiry_marks_the_scan_incomplete(assert_read_only: ReadOnlyGuard
     assert result.incomplete is True
     assert result.components == []
     assert any("time budget" in warning for warning in result.warnings)
+
+
+def test_file_limit_marks_the_scan_incomplete(assert_read_only: ReadOnlyGuard) -> None:
+    result = collect_identifiers(FIXTURES, max_files=1)
+
+    assert result.incomplete is True
+    assert result.incomplete_reason is not None
+    assert "file limit" in result.incomplete_reason
+    assert any("file limit" in warning for warning in result.warnings)

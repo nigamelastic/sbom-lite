@@ -14,7 +14,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 from sbom_lite import __version__
-from sbom_lite.models import Component, Evidence, sort_components
+from sbom_lite.models import Component, Evidence, ScanStatus, sort_components
 
 #: SPDX identifiers common enough to emit as ``license.id``. Anything else is emitted as
 #: ``license.name`` because CycloneDX validates ``license.id`` against the SPDX enum.
@@ -105,6 +105,19 @@ def _properties(component: Component) -> list[dict[str, str]]:
     return properties
 
 
+def _scan_properties(status: ScanStatus) -> list[dict[str, str]]:
+    properties = [
+        {"name": "sbom-lite:scan:complete", "value": str(status.complete).lower()},
+        {"name": "sbom-lite:scan:skipped", "value": str(status.skipped)},
+        {"name": "sbom-lite:scan:truncated", "value": str(status.truncated)},
+    ]
+    if status.max_seconds is not None:
+        properties.append({"name": "sbom-lite:scan:max_seconds", "value": str(status.max_seconds)})
+    if status.reason:
+        properties.append({"name": "sbom-lite:scan:reason", "value": status.reason})
+    return properties
+
+
 def _component(component: Component) -> dict[str, Any]:
     payload: dict[str, Any] = {
         "type": "library",
@@ -128,6 +141,7 @@ def to_cyclonedx(
     *,
     timestamp: datetime | None = None,
     tool_version: str = __version__,
+    status: ScanStatus | None = None,
 ) -> dict[str, Any]:
     """Build a CycloneDX 1.5 document as a plain mapping."""
     ordered = sort_components(components)
@@ -143,6 +157,8 @@ def to_cyclonedx(
     stamp = _format_timestamp(timestamp)
     if stamp is not None:
         metadata["timestamp"] = stamp
+    if status is not None:
+        metadata["properties"] = _scan_properties(status)
 
     return {
         "bomFormat": "CycloneDX",
@@ -158,10 +174,16 @@ def render_cyclonedx(
     *,
     timestamp: datetime | None = None,
     tool_version: str = __version__,
+    status: ScanStatus | None = None,
 ) -> str:
     """Render a CycloneDX 1.5 JSON document with a trailing newline.
 
     With ``timestamp=None`` the output is byte-identical for the same components.
     """
-    payload = to_cyclonedx(components, timestamp=timestamp, tool_version=tool_version)
+    payload = to_cyclonedx(
+        components,
+        timestamp=timestamp,
+        tool_version=tool_version,
+        status=status,
+    )
     return json.dumps(payload, indent=2, ensure_ascii=False) + "\n"

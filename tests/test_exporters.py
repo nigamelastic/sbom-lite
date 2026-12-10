@@ -12,7 +12,7 @@ import jsonschema
 from sbom_lite.exporters.cyclonedx import render_cyclonedx, to_cyclonedx
 from sbom_lite.exporters.diff import load_components
 from sbom_lite.exporters.spdx import render_spdx, to_spdx
-from sbom_lite.models import Component
+from sbom_lite.models import Component, ScanStatus
 
 FIXED_TIME = datetime(2026, 12, 8, 12, 0, 0, tzinfo=UTC)
 
@@ -242,3 +242,89 @@ def test_empty_component_lists_are_allowed(schema_dir: Path) -> None:
     validate(spdx, schema_dir, "spdx-2.3-minimal.json")
     assert cyclonedx["components"] == []
     assert spdx["packages"] == []
+
+
+# ---------------------------------------------------------------------------
+# Scan completeness
+# ---------------------------------------------------------------------------
+
+
+def test_cyclonedx_records_an_incomplete_scan(
+    sample_components: list[Component], schema_dir: Path
+) -> None:
+    status = ScanStatus(
+        complete=False,
+        reason="scan time budget of 1s expired",
+        skipped=2,
+        truncated=1,
+        max_seconds=1,
+    )
+
+    payload = to_cyclonedx(sample_components, status=status)
+
+    validate(payload, schema_dir, "cyclonedx-1.5-minimal.json")
+    properties = {entry["name"]: entry["value"] for entry in payload["metadata"]["properties"]}
+    assert properties["sbom-lite:scan:complete"] == "false"
+    assert properties["sbom-lite:scan:reason"] == "scan time budget of 1s expired"
+    assert properties["sbom-lite:scan:skipped"] == "2"
+    assert properties["sbom-lite:scan:truncated"] == "1"
+    assert properties["sbom-lite:scan:max_seconds"] == "1"
+
+
+def test_cyclonedx_records_a_complete_scan(sample_components: list[Component]) -> None:
+    status = ScanStatus(complete=True, skipped=0, truncated=0, max_seconds=600)
+
+    payload = to_cyclonedx(sample_components, status=status)
+
+    properties = {entry["name"]: entry["value"] for entry in payload["metadata"]["properties"]}
+    assert properties["sbom-lite:scan:complete"] == "true"
+    assert "sbom-lite:scan:reason" not in properties
+
+
+def test_cyclonedx_without_status_keeps_metadata_minimal(
+    sample_components: list[Component],
+) -> None:
+    payload = to_cyclonedx(sample_components)
+
+    assert "properties" not in payload["metadata"]
+
+
+def test_spdx_records_an_incomplete_scan(
+    sample_components: list[Component], schema_dir: Path
+) -> None:
+    status = ScanStatus(
+        complete=False,
+        reason="scan file limit of 100000 reached",
+        skipped=4,
+        truncated=0,
+        max_seconds=600,
+    )
+
+    payload = to_spdx(sample_components, status=status)
+
+    validate(payload, schema_dir, "spdx-2.3-minimal.json")
+    comment = payload["creationInfo"]["comment"]
+    assert "Scan status: INCOMPLETE" in comment
+    assert "scan file limit of 100000 reached" in comment
+    assert "Paths skipped: 4." in comment
+    assert "Time budget: 600s." in comment
+
+
+def test_spdx_records_a_complete_scan(sample_components: list[Component]) -> None:
+    payload = to_spdx(sample_components, status=ScanStatus(complete=True, max_seconds=600))
+
+    comment = payload["creationInfo"]["comment"]
+    assert "Scan status: complete." in comment
+    assert "Paths skipped: 0." in comment
+
+
+def test_spdx_namespace_distinguishes_incomplete_scans(
+    sample_components: list[Component],
+) -> None:
+    complete = to_spdx(sample_components, status=ScanStatus(complete=True, max_seconds=600))
+    incomplete = to_spdx(
+        sample_components,
+        status=ScanStatus(complete=False, reason="scan time budget of 1s expired"),
+    )
+
+    assert complete["documentNamespace"] != incomplete["documentNamespace"]

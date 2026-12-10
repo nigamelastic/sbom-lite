@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from sbom_lite.models import Component, Evidence, Method, sort_components
-from sbom_lite.safefs import Deadline, SkippedFile, relative_posix
+from sbom_lite.safefs import SkippedFile, relative_posix
 
 CONFIDENCE_SIGNED = 1.0
 CONFIDENCE_UNSIGNED = 0.9
@@ -28,22 +28,24 @@ class CollectorResult:
     truncated: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
     incomplete: bool = False
+    incomplete_reason: str | None = None
 
     def extend(self, other: CollectorResult) -> None:
         self.components.extend(other.components)
         self.skipped.extend(other.skipped)
         self.truncated.extend(other.truncated)
         self.warnings.extend(other.warnings)
-        self.incomplete = self.incomplete or other.incomplete
+        if other.incomplete and not self.incomplete:
+            self.incomplete = True
+            self.incomplete_reason = other.incomplete_reason
 
-    def mark_incomplete(self, deadline: Deadline) -> None:
-        """Record that the time budget expired, once, with an honest warning."""
+    def mark_incomplete(self, reason: str) -> None:
+        """Record why the scan stopped early, once, with an honest warning."""
         if self.incomplete:
             return
         self.incomplete = True
-        self.warnings.append(
-            f"scan time budget of {deadline.seconds:g}s expired; results are incomplete"
-        )
+        self.incomplete_reason = reason
+        self.warnings.append(f"scan stopped early ({reason}); results are incomplete")
 
 
 def file_evidence(

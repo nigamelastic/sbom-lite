@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import string
 from collections.abc import Iterable
+from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any, Literal, Self
 from urllib.parse import quote
@@ -58,6 +59,21 @@ class Method(StrEnum):
     PACKAGE_DB = "package_db"
     HASH_INDEX = "hash_index"
     INFERRED = "inferred"
+
+
+@dataclass(frozen=True, slots=True)
+class ScanStatus:
+    """Completeness metadata that travels with an exported SBOM.
+
+    ``complete=False`` means the collector stopped early. The reason is a plain-language string
+    such as a time budget or file limit, and the counts describe what was skipped or truncated.
+    """
+
+    complete: bool
+    reason: str | None = None
+    skipped: int = 0
+    truncated: int = 0
+    max_seconds: int | None = None
 
 
 class Evidence(BaseModel):

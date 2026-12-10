@@ -244,8 +244,10 @@ def collect_identifiers(
     result = CollectorResult(source="identifiers", skipped=list(walk.skipped))
     if walk.timed_out:
         if deadline is not None:
-            result.mark_incomplete(deadline)
+            result.mark_incomplete(deadline.reason)
         return result
+    if walk.hit_file_limit:
+        result.mark_incomplete(f"scan file limit of {max_files} reached")
 
     active_index = index
     if active_index is None:
@@ -272,7 +274,7 @@ def collect_identifiers(
 
     for path in walk.files:
         if deadline is not None and deadline.expired():
-            result.mark_incomplete(deadline)
+            result.mark_incomplete(deadline.reason)
             break
         shown = relative_posix(resolved, path)
         try:

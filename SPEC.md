@@ -103,12 +103,13 @@ Any component with confidence < 0.7 gets `needs_review: true` and a plain-langua
 | Limit | Default |
 |---|---|
 | Max bytes per file read | 8 MiB |
-| Max files per scan | 100,000 |
+| Max files per scan | 100,000 (hitting it marks the scan incomplete) |
 | Max scan duration | 10 minutes (configurable with `--max-seconds`) |
 | Max binary string scan per file | first 8 MiB only |
 | Skip list | sockets, devices, FIFOs, symlinks outside root |
 
-Skipped items are counted and reported, never silently ignored.
+Skipped items are counted and reported, never silently ignored. Any scan that hits a limit is
+marked incomplete in the exported SBOM and in the exit code.
 
 ---
 
@@ -125,7 +126,7 @@ Skipped items are counted and reported, never silently ignored.
 | `--no-timestamps` | Byte-identical output for tests |
 
 Exit codes: 0 success, 1 permission/read error, 2 invalid format, 3 unsafe path attempt,
-4 scan incomplete because the time budget expired.
+4 scan incomplete because a time or file limit was reached.
 
 ---
 

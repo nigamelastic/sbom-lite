@@ -6,6 +6,21 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Scan completeness is recorded in exported SBOMs: `sbom-lite:scan:*` metadata properties in
+  CycloneDX and a scan-status note in the SPDX document comment.
+
+### Changed
+
+- `diff` and `review` warn when an input SBOM is marked incomplete, because a partial inventory
+  can make added or removed components look real or hide components that need review.
+
+### Fixed
+
+- Hitting the 100,000-file cap now marks the scan incomplete and exits `4`, matching the
+  documented behaviour; previously it only printed a skip note.
+
 ## [0.3.0] - 2026-12-10
 
 ### Added

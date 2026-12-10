@@ -37,6 +37,8 @@ class _Layer:
     files: list[Path]
     whiteouts: tuple[str, ...]
     skipped: tuple[SkippedFile, ...]
+    timed_out: bool
+    hit_file_limit: bool
 
 
 def _is_whiteout(relative_path: str) -> bool:
@@ -59,6 +61,8 @@ def _load_layer(index: int, root: Path, max_files: int, deadline: Deadline | Non
         files=files,
         whiteouts=tuple(sorted(whiteouts)),
         skipped=tuple(walk.skipped),
+        timed_out=walk.timed_out,
+        hit_file_limit=walk.hit_file_limit,
     )
 
 
@@ -147,17 +151,25 @@ def collect_container(
     loaded: list[_Layer] = []
     for index, layer_path in enumerate(layers):
         if deadline is not None and deadline.expired():
-            result.mark_incomplete(deadline)
+            result.mark_incomplete(deadline.reason)
             return result
         root = layer_path.resolve(strict=False)
         if not root.is_dir():
             result.warnings.append(f"container layer is not a readable directory: {layer_path}")
             continue
         layer = _load_layer(index, root, max_files, deadline)
-        if deadline is not None and deadline.expired():
-            result.mark_incomplete(deadline)
+        if layer.timed_out:
+            if deadline is not None:
+                result.mark_incomplete(deadline.reason)
             result.warnings.append(
                 "container layer scan stopped early; no components are reported because "
+                "layer precedence would be incomplete"
+            )
+            return result
+        if layer.hit_file_limit:
+            result.mark_incomplete(f"scan file limit of {max_files} reached in a container layer")
+            result.warnings.append(
+                "container layer exceeded the file limit; no components are reported because "
                 "layer precedence would be incomplete"
             )
             return result
@@ -176,7 +188,7 @@ def collect_container(
     for loaded_layer in reversed(loaded):
         for collector in (collect_linux, collect_languages):
             if deadline is not None and deadline.expired():
-                result.mark_incomplete(deadline)
+                result.mark_incomplete(deadline.reason)
                 result.components = dedupe_components(result.components)
                 result.skipped.sort(key=lambda skipped: skipped.path)
                 return result

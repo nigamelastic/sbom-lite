@@ -116,6 +116,8 @@ def test_walk_files_respects_file_limit(tmp_path: Path) -> None:
     result = walk_files(tmp_path, max_files=2)
 
     assert len(result.files) == 2
+    assert result.hit_file_limit is True
+    assert result.timed_out is False
     assert any("file limit" in skipped.reason for skipped in result.skipped)
 
 

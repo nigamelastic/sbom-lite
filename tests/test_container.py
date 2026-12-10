@@ -89,3 +89,14 @@ def test_budget_expiry_marks_container_collection_incomplete(
     assert result.incomplete is True
     assert result.components == []
     assert any("time budget" in warning for warning in result.warnings)
+
+
+def test_file_limit_marks_container_collection_incomplete(
+    assert_read_only: ReadOnlyGuard,
+) -> None:
+    result = collect_container([LAYER1], max_files=1)
+
+    assert result.incomplete is True
+    assert result.incomplete_reason is not None
+    assert "file limit" in result.incomplete_reason
+    assert result.components == []

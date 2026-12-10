@@ -72,15 +72,16 @@ that test fails.
 | Limit | Default | Why |
 |---|---|---|
 | Bytes read per file | 8 MiB, enforced | A multi-gigabyte file must not exhaust memory |
-| Files per scan | 100,000, enforced | Bounded walk time |
+| Files per scan | 100,000, enforced; hitting it marks the scan incomplete | Bounded walk time |
 | Scan duration | 10 minutes, enforced by `--max-seconds` | Bounds total work on huge trees |
 | Binary string scan | first 8 MiB, enforced | Deterministic and cheap |
 | Skip list | sockets, devices, FIFOs, symlinks escaping the root, enforced | Avoid blocking reads and escapes |
 
 Truncated reads, skipped files, and budget expiry are counted and reported in the scan summary.
 A skipped file is never treated as "not present": it appears in the report as skipped, with the
-reason. A scan that hits the time budget writes the partial SBOM, prints a warning, and exits
-with code `4` so an automated caller cannot mistake it for a complete result.
+reason. A scan that hits the time budget or file limit writes the partial SBOM, records its
+completeness in the document, prints a warning, and exits with code `4` so an automated caller
+cannot mistake it for a complete result.
 
 ---
 

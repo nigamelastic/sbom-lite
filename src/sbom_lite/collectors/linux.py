@@ -251,7 +251,7 @@ def collect_linux(
     merged = CollectorResult(source="linux")
     for collector in (collect_dpkg, collect_rpm, collect_apk):
         if deadline is not None and deadline.expired():
-            merged.mark_incomplete(deadline)
+            merged.mark_incomplete(deadline.reason)
             break
         merged.extend(collector(root, signed=signed))
     merged.components = dedupe_components(merged.components)

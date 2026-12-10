@@ -57,6 +57,11 @@ class Deadline:
         """Whether the budget has been consumed."""
         return self.elapsed() >= self.seconds
 
+    @property
+    def reason(self) -> str:
+        """Plain-language explanation for an incomplete-scan report."""
+        return f"scan time budget of {self.seconds:g}s expired"
+
 
 @dataclass(frozen=True, slots=True)
 class SkippedFile:
@@ -83,6 +88,7 @@ class WalkResult:
     files: list[Path] = field(default_factory=list)
     skipped: list[SkippedFile] = field(default_factory=list)
     timed_out: bool = False
+    hit_file_limit: bool = False
 
 
 def is_within(root: Path, candidate: Path) -> bool:
@@ -184,6 +190,7 @@ def walk_files(
                 continue
 
             if len(result.files) >= max_files:
+                result.hit_file_limit = True
                 result.skipped.append(SkippedFile(shown, f"scan file limit of {max_files} reached"))
                 return result
 
