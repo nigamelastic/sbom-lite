@@ -20,11 +20,12 @@ own.
 > **Status: alpha.** [v0.4.0](https://github.com/nigamelastic/sbom-lite/releases/tag/v0.4.0)
 > records scan completeness in every SBOM, alongside package and language collectors,
 > container layers, hash matching, bounded heuristics, CycloneDX/SPDX export, diff, review,
-> local index building, and a synthetic pilot corpus. M0–M5 are released. Next is M6: Homebrew
-> and Nix collectors, SBOM schema validation in CI, a bounded `index build`, and v0.5.0. A field
-> pilot still needs a sanitized real tree. The bundled hash index is **synthetic** and identifies
-> nothing real; build a local index with `index build --manifest` and pass it with `scan --index`.
-> New contributors: start with [`docs/handoff.md`](docs/handoff.md).
+> local index building, and a synthetic pilot corpus. M0–M5 are released and M6 is underway:
+> Homebrew and Nix collection landed first, followed by SBOM schema validation in CI, a bounded
+> `index build`, and v0.5.0. A field pilot still needs a sanitized real tree. The bundled hash
+> index is **synthetic** and identifies nothing real; build a local index with
+> `index build --manifest` and pass it with `scan --index`. New contributors: start with
+> [`docs/handoff.md`](docs/handoff.md).
 
 ---
 
@@ -45,7 +46,7 @@ and emits standard [CycloneDX](https://cyclonedx.org/) and [SPDX](https://spdx.d
 
 | Capability | Detail |
 |---|---|
-| System packages | dpkg (`var/lib/dpkg/status`), apk (`lib/apk/db/installed`), RPM text exports |
+| System packages | dpkg (`var/lib/dpkg/status`), apk (`lib/apk/db/installed`), RPM text exports, Homebrew Cellar receipts, Nix store paths |
 | Language packages | pip, npm (including scoped), Ruby gemspecs, `Cargo.lock`, `go.mod`, Go module cache |
 | Containers | `layers` command over pre-unpacked OCI layers, later-layer precedence, whiteouts |
 | Identification | SHA-256 hash index (bundled index is synthetic), bounded binary-string heuristics |
@@ -206,7 +207,7 @@ The read-only guarantee is a gate for every milestone. Full detail lives in [`RO
 | **M3** Identification | Hash matching, binary/manifest heuristics, review queue | Done; synthetic corpus measured |
 | **M4** Exporters | CycloneDX 1.5, SPDX 2.3, diff | Done |
 | **M5** CLI and pilot | Full CLI, docs, sample tree, pilot notes | Done; v0.4.0 released |
-| **M6** Coverage and assurance | Homebrew/Nix, schema checks, bounded `index build`, determinism, fuzzing | Planned (T-16–T-21) |
+| **M6** Coverage and assurance | Homebrew/Nix, schema checks, bounded `index build`, determinism, fuzzing | In progress; T-16 done, T-17–T-21 planned |
 
 Task-level status is tracked in [`TASKS.md`](TASKS.md). Current state and the next queue are in
 [`docs/handoff.md`](docs/handoff.md). Pilot numbers and their caveats are in
@@ -226,7 +227,7 @@ src/sbom_lite/
 ├── index_build.py      # build a local index from versioned artefacts
 ├── review.py           # plain-language review view
 ├── safety/             # read-only runtime guard
-├── collectors/         # dpkg/rpm/apk, pip/npm/gem/cargo/go, container layers
+├── collectors/         # dpkg/rpm/apk, Homebrew/Nix, pip/npm/gem/cargo/go, container layers
 ├── identifiers/        # hash matching, filename and binary-string heuristics
 ├── exporters/          # CycloneDX, SPDX, diff
 └── data/               # synthetic, versioned component index

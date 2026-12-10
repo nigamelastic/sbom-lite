@@ -30,7 +30,8 @@ substitute for [`SPEC.md`](SPEC.md) or [`docs/safety-review.md`](docs/safety-rev
                                    │ read-only, bounded
                     ┌──────────────▼───────────────┐
                     │        collectors/           │
-                    │  linux, languages, container │
+                    │ linux, native, languages,    │
+                    │ container                    │
                     └──────────────┬───────────────┘
                                    │ observations
                     ┌──────────────▼───────────────┐
@@ -63,6 +64,7 @@ The diagram above is also available as a rendered SVG in
 |---|---|---|
 | `sbom_lite.cli` | Argument parsing, guard installation, exit codes | Only through the allowlisted output path |
 | `sbom_lite.collectors.linux` | dpkg, apk, and RPM text-export parsing | No |
+| `sbom_lite.collectors.native` | Homebrew Cellar receipts and Nix store path names | No |
 | `sbom_lite.collectors.languages` | pip, npm, gem, Cargo.lock, Go metadata | No |
 | `sbom_lite.collectors.container` | Pre-unpacked OCI layers with whiteout precedence | No |
 | `sbom_lite.identifiers` | Hash matching plus filename and binary-string heuristics | No |
@@ -94,6 +96,12 @@ guessed.
 - Ruby gemspecs are parsed with a narrow regular expression and marked `inferred`; Ruby is never
   executed.
 - A binary RPM database is detected by NUL bytes and skipped with an explanation.
+- Homebrew is read from `Cellar/<name>/<version>`; a readable `INSTALL_RECEIPT.json` is a
+  package-database entry at confidence `0.9`, and a missing receipt falls back to the directory
+  name at `0.8` with method `inferred`.
+- Nix is read from `nix/store/<hash>-<name>-<version>` path names at confidence `0.8`. Derivation
+  files, `-doc`/`-source`-style outputs, and unversioned paths are skipped; the store database is
+  not decoded.
 - Container layers are user-unpacked directories in image order. Later layers replace earlier
   paths, and `.wh.*` / `.wh..wh..opq` whiteouts hide lower-layer contents. A component survives
   only when its evidence path is supplied by the layer that produced it.

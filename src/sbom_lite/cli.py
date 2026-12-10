@@ -25,6 +25,7 @@ from sbom_lite.collectors import (
     collect_container,
     collect_languages,
     collect_linux,
+    collect_native,
     dedupe_components,
 )
 from sbom_lite.exporters.cyclonedx import render_cyclonedx
@@ -70,6 +71,7 @@ def _collect(
     merged = CollectorResult(source="scan")
     phases: tuple[Callable[[], CollectorResult], ...] = (
         lambda: collect_linux(root, deadline=deadline),
+        lambda: collect_native(root, deadline=deadline),
         lambda: collect_languages(root, deadline=deadline),
         lambda: collect_identifiers(root, index=index, deadline=deadline),
     )

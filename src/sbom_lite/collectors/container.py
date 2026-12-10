@@ -23,6 +23,7 @@ from pathlib import Path
 from sbom_lite.collectors.base import CollectorResult, dedupe_components
 from sbom_lite.collectors.languages import collect_languages
 from sbom_lite.collectors.linux import collect_linux
+from sbom_lite.collectors.native import collect_native
 from sbom_lite.models import Component, Evidence
 from sbom_lite.safefs import MAX_FILES_PER_SCAN, Deadline, SkippedFile, relative_posix, walk_files
 
@@ -186,7 +187,7 @@ def collect_container(
 
     # Collect top-down so a later layer wins any deterministic tie.
     for loaded_layer in reversed(loaded):
-        for collector in (collect_linux, collect_languages):
+        for collector in (collect_linux, collect_native, collect_languages):
             if deadline is not None and deadline.expired():
                 result.mark_incomplete(deadline.reason)
                 result.components = dedupe_components(result.components)

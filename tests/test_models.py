@@ -228,6 +228,7 @@ def test_unknown_package_type_is_rejected() -> None:
     ("name", "version", "package_type", "expected"),
     [
         ("libexample", "1.2.3", "generic", "pkg:generic/libexample@1.2.3"),
+        ("synthetic-alpha", "1.2.3", "brew", "pkg:brew/synthetic-alpha@1.2.3"),
         ("libexample", None, "generic", "pkg:generic/libexample"),
         ("My_Pkg.Name", "1.0", "pypi", "pkg:pypi/my-pkg-name@1.0"),
         ("@scope/pkg", "1.0.0", "npm", "pkg:npm/%40scope/pkg@1.0.0"),

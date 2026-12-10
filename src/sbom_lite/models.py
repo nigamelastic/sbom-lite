@@ -39,6 +39,7 @@ _ALLOWED_ALGORITHMS: dict[str, int] = {"sha256": 64, "sha1": 40, "md5": 32}
 KNOWN_PURL_TYPES = frozenset(
     {
         "apk",
+        "brew",
         "cargo",
         "deb",
         "gem",

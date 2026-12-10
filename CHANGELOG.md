@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Homebrew collector: reads `Cellar/<name>/<version>/INSTALL_RECEIPT.json` under `/opt/homebrew`,
+  `/usr/local/Cellar`, and `/home/linuxbrew/.linuxbrew/Cellar`, and falls back to the directory name
+  when the receipt is missing or malformed.
+- Nix collector: reads `nix/store/<hash>-<name>-<version>` path names and skips derivations, doc/source
+  outputs, and entries with no version.
+
 ### Documentation
 
 - `docs/handoff.md` records the current release state, verification commands, invariants, and

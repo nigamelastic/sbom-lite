@@ -266,7 +266,7 @@ All CLI commands, the pilot corpus, and precision/recall measurement are impleme
 
 ---
 
-## T-16 — Homebrew and Nix collectors `[planned]`
+## T-16 — Homebrew and Nix collectors `[review]`
 
 **Steps**
 1. Add `collectors/native.py` and wire it into `scan` next to the Linux collectors.
@@ -277,8 +277,9 @@ All CLI commands, the pilot corpus, and precision/recall measurement are impleme
    `-man`, and `-dev` outputs, and entries with no usable version.
 4. Add `brew` to `KNOWN_PURL_TYPES`. Keep Nix components as `generic` with a `nix` qualifier
    rather than inventing a purl type that the Package URL registry does not define.
-5. Confidence: Homebrew receipt `0.95` with method `package_db`; Homebrew directory fallback `0.8`
-   and Nix store names `0.85` with method `inferred` and an evidence path. Nothing reaches `1.0`.
+5. Confidence: Homebrew receipt `0.9` with method `package_db` (unsigned ceiling); Homebrew
+   directory fallback and Nix store names `0.8` with method `inferred` and an evidence path.
+   Nothing reaches `1.0`.
 6. Synthetic fixtures for both layouts, a malformed receipt, and a `.drv`-only store.
 
 **Acceptance criteria**
@@ -288,7 +289,8 @@ All CLI commands, the pilot corpus, and precision/recall measurement are impleme
 - The read-only guard passes for both collectors.
 - Coverage for the new module is ≥85%.
 
-**Files:** `collectors/native.py`, `collectors/__init__.py`, `models.py`, `fixtures/`, tests.
+**Files:** `collectors/native.py`, `collectors/container.py`, `collectors/__init__.py`,
+`models.py`, `cli.py`, fixtures, tests.
 **Estimate:** 3 h. **Depends on:** T-04.
 
 ---
