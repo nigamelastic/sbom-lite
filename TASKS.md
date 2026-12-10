@@ -266,7 +266,7 @@ All CLI commands, the pilot corpus, and precision/recall measurement are impleme
 
 ---
 
-## T-16 — Homebrew and Nix collectors `[review]`
+## T-16 — Homebrew and Nix collectors `[done]`
 
 **Steps**
 1. Add `collectors/native.py` and wire it into `scan` next to the Linux collectors.
