@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "sbom-lite"
-version = "0.3.0"
+version = "0.4.0"
 description = "Read-only SBOM generator for software that has no source code, build file, or existing SBOM."
 readme = "README.md"
 requires-python = ">=3.12"
