@@ -52,9 +52,10 @@ vulnerability-free.
 
 - Files larger than 8 MiB are read only up to the cap. Evidence beyond the cap is missed and the
   file is reported as truncated.
-- Scans stop at 100,000 files by default. A scan that hits the limit is incomplete and says so.
-  The 10-minute wall-clock budget in `SPEC.md` is planned, not yet enforced; use an external
-  timeout on a very large or untrusted tree.
+- Scans stop at 100,000 files by default and at 10 minutes by default. A scan that hits either
+  limit is incomplete and says so. Lower the time budget with `--max-seconds N`; a timed-out
+  scan writes partial output and exits with code `4`. A timed-out scan is not reproducible
+  byte for byte because the stopping point depends on machine speed.
 - Sockets, devices, FIFOs, and symlinks that escape the scan root are skipped.
 
 ---

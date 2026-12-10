@@ -24,7 +24,7 @@ from sbom_lite.collectors.base import CollectorResult, dedupe_components
 from sbom_lite.collectors.languages import collect_languages
 from sbom_lite.collectors.linux import collect_linux
 from sbom_lite.models import Component, Evidence
-from sbom_lite.safefs import MAX_FILES_PER_SCAN, SkippedFile, relative_posix, walk_files
+from sbom_lite.safefs import MAX_FILES_PER_SCAN, Deadline, SkippedFile, relative_posix, walk_files
 
 _WHITEOUT_PREFIX = ".wh."
 _OPAQUE = ".wh..wh..opq"
@@ -43,8 +43,8 @@ def _is_whiteout(relative_path: str) -> bool:
     return posixpath.basename(relative_path).startswith(_WHITEOUT_PREFIX)
 
 
-def _load_layer(index: int, root: Path, max_files: int) -> _Layer:
-    walk = walk_files(root, max_files=max_files)
+def _load_layer(index: int, root: Path, max_files: int, deadline: Deadline | None) -> _Layer:
+    walk = walk_files(root, max_files=max_files, deadline=deadline)
     files: list[Path] = []
     whiteouts: list[str] = []
     for path in walk.files:
@@ -125,6 +125,7 @@ def collect_container(
     layers: Sequence[Path],
     *,
     max_files: int = MAX_FILES_PER_SCAN,
+    deadline: Deadline | None = None,
 ) -> CollectorResult:
     """Collect components from pre-unpacked layers, later layers taking precedence.
 
@@ -134,6 +135,9 @@ def collect_container(
         Layer directories in image order: base layer first, newest layer last.
     max_files:
         Per-layer file cap, passed through to the safe walk.
+    deadline:
+        Optional wall-clock budget. If it expires while layers are being read, no components
+        are reported because layer precedence would be incomplete.
     """
     result = CollectorResult(source="container")
     if not layers:
@@ -142,11 +146,22 @@ def collect_container(
 
     loaded: list[_Layer] = []
     for index, layer_path in enumerate(layers):
+        if deadline is not None and deadline.expired():
+            result.mark_incomplete(deadline)
+            return result
         root = layer_path.resolve(strict=False)
         if not root.is_dir():
             result.warnings.append(f"container layer is not a readable directory: {layer_path}")
             continue
-        loaded.append(_load_layer(index, root, max_files))
+        layer = _load_layer(index, root, max_files, deadline)
+        if deadline is not None and deadline.expired():
+            result.mark_incomplete(deadline)
+            result.warnings.append(
+                "container layer scan stopped early; no components are reported because "
+                "layer precedence would be incomplete"
+            )
+            return result
+        loaded.append(layer)
 
     if not loaded:
         result.warnings.append("none of the supplied container layers could be read")
@@ -160,10 +175,16 @@ def collect_container(
     # Collect top-down so a later layer wins any deterministic tie.
     for loaded_layer in reversed(loaded):
         for collector in (collect_linux, collect_languages):
-            collected = collector(loaded_layer.root)
+            if deadline is not None and deadline.expired():
+                result.mark_incomplete(deadline)
+                result.components = dedupe_components(result.components)
+                result.skipped.sort(key=lambda skipped: skipped.path)
+                return result
+            collected = collector(loaded_layer.root, deadline=deadline)
             result.skipped.extend(collected.skipped)
             result.truncated.extend(collected.truncated)
             result.warnings.extend(collected.warnings)
+            result.incomplete = result.incomplete or collected.incomplete
             for component in collected.components:
                 filtered = _filter_component(component, visible, loaded_layer.index)
                 if filtered is not None:

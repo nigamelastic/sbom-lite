@@ -6,6 +6,7 @@ from pathlib import Path
 
 from sbom_lite.collectors.languages import collect_languages
 from sbom_lite.models import Component, Method
+from sbom_lite.safefs import Deadline
 from sbom_lite.safety.read_guard import ReadOnlyGuard
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "languages"
@@ -156,3 +157,22 @@ def test_missing_root_is_empty(assert_read_only: ReadOnlyGuard, tmp_path: Path) 
 
     assert result.components == []
     assert result.warnings == []
+
+
+class _ExpiredClock:
+    def __init__(self) -> None:
+        self.value = 0.0
+
+    def __call__(self) -> float:
+        self.value += 10.0
+        return self.value
+
+
+def test_budget_expiry_marks_language_collection_incomplete(
+    assert_read_only: ReadOnlyGuard,
+) -> None:
+    result = collect_languages(FIXTURES, deadline=Deadline(1.0, clock=_ExpiredClock()))
+
+    assert result.incomplete is True
+    assert result.components == []
+    assert any("time budget" in warning for warning in result.warnings)

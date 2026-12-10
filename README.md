@@ -62,8 +62,9 @@ and emits standard [CycloneDX](https://cyclonedx.org/) and [SPDX](https://spdx.d
 2. **Honest confidence.** A guess is never presented as a fact. Anything inferred gets
    `method="inferred"`, confidence below `1.0`, evidence, and a plain-language note.
 3. **Offline by default.** There is no network code in the default path and no telemetry.
-4. **Bounded.** 8 MiB per file and 100,000 files per scan. Skipped and truncated files are
-   reported, never silently ignored.
+4. **Bounded.** 8 MiB per file, 100,000 files per scan, and a 10-minute wall-clock budget
+   (`--max-seconds`). Skipped, truncated, and timed-out work is reported, never silently
+   ignored.
 5. **Deterministic.** The same tree produces the same bytes, apart from an optional timestamp.
 
 ### What it deliberately does not do
@@ -116,13 +117,17 @@ sbom-lite index build --source ./known-artifacts --manifest ./index-manifest.jso
 ```
 
 `scan` prints to stdout when `--out` is omitted. The output file must be **outside** the scanned
-tree; asking to write inside it fails safely with exit code `3`.
+tree; asking to write inside it fails safely with exit code `3`. Scans stop after 10 minutes by
+default; lower the budget with `--max-seconds N`. A timed-out scan writes the partial SBOM,
+reports what it skipped, and exits with code `4`.
 
 ### Commands
 
 ```text
-sbom-lite scan PATH [--format cyclonedx|spdx] [--out FILE] [--diff PREVIOUS] [--index INDEX] [--no-timestamps]
-sbom-lite layers LAYER [LAYER ...] [--format cyclonedx|spdx] [--out FILE] [--no-timestamps]
+sbom-lite scan PATH [--format cyclonedx|spdx] [--out FILE] [--diff PREVIOUS] [--index INDEX]
+                   [--max-seconds N] [--no-timestamps]
+sbom-lite layers LAYER [LAYER ...] [--format cyclonedx|spdx] [--out FILE]
+                [--max-seconds N] [--no-timestamps]
 sbom-lite review FILE
 sbom-lite diff PREVIOUS CURRENT
 sbom-lite index build --source DIR --out FILE [--manifest FILE] [--index-version LABEL]
@@ -134,6 +139,7 @@ sbom-lite index build --source DIR --out FILE [--manifest FILE] [--index-version
 | `1` | Permission or read error |
 | `2` | Invalid format or usage |
 | `3` | Unsafe path attempt (for example, output inside the scan root) |
+| `4` | Scan incomplete because the time budget expired; partial output is still written |
 
 ### What review looks like
 

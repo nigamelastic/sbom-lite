@@ -104,7 +104,7 @@ Any component with confidence < 0.7 gets `needs_review: true` and a plain-langua
 |---|---|
 | Max bytes per file read | 8 MiB |
 | Max files per scan | 100,000 |
-| Max scan duration | 10 minutes (configurable) |
+| Max scan duration | 10 minutes (configurable with `--max-seconds`) |
 | Max binary string scan per file | first 8 MiB only |
 | Skip list | sockets, devices, FIFOs, symlinks outside root |
 
@@ -117,13 +117,15 @@ Skipped items are counted and reported, never silently ignored.
 | Command | Behaviour |
 |---|---|
 | `sbom-lite scan PATH --format cyclonedx\|spdx --out FILE` | Produce SBOM |
+| `--max-seconds N` | Wall-clock budget; a timed-out scan is marked incomplete and exits `4` |
 | `--diff PREVIOUS` | Show added/removed/changed components |
 | `sbom-lite review FILE` | Plain-language list of low-confidence components |
 | `sbom-lite index build --source DIR --out index.json` | Build a user-supplied index |
 | `--allow-network` | Opt-in enrichment; never default |
 | `--no-timestamps` | Byte-identical output for tests |
 
-Exit codes: 0 success, 1 permission/read error, 2 invalid format, 3 unsafe path attempt.
+Exit codes: 0 success, 1 permission/read error, 2 invalid format, 3 unsafe path attempt,
+4 scan incomplete because the time budget expired.
 
 ---
 

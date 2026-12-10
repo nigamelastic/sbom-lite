@@ -12,7 +12,9 @@ from pathlib import Path
 
 from typer.testing import CliRunner
 
+import sbom_lite.cli as cli_module
 from sbom_lite.cli import app
+from sbom_lite.collectors.base import CollectorResult
 from sbom_lite.exporters.cyclonedx import render_cyclonedx
 from sbom_lite.index_build import build_index
 from sbom_lite.models import Component, Evidence, Method
@@ -339,3 +341,85 @@ def test_scan_rejects_an_invalid_custom_index(tmp_path: Path) -> None:
 
     assert result.exit_code == 2
     assert "invalid index" in result.output
+
+
+def test_scan_passes_the_default_time_budget_to_collectors(
+    monkeypatch,
+) -> None:
+    seen: dict[str, float] = {}
+
+    def fake_collect(root, index=None, *, deadline=None):
+        assert deadline is not None
+        seen["seconds"] = deadline.seconds
+        return CollectorResult(source="scan")
+
+    monkeypatch.setattr(cli_module, "_collect", fake_collect)
+
+    result = runner.invoke(app, ["scan", str(TARGET), "--no-timestamps"])
+
+    assert result.exit_code == 0, result.output
+    assert seen["seconds"] == 600
+
+
+def test_scan_honours_a_custom_time_budget(monkeypatch) -> None:
+    seen: dict[str, float] = {}
+
+    def fake_collect(root, index=None, *, deadline=None):
+        assert deadline is not None
+        seen["seconds"] = deadline.seconds
+        return CollectorResult(source="scan")
+
+    monkeypatch.setattr(cli_module, "_collect", fake_collect)
+
+    result = runner.invoke(app, ["scan", str(TARGET), "--max-seconds", "42", "--no-timestamps"])
+
+    assert result.exit_code == 0, result.output
+    assert seen["seconds"] == 42
+
+
+def test_scan_rejects_a_non_positive_time_budget() -> None:
+    result = runner.invoke(app, ["scan", str(TARGET), "--max-seconds", "0"])
+
+    assert result.exit_code == 2
+
+
+def test_scan_reports_an_incomplete_scan(tmp_path: Path, monkeypatch) -> None:
+    output = tmp_path / "bom.json"
+
+    def fake_collect(root, index=None, *, deadline=None):
+        assert deadline is not None
+        result = CollectorResult(source="scan")
+        result.mark_incomplete(deadline)
+        return result
+
+    monkeypatch.setattr(cli_module, "_collect", fake_collect)
+
+    result = runner.invoke(
+        app,
+        ["scan", str(TARGET), "--out", str(output), "--no-timestamps"],
+    )
+
+    assert result.exit_code == 4
+    assert "results are incomplete" in result.output
+    assert output.exists()
+
+
+def test_layers_reports_an_incomplete_scan(tmp_path: Path, monkeypatch) -> None:
+    output = tmp_path / "layers.json"
+
+    def fake_container(layers, *, deadline=None, max_files=100_000):
+        assert deadline is not None
+        result = CollectorResult(source="container")
+        result.mark_incomplete(deadline)
+        return result
+
+    monkeypatch.setattr(cli_module, "collect_container", fake_container)
+
+    result = runner.invoke(
+        app,
+        ["layers", str(LAYER1), str(LAYER2), "--out", str(output), "--no-timestamps"],
+    )
+
+    assert result.exit_code == 4
+    assert "results are incomplete" in result.output
+    assert output.exists()

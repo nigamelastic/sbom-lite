@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import os
 import stat
+import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -20,6 +22,40 @@ MAX_FILES_PER_SCAN = 100_000
 
 #: Default wall-clock budget for a scan, in seconds.
 MAX_SCAN_SECONDS = 600
+
+
+class Deadline:
+    """A monotonic wall-clock budget for one scan.
+
+    The clock is injectable so tests can expire a budget without sleeping. Production code uses
+    :func:`time.monotonic`, which cannot jump backwards when the system clock changes.
+    """
+
+    __slots__ = ("_clock", "seconds", "started")
+
+    def __init__(
+        self,
+        seconds: float,
+        *,
+        clock: Callable[[], float] = time.monotonic,
+    ) -> None:
+        if seconds <= 0:
+            raise ValueError("scan time budget must be greater than zero")
+        self.seconds = float(seconds)
+        self._clock = clock
+        self.started = clock()
+
+    def elapsed(self) -> float:
+        """Seconds spent since the budget started."""
+        return max(0.0, self._clock() - self.started)
+
+    def remaining(self) -> float:
+        """Seconds left before the budget expires, never negative."""
+        return max(0.0, self.seconds - self.elapsed())
+
+    def expired(self) -> bool:
+        """Whether the budget has been consumed."""
+        return self.elapsed() >= self.seconds
 
 
 @dataclass(frozen=True, slots=True)
@@ -46,6 +82,7 @@ class WalkResult:
 
     files: list[Path] = field(default_factory=list)
     skipped: list[SkippedFile] = field(default_factory=list)
+    timed_out: bool = False
 
 
 def is_within(root: Path, candidate: Path) -> bool:
@@ -98,11 +135,17 @@ def read_text_bounded(
     )
 
 
-def walk_files(root: Path, *, max_files: int = MAX_FILES_PER_SCAN) -> WalkResult:
+def walk_files(
+    root: Path,
+    *,
+    max_files: int = MAX_FILES_PER_SCAN,
+    deadline: Deadline | None = None,
+) -> WalkResult:
     """Walk *root* deterministically, skipping non-regular files and escaping symlinks.
 
     Directories are not followed through symlinks. The walk stops at *max_files* and records the
-    limit in ``skipped`` so callers can report an incomplete scan honestly.
+    limit in ``skipped`` so callers can report an incomplete scan honestly. When *deadline*
+    expires, the walk stops, sets ``timed_out``, and records the path where it stopped.
     """
     result = WalkResult()
     root_resolved = root.resolve(strict=False)
@@ -112,6 +155,12 @@ def walk_files(root: Path, *, max_files: int = MAX_FILES_PER_SCAN) -> WalkResult
         for filename in sorted(filenames):
             path = Path(dirpath, filename)
             shown = relative_posix(root_resolved, path)
+            if deadline is not None and deadline.expired():
+                result.timed_out = True
+                result.skipped.append(
+                    SkippedFile(shown, f"scan time budget of {deadline.seconds:g}s expired")
+                )
+                return result
             try:
                 info = path.lstat()
             except OSError as exc:

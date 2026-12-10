@@ -14,7 +14,7 @@ substitute for [`SPEC.md`](SPEC.md) or [`docs/safety-review.md`](docs/safety-rev
 | Output must be honest | The component model rejects inferred results at confidence `1.0` |
 | No network by default | Collectors parse files; there is no HTTP client in the package |
 | No package-manager execution | Every ecosystem parser is file-format based |
-| Bounded work | 8 MiB per file, 100,000 files per scan, explicit skip reporting |
+| Bounded work | 8 MiB per file, 100,000 files, 10-minute deadline, explicit skip reporting |
 | Deterministic output | Every collection is sorted before serialisation; timestamps are optional |
 
 ---
@@ -222,9 +222,9 @@ filename in a collector; that belongs in `identifiers/`, where it is labelled `i
 - Heuristics trade recall for noise; every inferred result is queued for review below 0.7.
 - Container collection reads pre-unpacked layers only; image pulling and layer unpacking are
   deliberately out of scope.
-- `index build` relies on versioned filenames; a manifest-driven builder is not implemented.
+- `index build` accepts versioned filenames or an explicit manifest; it does not fetch data.
 - The pilot corpus is synthetic and only covers supported formats; it is a regression harness,
   not a field-accuracy claim.
-- The wall-clock scan budget is documented but not enforced; use an external timeout.
+- The wall-clock scan budget is enforced by `--max-seconds`; a timed-out scan is incomplete.
 - Signature verification is out of scope. `signed=True` is a caller assertion.
-- The time budget, container CLI flag, and pilot measurements are tracked in [`TASKS.md`](TASKS.md).
+- Pilot measurements and future limits are tracked in [`TASKS.md`](TASKS.md).

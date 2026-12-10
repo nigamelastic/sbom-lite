@@ -222,3 +222,22 @@ All CLI commands, the pilot corpus, and precision/recall measurement are impleme
 - Output stays deterministic and the read-only guard remains active.
 
 **Files:** `index_build.py`, `cli.py`, `docs/index.md`, tests. **Estimate:** 3 h. **Depends on:** T-03, T-06.
+
+---
+
+## T-14 — Enforce the scan time budget `[review]`
+
+**Steps**
+1. Add a monotonic `Deadline` to `safefs` and check it during the bounded walk.
+2. Thread the deadline through Linux, language, identifier, and container collection.
+3. Add `--max-seconds` to `scan` and `layers`, defaulting to 600 seconds.
+4. Report budget expiry as an incomplete scan: warning, skipped-path record, and exit code `4`.
+
+**Acceptance criteria**
+- A scan that finishes inside the budget is unchanged and still exits `0`.
+- A scan that hits the budget stops promptly, writes partial output, and says it is incomplete.
+- Expiry is covered by tests with an injected clock, so the suite never sleeps.
+- The read-only guarantee stays active, and output remains deterministic when the scan completes.
+
+**Files:** `safefs.py`, `collectors/*.py`, `identifiers/heuristics.py`, `cli.py`, tests, docs.
+**Estimate:** 2 h. **Depends on:** T-01, T-10.

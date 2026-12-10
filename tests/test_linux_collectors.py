@@ -15,6 +15,7 @@ from sbom_lite.collectors.linux import (
     collect_rpm,
 )
 from sbom_lite.models import Method
+from sbom_lite.safefs import Deadline
 from sbom_lite.safety.read_guard import ReadOnlyGuard
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "linux"
@@ -114,3 +115,22 @@ def test_collect_linux_missing_root_is_empty(
     result = collect_linux(tmp_path / "does-not-exist")
 
     assert result.components == []
+
+
+class _ExpiredClock:
+    def __init__(self) -> None:
+        self.value = 0.0
+
+    def __call__(self) -> float:
+        self.value += 10.0
+        return self.value
+
+
+def test_budget_expiry_marks_linux_collection_incomplete(
+    assert_read_only: ReadOnlyGuard,
+) -> None:
+    result = collect_linux(FIXTURES / "combined", deadline=Deadline(1.0, clock=_ExpiredClock()))
+
+    assert result.incomplete is True
+    assert result.components == []
+    assert any("time budget" in warning for warning in result.warnings)

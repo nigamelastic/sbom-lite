@@ -22,6 +22,7 @@ from sbom_lite.models import KNOWN_PURL_TYPES, Component, Evidence, Method
 from sbom_lite.safefs import (
     MAX_FILE_BYTES,
     MAX_FILES_PER_SCAN,
+    Deadline,
     SkippedFile,
     relative_posix,
     walk_files,
@@ -230,15 +231,21 @@ def collect_identifiers(
     index: ComponentIndex | None = None,
     max_files: int = MAX_FILES_PER_SCAN,
     max_inferred: int = MAX_INFERRED_COMPONENTS,
+    deadline: Deadline | None = None,
 ) -> CollectorResult:
     """Identify components under *root* by hash match, then by bounded heuristics.
 
     Files larger than the 8 MiB read cap are skipped and reported. A missing or malformed index
-    downgrades the scan to heuristics only, with a warning rather than a crash.
+    downgrades the scan to heuristics only, with a warning rather than a crash. When *deadline*
+    expires, the scan stops, keeps what it found, and marks the result incomplete.
     """
     resolved = root.resolve(strict=False)
-    walk = walk_files(resolved, max_files=max_files)
+    walk = walk_files(resolved, max_files=max_files, deadline=deadline)
     result = CollectorResult(source="identifiers", skipped=list(walk.skipped))
+    if walk.timed_out:
+        if deadline is not None:
+            result.mark_incomplete(deadline)
+        return result
 
     active_index = index
     if active_index is None:
@@ -264,6 +271,9 @@ def collect_identifiers(
         inferred.append(component)
 
     for path in walk.files:
+        if deadline is not None and deadline.expired():
+            result.mark_incomplete(deadline)
+            break
         shown = relative_posix(resolved, path)
         try:
             size = path.stat().st_size

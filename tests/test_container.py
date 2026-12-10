@@ -6,6 +6,7 @@ from pathlib import Path
 
 from sbom_lite.collectors.container import collect_container
 from sbom_lite.models import Component
+from sbom_lite.safefs import Deadline
 from sbom_lite.safety.read_guard import ReadOnlyGuard
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "container"
@@ -69,3 +70,22 @@ def test_output_is_deterministic(assert_read_only: ReadOnlyGuard) -> None:
     second = collect_container([LAYER1, LAYER2])
 
     assert first.components == second.components
+
+
+class _ExpiredClock:
+    def __init__(self) -> None:
+        self.value = 0.0
+
+    def __call__(self) -> float:
+        self.value += 10.0
+        return self.value
+
+
+def test_budget_expiry_marks_container_collection_incomplete(
+    assert_read_only: ReadOnlyGuard,
+) -> None:
+    result = collect_container([LAYER1, LAYER2], deadline=Deadline(1.0, clock=_ExpiredClock()))
+
+    assert result.incomplete is True
+    assert result.components == []
+    assert any("time budget" in warning for warning in result.warnings)
