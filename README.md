@@ -17,12 +17,12 @@ own.
 
 *Animated demo: inventory, identify, and review. Click it for the interactive architecture diagram.*
 
-> **Status: alpha.** [v0.3.0](https://github.com/nigamelastic/sbom-lite/releases/tag/v0.3.0)
-> adds an enforced scan time budget alongside package and language collectors, container
-> layers, hash matching, bounded heuristics, CycloneDX/SPDX export, diff, review, local index
-> building, and a synthetic pilot corpus. Next: a field pilot on a sanitized real tree and
-> additional collectors. The bundled hash index is **synthetic** and identifies nothing real;
-> build a local index with `index build --manifest` and pass it with `scan --index`.
+> **Status: alpha.** [v0.4.0](https://github.com/nigamelastic/sbom-lite/releases/tag/v0.4.0)
+> records scan completeness in every SBOM, alongside package and language collectors,
+> container layers, hash matching, bounded heuristics, CycloneDX/SPDX export, diff, review,
+> local index building, and a synthetic pilot corpus. Next: a field pilot on a sanitized real
+> tree and additional collectors. The bundled hash index is **synthetic** and identifies
+> nothing real; build a local index with `index build --manifest` and pass it with `scan --index`.
 
 ---
 
@@ -203,7 +203,7 @@ The read-only guarantee is a gate for every milestone. Full detail lives in [`RO
 | **M2** Language collectors | pip, npm, gem, cargo, Go | Implemented, in review |
 | **M3** Identification | Hash matching, binary/manifest heuristics, review queue | Implemented, in review; synthetic corpus measured |
 | **M4** Exporters | CycloneDX 1.5, SPDX 2.3, diff | Implemented, in review |
-| **M5** CLI and pilot | Full CLI, docs, sample tree, pilot notes | CLI/docs/pilot complete; v0.3.0 released |
+| **M5** CLI and pilot | Full CLI, docs, sample tree, pilot notes | CLI/docs/pilot complete; v0.4.0 released |
 
 Task-level status is tracked in [`TASKS.md`](TASKS.md). Pilot numbers and their caveats are in
 [`docs/pilot.md`](docs/pilot.md).
