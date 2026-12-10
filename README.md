@@ -20,9 +20,11 @@ own.
 > **Status: alpha.** [v0.4.0](https://github.com/nigamelastic/sbom-lite/releases/tag/v0.4.0)
 > records scan completeness in every SBOM, alongside package and language collectors,
 > container layers, hash matching, bounded heuristics, CycloneDX/SPDX export, diff, review,
-> local index building, and a synthetic pilot corpus. Next: a field pilot on a sanitized real
-> tree and additional collectors. The bundled hash index is **synthetic** and identifies
+> local index building, and a synthetic pilot corpus. M0–M5 are released. Next is M6: Homebrew
+> and Nix collectors, SBOM schema validation in CI, a bounded `index build`, and v0.5.0. A field
+> pilot still needs a sanitized real tree. The bundled hash index is **synthetic** and identifies
 > nothing real; build a local index with `index build --manifest` and pass it with `scan --index`.
+> New contributors: start with [`docs/handoff.md`](docs/handoff.md).
 
 ---
 
@@ -198,14 +200,16 @@ The read-only guarantee is a gate for every milestone. Full detail lives in [`RO
 
 | Milestone | Scope | State |
 |---|---|---|
-| **M0** Foundation | Package, CI, read-only guard, component model, synthetic index | Implemented, in review |
-| **M1** System collectors | dpkg/rpm/apk, container layer reader | Implemented, in review |
-| **M2** Language collectors | pip, npm, gem, cargo, Go | Implemented, in review |
-| **M3** Identification | Hash matching, binary/manifest heuristics, review queue | Implemented, in review; synthetic corpus measured |
-| **M4** Exporters | CycloneDX 1.5, SPDX 2.3, diff | Implemented, in review |
-| **M5** CLI and pilot | Full CLI, docs, sample tree, pilot notes | CLI/docs/pilot complete; v0.4.0 released |
+| **M0** Foundation | Package, CI, read-only guard, component model, synthetic index | Done, released in v0.1.0 |
+| **M1** System collectors | dpkg/rpm/apk, container layer reader | Done |
+| **M2** Language collectors | pip, npm, gem, cargo, Go | Done |
+| **M3** Identification | Hash matching, binary/manifest heuristics, review queue | Done; synthetic corpus measured |
+| **M4** Exporters | CycloneDX 1.5, SPDX 2.3, diff | Done |
+| **M5** CLI and pilot | Full CLI, docs, sample tree, pilot notes | Done; v0.4.0 released |
+| **M6** Coverage and assurance | Homebrew/Nix, schema checks, bounded `index build`, determinism, fuzzing | Planned (T-16–T-21) |
 
-Task-level status is tracked in [`TASKS.md`](TASKS.md). Pilot numbers and their caveats are in
+Task-level status is tracked in [`TASKS.md`](TASKS.md). Current state and the next queue are in
+[`docs/handoff.md`](docs/handoff.md). Pilot numbers and their caveats are in
 [`docs/pilot.md`](docs/pilot.md).
 
 ---
@@ -214,7 +218,7 @@ Task-level status is tracked in [`TASKS.md`](TASKS.md). Pilot numbers and their 
 
 ```text
 src/sbom_lite/
-├── cli.py              # scan, review, diff
+├── cli.py              # scan, layers, review, diff, index build
 ├── models.py           # Component + Evidence contract and honesty rules
 ├── safefs.py           # bounded reads, root containment, safe walk
 ├── redact.py           # credential redaction
@@ -227,7 +231,7 @@ src/sbom_lite/
 ├── exporters/          # CycloneDX, SPDX, diff
 └── data/               # synthetic, versioned component index
 tests/                  # unit, fixture, guard, exporter, CLI and E2E tests
-docs/                   # safety review, limitations, architecture diagram
+docs/                   # safety review, limitations, handoff, architecture diagram
 ```
 
 ---
@@ -250,8 +254,9 @@ hashes, or proprietary binaries belong in this repository.
 
 ## Contributing
 
-Read [`AGENTS.md`](AGENTS.md) and [`CONTRIBUTING.md`](CONTRIBUTING.md), then claim one task from
-[`TASKS.md`](TASKS.md). The read-only guarantee is not negotiable.
+Read [`AGENTS.md`](AGENTS.md), [`docs/handoff.md`](docs/handoff.md), and
+[`CONTRIBUTING.md`](CONTRIBUTING.md), then claim one task from [`TASKS.md`](TASKS.md).
+The read-only guarantee is not negotiable.
 
 - [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) — how we treat each other
 - [`SECURITY.md`](SECURITY.md) — private vulnerability reporting, never a public issue

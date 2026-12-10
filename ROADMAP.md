@@ -2,18 +2,22 @@
 
 The read-only guarantee is a gate for **every** milestone.
 
-## Current state (2026-12-08)
+## Current state (2026-12-10)
 
 | Milestone | State |
 |---|---|
-| M0 Foundation | Implemented, in review |
-| M1 System collectors | dpkg/rpm/apk and container layer reader implemented, in review |
-| M2 Language collectors | Implemented, in review |
-| M3 Identification & review | Hash matching, heuristics, review view, and synthetic corpus implemented |
-| M4 Exporters & diff | Implemented, in review |
-| M5 CLI & pilot | CLI, pilot corpus, and release workflow complete; v0.4.0 tagged |
+| M0 Foundation | Done — released in v0.1.0 |
+| M1 System collectors | Done — dpkg/rpm/apk and the container layer reader released |
+| M2 Language collectors | Done — pip, npm, gem, cargo, and Go released |
+| M3 Identification & review | Done — hash matching, heuristics, review view, and synthetic corpus released |
+| M4 Exporters & diff | Done — CycloneDX 1.5, SPDX 2.3, and diff released |
+| M5 CLI & pilot | Done — CLI, pilot corpus, release workflow, and v0.4.0 |
+| M6 Coverage & assurance | Next — T-16 to T-21 planned |
 
 No milestone is marked done until every card in it reaches `[done]` in `TASKS.md`.
+
+**Latest release:** `v0.4.0` (GitHub and PyPI). **Next release:** `v0.5.0` after M6.
+Cold-start brief: [`docs/handoff.md`](docs/handoff.md).
 
 ---
 
@@ -84,10 +88,29 @@ No milestone is marked done until every card in it reaches `[done]` in `TASKS.md
 
 ---
 
+## M6 — Coverage & assurance *(T-16–T-21)*
+
+**Deliverables:** Homebrew and Nix collectors, schema validation in CI, a bounded `index build`,
+determinism and performance guards, a wider read-only guard, and parser fuzzing.
+
+**Exit gate**
+- New collectors have synthetic fixtures, are read-only, and emit only registered purl types.
+- Exported SBOMs validate against the published CycloneDX 1.5 and SPDX 2.3 schemas offline.
+- `index build` is bounded like `scan` and never writes a partial index silently.
+- Byte-identical output is enforced by a test, not by convention.
+- The extended guard fires on every write path it covers.
+- Arbitrary bytes cannot crash a collector.
+- v0.5.0 is released from `main` after the above.
+
+---
+
 ## Dependency graph
 
 ```
 M0 ──► M1 ──┐
-            ├──► M3 ──► M4 ──► M5
+            ├──► M3 ──► M4 ──► M5 ──► M6
 M0 ──► M2 ──┘
 ```
+
+M6 work is independent of the field pilot. The pilot needs a sanitized real tree and is tracked
+outside the milestone table.

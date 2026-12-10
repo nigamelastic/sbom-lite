@@ -4,7 +4,7 @@ Claim one card. **Read-only guarantee applies to every task.** Status: `[planned
 
 ---
 
-## T-01 — Bootstrap, read-only guard, CI `[review]`
+## T-01 — Bootstrap, read-only guard, CI `[done]`
 
 **Steps**
 1. `pyproject.toml`: Python ≥3.12, typer, pydantic v2; dev extras pytest, ruff, mypy, bandit, pip-audit.
@@ -20,7 +20,7 @@ Claim one card. **Read-only guarantee applies to every task.** Status: `[planned
 
 ---
 
-## T-02 — Component model `[review]`
+## T-02 — Component model `[done]`
 
 **Steps**
 1. `models.py`: `Component` per SPEC §5, `Evidence` model, `Method` enum.
@@ -36,7 +36,7 @@ Claim one card. **Read-only guarantee applies to every task.** Status: `[planned
 
 ---
 
-## T-03 — Bundled synthetic index `[review]`
+## T-03 — Bundled synthetic index `[done]`
 
 **Steps**
 1. `index/index.json` with 20 synthetic components (name, version, sha256, purl, license).
@@ -52,7 +52,7 @@ Claim one card. **Read-only guarantee applies to every task.** Status: `[planned
 
 ---
 
-## T-04 — dpkg / rpm / apk collectors `[review]`
+## T-04 — dpkg / rpm / apk collectors `[done]`
 
 **Steps**
 1. `collectors/linux.py`: parse synthetic fixture trees for `/var/lib/dpkg/status`, `/var/lib/rpm/`, `/lib/apk/db/installed`.
@@ -69,7 +69,7 @@ Claim one card. **Read-only guarantee applies to every task.** Status: `[planned
 
 ---
 
-## T-05 — Language package collectors `[review]`
+## T-05 — Language package collectors `[done]`
 
 **Steps**
 1. `collectors/languages.py`: pip (`*.dist-info/METADATA`), npm (`node_modules/*/package.json`), gem (`specifications/*.gemspec`), cargo (`Cargo.lock`), Go (`go.mod` + module cache dirs).
@@ -86,7 +86,7 @@ Claim one card. **Read-only guarantee applies to every task.** Status: `[planned
 
 ---
 
-## T-06 — Heuristics and inference `[review]`
+## T-06 — Heuristics and inference `[done]`
 
 **Steps**
 1. `identifiers/heuristics.py`: hash lookup against bundled index; binary string extraction for `name-version` patterns; manifest filename/version inference.
@@ -104,7 +104,7 @@ Claim one card. **Read-only guarantee applies to every task.** Status: `[planned
 
 ---
 
-## T-07 — Container image layer reader `[review]`
+## T-07 — Container image layer reader `[done]`
 
 **Steps**
 1. `collectors/container.py`: read an exported layer directory (already unpacked by the user) — **do not invoke docker or crane**.
@@ -121,7 +121,7 @@ Claim one card. **Read-only guarantee applies to every task.** Status: `[planned
 
 ---
 
-## T-08 — CycloneDX exporter `[review]`
+## T-08 — CycloneDX exporter `[done]`
 
 **Steps**
 1. `exporters/cyclonedx.py`: produce CycloneDX 1.5 JSON with `bomFormat`, `specVersion`, `serialNumber` optional, `components[]` with type, name, version, purl, hashes, licenses, properties for confidence/method/evidence.
@@ -138,7 +138,7 @@ Claim one card. **Read-only guarantee applies to every task.** Status: `[planned
 
 ---
 
-## T-09 — SPDX exporter and diff `[review]`
+## T-09 — SPDX exporter and diff `[done]`
 
 **Steps**
 1. `exporters/spdx.py`: SPDX 2.3 JSON with `spdxVersion`, `dataLicense`, `packages[]`, `relationships`, checksums, `licenseConcluded` only when known.
@@ -225,7 +225,7 @@ All CLI commands, the pilot corpus, and precision/recall measurement are impleme
 
 ---
 
-## T-14 — Enforce the scan time budget `[review]`
+## T-14 — Enforce the scan time budget `[done]`
 
 **Steps**
 1. Add a monotonic `Deadline` to `safefs` and check it during the bounded walk.
@@ -244,7 +244,7 @@ All CLI commands, the pilot corpus, and precision/recall measurement are impleme
 
 ---
 
-## T-15 — Record scan completeness in the SBOM `[review]`
+## T-15 — Record scan completeness in the SBOM `[done]`
 
 **Steps**
 1. Distinguish a time-budget stop from the 100,000-file cap in the safe walk.
@@ -263,3 +263,135 @@ All CLI commands, the pilot corpus, and precision/recall measurement are impleme
 
 **Files:** `models.py`, `safefs.py`, `collectors/*.py`, `exporters/*.py`, `cli.py`, tests, docs.
 **Estimate:** 2 h. **Depends on:** T-14.
+
+---
+
+## T-16 — Homebrew and Nix collectors `[planned]`
+
+**Steps**
+1. Add `collectors/native.py` and wire it into `scan` next to the Linux collectors.
+2. Homebrew: read `Cellar/<name>/<version>/INSTALL_RECEIPT.json` under `/opt/homebrew`,
+   `/usr/local/Cellar`, and `/home/linuxbrew/.linuxbrew/Cellar`. When the receipt is missing or
+   malformed, fall back to the `Cellar/<name>/<version>` directory pair.
+3. Nix: parse `/nix/store/<hash>-<name>-<version>` entry names; skip `.drv`, `-source`, `-doc`,
+   `-man`, and `-dev` outputs, and entries with no usable version.
+4. Add `brew` to `KNOWN_PURL_TYPES`. Keep Nix components as `generic` with a `nix` qualifier
+   rather than inventing a purl type that the Package URL registry does not define.
+5. Confidence: Homebrew receipt `0.95` with method `package_db`; Homebrew directory fallback `0.8`
+   and Nix store names `0.85` with method `inferred` and an evidence path. Nothing reaches `1.0`.
+6. Synthetic fixtures for both layouts, a malformed receipt, and a `.drv`-only store.
+
+**Acceptance criteria**
+- Fixtures yield exact names and versions, deduplicated, in deterministic order.
+- A missing or malformed Homebrew receipt degrades to the directory pair instead of failing.
+- No purl type outside the Package URL registry is emitted.
+- The read-only guard passes for both collectors.
+- Coverage for the new module is ≥85%.
+
+**Files:** `collectors/native.py`, `collectors/__init__.py`, `models.py`, `fixtures/`, tests.
+**Estimate:** 3 h. **Depends on:** T-04.
+
+---
+
+## T-17 — Schema validation in CI `[planned]`
+
+**Steps**
+1. Vendor the published CycloneDX 1.5 and SPDX 2.3 JSON Schemas under `tests/schemas/`, recording
+   the source URL and SHA-256 of each file.
+2. Add `jsonschema` to the dev extras and a test that validates real output for the combined
+   fixture, an inferred-heavy scan, and an incomplete scan.
+3. Validate that extra `sbom-lite:*` properties still satisfy the schemas.
+4. Run the check inside the existing pytest job; do not add a workflow.
+5. Document how and when to refresh the vendored schemas.
+
+**Acceptance criteria**
+- Valid output passes both schemas.
+- A deliberately mutated document fails the same validation, proving the check is live.
+- Tests never fetch a schema at runtime.
+- The suite stays offline, deterministic, and within its current runtime budget.
+
+**Files:** `tests/schemas/`, `tests/test_exporters.py`, `pyproject.toml`, `docs/`.
+**Estimate:** 2 h. **Depends on:** T-08, T-09.
+
+---
+
+## T-18 — `index build` time budget and progress `[planned]`
+
+**Steps**
+1. Add `--max-seconds` to `index build` and thread a `Deadline` through the build walk.
+2. Print progress to stderr: files seen, hashed, and skipped.
+3. On expiry, stop, print the reason, and exit `4`. Never write a partial index silently, because
+   the index format has no completeness marker.
+4. Skip files above the 8 MiB cap with a counted warning, matching `scan`.
+5. Tests use an injected clock; the suite must not sleep.
+
+**Acceptance criteria**
+- A build inside the budget is unchanged and exits `0`.
+- An expired build writes no output file and exits `4` with a plain-language reason.
+- Output is byte-identical for identical inputs.
+- The read-only guard stays active.
+
+**Files:** `index_build.py`, `cli.py`, `safefs.py`, tests, `docs/index.md`.
+**Estimate:** 2 h. **Depends on:** T-13, T-14.
+
+---
+
+## T-19 — Determinism and performance guards `[planned]`
+
+**Steps**
+1. Prove byte-identical output: run `scan` twice with `--no-timestamps` over the combined fixture
+   and over the pilot corpus, and compare bytes.
+2. Repeat for `layers`, `index build`, and both exporters.
+3. Add a generous absolute ceiling for scanning the 20-app pilot corpus and record the measured
+   time in `docs/pilot.md` with the version and commit.
+4. Make `tools/run_pilot.py` the single source for those numbers so they can be reproduced.
+5. Keep timestamps out of the comparison; they remain the only permitted difference.
+
+**Acceptance criteria**
+- Any nondeterminism fails a test, not a review.
+- The ceiling is loose enough to stay stable on shared CI runners but catches order-of-magnitude
+  regressions.
+- No test sleeps or depends on wall-clock timing beyond the ceiling assertion.
+
+**Files:** `tests/`, `tools/run_pilot.py`, `docs/pilot.md`.
+**Estimate:** 2 h. **Depends on:** T-10, T-13.
+
+---
+
+## T-20 — Extend the read-only guard `[planned]`
+
+**Steps**
+1. Extend `assert_read_only` to `shutil.copy*`, `shutil.move`, `shutil.rmtree`,
+   `builtins.open` in write/append modes, `tempfile.*` created inside target roots, and
+   `os.rename`, `os.replace`, `os.link`, `os.truncate`, `os.utime`.
+2. Allow writes under `tmp_path` so tests can still build fixtures.
+3. Add one negative test per guarded function proving the guard fires.
+4. Run the entire collector and CLI suite under the extended guard.
+
+**Acceptance criteria**
+- Every guarded function demonstrably raises when called inside a target tree.
+- The existing suite passes without false positives.
+- The guard's behaviour is documented in `docs/safety-review.md`.
+
+**Files:** `tests/conftest.py`, `tests/test_read_only.py`, `docs/safety-review.md`.
+**Estimate:** 2 h. **Depends on:** T-01.
+
+---
+
+## T-21 — Fuzz the parsers `[planned]`
+
+**Steps**
+1. Add `hypothesis` to the dev extras and cap examples and deadlines so the suite stays fast.
+2. Write property tests for the dpkg deb822 parser, npm `package.json`, gem specifications,
+   `Cargo.lock`, and the container layer precedence rule.
+3. Assert every parser either returns components or raises a typed collector error — never an
+   unhandled exception, and never a read beyond the 8 MiB cap.
+4. Keep the suite offline and deterministic; no network, no sleeps.
+
+**Acceptance criteria**
+- Arbitrary bytes cannot crash a collector.
+- Failures shrink to a minimal reproducing input.
+- The full suite still runs in a few seconds on CI.
+
+**Files:** `tests/`, `collectors/`, `identifiers/`, `pyproject.toml`.
+**Estimate:** 3 h. **Depends on:** T-04, T-05.
