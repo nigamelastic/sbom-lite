@@ -6,12 +6,25 @@ import os
 from pathlib import Path
 
 from sbom_lite.safefs import (
+    Deadline,
     is_within,
     read_text_bounded,
     relative_posix,
     safe_path,
     walk_files,
 )
+
+
+class _AdvancingClock:
+    """A monotonic-like clock that advances on every reading."""
+
+    def __init__(self, step: float) -> None:
+        self.value = 0.0
+        self.step = step
+
+    def __call__(self) -> float:
+        self.value += self.step
+        return self.value
 
 
 def test_read_text_bounded_reads_small_file(tmp_path: Path) -> None:
@@ -104,3 +117,35 @@ def test_walk_files_respects_file_limit(tmp_path: Path) -> None:
 
     assert len(result.files) == 2
     assert any("file limit" in skipped.reason for skipped in result.skipped)
+
+
+def test_deadline_reports_elapsed_and_remaining() -> None:
+    clock = _AdvancingClock(step=0.5)
+    deadline = Deadline(2.0, clock=clock)
+
+    assert deadline.elapsed() == 0.5
+    assert deadline.remaining() == 1.0
+    assert deadline.expired() is False
+    assert deadline.expired() is True
+    assert deadline.remaining() == 0.0
+
+
+def test_deadline_rejects_non_positive_budget() -> None:
+    try:
+        Deadline(0)
+    except ValueError as exc:
+        assert "greater than zero" in str(exc)
+    else:  # pragma: no cover - only reached if validation regresses
+        raise AssertionError("Deadline(0) should raise ValueError")
+
+
+def test_walk_files_stops_at_deadline(tmp_path: Path) -> None:
+    for name in ("a", "b", "c"):
+        (tmp_path / name).write_text(name, encoding="utf-8")
+
+    deadline = Deadline(1.0, clock=_AdvancingClock(step=0.6))
+    result = walk_files(tmp_path, deadline=deadline)
+
+    assert result.timed_out is True
+    assert len(result.files) == 1
+    assert any("time budget" in skipped.reason for skipped in result.skipped)

@@ -6,11 +6,13 @@ Exit codes, matching ``SPEC.md`` §8:
 * ``1`` permission or read error
 * ``2`` invalid format or usage
 * ``3`` unsafe path attempt (for example, asking to write the SBOM inside the scanned tree)
+* ``4`` scan incomplete because the time budget expired
 """
 
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Annotated
@@ -34,12 +36,14 @@ from sbom_lite.indexer import ComponentIndex, IndexFormatError, load_index
 from sbom_lite.models import Component
 from sbom_lite.redact import redact
 from sbom_lite.review import load_review_items, render_review
+from sbom_lite.safefs import MAX_SCAN_SECONDS, Deadline
 from sbom_lite.safety.read_guard import ReadOnlyViolation, read_only_guard
 
 EXIT_OK = 0
 EXIT_READ_ERROR = 1
 EXIT_USAGE = 2
 EXIT_UNSAFE_PATH = 3
+EXIT_INCOMPLETE = 4
 
 _FORMATS = frozenset({"cyclonedx", "spdx"})
 
@@ -57,11 +61,25 @@ index_app = typer.Typer(
 app.add_typer(index_app, name="index")
 
 
-def _collect(root: Path, index: ComponentIndex | None = None) -> CollectorResult:
+def _collect(
+    root: Path,
+    index: ComponentIndex | None = None,
+    *,
+    deadline: Deadline | None = None,
+) -> CollectorResult:
     merged = CollectorResult(source="scan")
-    merged.extend(collect_linux(root))
-    merged.extend(collect_languages(root))
-    merged.extend(collect_identifiers(root, index=index))
+    phases: tuple[Callable[[], CollectorResult], ...] = (
+        lambda: collect_linux(root, deadline=deadline),
+        lambda: collect_languages(root, deadline=deadline),
+        lambda: collect_identifiers(root, index=index, deadline=deadline),
+    )
+    for phase in phases:
+        if deadline is not None and deadline.expired():
+            merged.mark_incomplete(deadline)
+            break
+        merged.extend(phase())
+        if merged.incomplete:
+            break
     merged.components = dedupe_components(merged.components)
     return merged
 
@@ -138,6 +156,14 @@ def scan(
             help="Reserved for opt-in enrichment. Not implemented in this version.",
         ),
     ] = False,
+    max_seconds: Annotated[
+        int,
+        typer.Option(
+            "--max-seconds",
+            min=1,
+            help="Stop after this many seconds and mark the scan incomplete (default 600).",
+        ),
+    ] = MAX_SCAN_SECONDS,
 ) -> None:
     """Inventory a filesystem tree and export an SBOM."""
     normalised_format = output_format.strip().lower()
@@ -179,13 +205,14 @@ def scan(
 
     output = out.resolve() if out is not None else None
     timestamp = None if no_timestamps else datetime.now(UTC)
+    deadline = Deadline(max_seconds)
 
     try:
         with read_only_guard(
             allowed_writes=[output] if output is not None else [],
             protected_roots=[root],
         ):
-            result = _collect(root, custom_index)
+            result = _collect(root, custom_index, deadline=deadline)
             rendered = _render(result.components, normalised_format, timestamp)
             _write(rendered, output)
 
@@ -210,6 +237,8 @@ def scan(
     _report_summary(result)
     if output is not None:
         typer.echo(f"wrote {output}", err=True)
+    if result.incomplete:
+        raise typer.Exit(EXIT_INCOMPLETE)
 
 
 @app.command()
@@ -230,6 +259,14 @@ def layers(
         bool,
         typer.Option("--no-timestamps", help="Omit scan time for reproducible output."),
     ] = False,
+    max_seconds: Annotated[
+        int,
+        typer.Option(
+            "--max-seconds",
+            min=1,
+            help="Stop after this many seconds and mark the scan incomplete (default 600).",
+        ),
+    ] = MAX_SCAN_SECONDS,
 ) -> None:
     """Inventory pre-unpacked container layers, later layers taking precedence."""
     normalised_format = output_format.strip().lower()
@@ -250,13 +287,14 @@ def layers(
 
     output = out.resolve() if out is not None else None
     timestamp = None if no_timestamps else datetime.now(UTC)
+    deadline = Deadline(max_seconds)
 
     try:
         with read_only_guard(
             allowed_writes=[output] if output is not None else [],
             protected_roots=roots,
         ):
-            result = collect_container(roots)
+            result = collect_container(roots, deadline=deadline)
             rendered = _render(result.components, normalised_format, timestamp)
             _write(rendered, output)
     except ReadOnlyViolation as exc:
@@ -272,6 +310,8 @@ def layers(
     _report_summary(result)
     if output is not None:
         typer.echo(f"wrote {output}", err=True)
+    if result.incomplete:
+        raise typer.Exit(EXIT_INCOMPLETE)
 
 
 @app.command()

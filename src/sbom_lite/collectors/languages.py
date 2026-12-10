@@ -17,6 +17,7 @@ from __future__ import annotations
 import json
 import re
 import tomllib
+from collections.abc import Iterator
 from email.parser import Parser
 from pathlib import Path
 from typing import Any
@@ -28,7 +29,13 @@ from sbom_lite.collectors.base import (
     package_db_component,
 )
 from sbom_lite.models import Component, Evidence, Method
-from sbom_lite.safefs import MAX_FILES_PER_SCAN, read_text_bounded, relative_posix, walk_files
+from sbom_lite.safefs import (
+    MAX_FILES_PER_SCAN,
+    Deadline,
+    read_text_bounded,
+    relative_posix,
+    walk_files,
+)
 
 CONFIDENCE_MANIFEST = 0.9
 CONFIDENCE_TEXTUAL_GEMSPEC = 0.6
@@ -98,8 +105,26 @@ def _relative_parts(root: Path, path: Path) -> tuple[str, ...]:
         return path.parts
 
 
-def _collect_pip(root: Path, files: list[Path], result: CollectorResult) -> None:
+def _iter_paths(
+    files: list[Path],
+    deadline: Deadline | None,
+    result: CollectorResult,
+) -> Iterator[Path]:
+    """Yield files until the budget runs out, marking the result incomplete once."""
     for path in files:
+        if deadline is not None and deadline.expired():
+            result.mark_incomplete(deadline)
+            return
+        yield path
+
+
+def _collect_pip(
+    root: Path,
+    files: list[Path],
+    result: CollectorResult,
+    deadline: Deadline | None = None,
+) -> None:
+    for path in _iter_paths(files, deadline, result):
         parent = path.parent.name
         is_metadata = path.name == "METADATA" and parent.endswith(".dist-info")
         is_pkg_info = path.name == "PKG-INFO" and parent.endswith(".egg-info")
@@ -160,8 +185,13 @@ def _npm_license(payload: dict[str, Any]) -> str | None:
     return None
 
 
-def _collect_npm(root: Path, files: list[Path], result: CollectorResult) -> None:
-    for path in files:
+def _collect_npm(
+    root: Path,
+    files: list[Path],
+    result: CollectorResult,
+    deadline: Deadline | None = None,
+) -> None:
+    for path in _iter_paths(files, deadline, result):
         tail = _npm_tail(root, path)
         if tail is None:
             continue
@@ -202,8 +232,13 @@ def _gemspec_value(pattern: re.Pattern[str], text: str) -> str | None:
     return match.group(1).strip() if match else None
 
 
-def _collect_gem(root: Path, files: list[Path], result: CollectorResult) -> None:
-    for path in files:
+def _collect_gem(
+    root: Path,
+    files: list[Path],
+    result: CollectorResult,
+    deadline: Deadline | None = None,
+) -> None:
+    for path in _iter_paths(files, deadline, result):
         if path.suffix != ".gemspec" or path.parent.name != "specifications":
             continue
 
@@ -238,8 +273,13 @@ def _collect_gem(root: Path, files: list[Path], result: CollectorResult) -> None
         )
 
 
-def _collect_cargo(root: Path, files: list[Path], result: CollectorResult) -> None:
-    for path in files:
+def _collect_cargo(
+    root: Path,
+    files: list[Path],
+    result: CollectorResult,
+    deadline: Deadline | None = None,
+) -> None:
+    for path in _iter_paths(files, deadline, result):
         if path.name != "Cargo.lock":
             continue
 
@@ -281,8 +321,13 @@ def _collect_cargo(root: Path, files: list[Path], result: CollectorResult) -> No
             )
 
 
-def _collect_go_mod(root: Path, files: list[Path], result: CollectorResult) -> None:
-    for path in files:
+def _collect_go_mod(
+    root: Path,
+    files: list[Path],
+    result: CollectorResult,
+    deadline: Deadline | None = None,
+) -> None:
+    for path in _iter_paths(files, deadline, result):
         if path.name != "go.mod":
             continue
 
@@ -336,10 +381,16 @@ def _decode_go_cache_path(encoded: str) -> str:
     return "".join(decoded)
 
 
-def _go_cache_modules(root: Path, files: list[Path]) -> dict[tuple[str, str], Path]:
+def _go_cache_modules(
+    root: Path,
+    files: list[Path],
+    deadline: Deadline | None = None,
+) -> dict[tuple[str, str], Path]:
     """Map (module, version) to the cache directory, deterministically."""
     found: dict[tuple[str, str], Path] = {}
     for path in files:
+        if deadline is not None and deadline.expired():
+            return found
         parts = _relative_parts(root, path)
         for index in range(len(parts) - 1):
             if parts[index] != "pkg" or parts[index + 1] != "mod":
@@ -364,8 +415,16 @@ def _collect_go_cache(
     root: Path,
     files: list[Path],
     result: CollectorResult,
+    deadline: Deadline | None = None,
 ) -> None:
-    for (module, version), directory in _go_cache_modules(root, files).items():
+    modules = _go_cache_modules(root, files, deadline)
+    if deadline is not None and deadline.expired():
+        result.mark_incomplete(deadline)
+        return
+    for (module, version), directory in modules.items():
+        if deadline is not None and deadline.expired():
+            result.mark_incomplete(deadline)
+            return
         result.components.append(
             _manifest_component(
                 name=module,
@@ -387,16 +446,27 @@ def collect_languages(
     root: Path,
     *,
     max_files: int = MAX_FILES_PER_SCAN,
+    deadline: Deadline | None = None,
 ) -> CollectorResult:
     """Collect components from pip, npm, gem, Cargo.lock, and Go metadata under *root*."""
     root = root.resolve(strict=False)
-    walk = walk_files(root, max_files=max_files)
+    walk = walk_files(root, max_files=max_files, deadline=deadline)
     result = CollectorResult(source="languages", skipped=list(walk.skipped))
-    _collect_pip(root, walk.files, result)
-    _collect_npm(root, walk.files, result)
-    _collect_gem(root, walk.files, result)
-    _collect_cargo(root, walk.files, result)
-    _collect_go_mod(root, walk.files, result)
-    _collect_go_cache(root, walk.files, result)
+    if walk.timed_out:
+        if deadline is not None:
+            result.mark_incomplete(deadline)
+        return result
+
+    _collect_pip(root, walk.files, result, deadline)
+    if not result.incomplete:
+        _collect_npm(root, walk.files, result, deadline)
+    if not result.incomplete:
+        _collect_gem(root, walk.files, result, deadline)
+    if not result.incomplete:
+        _collect_cargo(root, walk.files, result, deadline)
+    if not result.incomplete:
+        _collect_go_mod(root, walk.files, result, deadline)
+    if not result.incomplete:
+        _collect_go_cache(root, walk.files, result, deadline)
     result.components = dedupe_components(result.components)
     return result

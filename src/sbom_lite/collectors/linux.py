@@ -23,7 +23,7 @@ from sbom_lite.collectors.base import (
     dedupe_components,
     package_db_component,
 )
-from sbom_lite.safefs import read_text_bounded, safe_path
+from sbom_lite.safefs import Deadline, read_text_bounded, safe_path
 
 _DPKG_STATUS = ("var", "lib", "dpkg", "status")
 _RPM_PACKAGES = ("var", "lib", "rpm", "Packages")
@@ -241,10 +241,18 @@ def _append_apk(
     )
 
 
-def collect_linux(root: Path, *, signed: bool = False) -> CollectorResult:
+def collect_linux(
+    root: Path,
+    *,
+    signed: bool = False,
+    deadline: Deadline | None = None,
+) -> CollectorResult:
     """Run every Linux package-database collector and merge the results deterministically."""
     merged = CollectorResult(source="linux")
     for collector in (collect_dpkg, collect_rpm, collect_apk):
+        if deadline is not None and deadline.expired():
+            merged.mark_incomplete(deadline)
+            break
         merged.extend(collector(root, signed=signed))
     merged.components = dedupe_components(merged.components)
     return merged

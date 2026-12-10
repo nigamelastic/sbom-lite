@@ -16,7 +16,7 @@ from sbom_lite.exporters.cyclonedx import render_cyclonedx
 from sbom_lite.identifiers.heuristics import collect_identifiers
 from sbom_lite.indexer import ComponentIndex, IndexEntry
 from sbom_lite.models import Component, Method
-from sbom_lite.safefs import MAX_FILE_BYTES
+from sbom_lite.safefs import MAX_FILE_BYTES, Deadline
 from sbom_lite.safety.read_guard import ReadOnlyGuard
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "identifiers"
@@ -169,3 +169,22 @@ def test_output_is_deterministic(assert_read_only: ReadOnlyGuard) -> None:
 
     assert first.components == second.components
     assert first.components == sorted(first.components, key=lambda component: component.sort_key)
+
+
+class _ExpiredClock:
+    """A clock that jumps past a one-second budget immediately."""
+
+    def __init__(self) -> None:
+        self.value = 0.0
+
+    def __call__(self) -> float:
+        self.value += 10.0
+        return self.value
+
+
+def test_budget_expiry_marks_the_scan_incomplete(assert_read_only: ReadOnlyGuard) -> None:
+    result = collect_identifiers(FIXTURES, deadline=Deadline(1.0, clock=_ExpiredClock()))
+
+    assert result.incomplete is True
+    assert result.components == []
+    assert any("time budget" in warning for warning in result.warnings)

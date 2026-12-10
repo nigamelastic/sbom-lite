@@ -5,7 +5,8 @@ sbom-lite is read-only:
 - No writes, deletes, renames, chmod, or chown on the target.
 - No subprocesses, package-manager execution, or container tools.
 - No network in the default path and no telemetry.
-- 8 MiB per file, 100,000 files per scan; skips are reported.
+- 8 MiB per file, 100,000 files, and 10 minutes per scan; skips and timeouts are reported.
+- `--max-seconds N` lowers the time budget; a timed-out scan exits with code `4`.
 - The output file must be outside the scan root.
 
 The runtime guard blocks write APIs and process execution. Collector tests run under the guard,

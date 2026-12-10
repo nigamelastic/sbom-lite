@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `--max-seconds N` on `scan` and `layers`, enforcing the documented 10-minute wall-clock
+  budget; a timed-out scan reports skipped work, writes partial output, and exits with code `4`.
+
 ### Changed
 
 - Documented and ratified the synthetic-index policy (ADR 0005): the repository ships no
