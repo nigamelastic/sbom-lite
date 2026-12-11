@@ -38,6 +38,7 @@ sbom-lite = "sbom_lite.cli:app"
 [project.optional-dependencies]
 dev = [
   "bandit[toml]>=1.7",
+  "hypothesis>=6.98",
   "jsonschema>=4.20",
   "mypy>=1.11",
   "pip-audit>=2.7",

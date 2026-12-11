@@ -28,6 +28,9 @@ All notable changes to this project are documented here. The format follows
   `tempfile` creation outside an allowlisted directory. Directory-descriptor-relative writes
   (used by `shutil.rmtree`) are resolved before the allowlist check instead of being blocked
   as an unrelated path.
+- Hypothesis fuzzing for the dpkg, apk, rpm, npm, gemspec, Cargo.lock, and go.mod parsers and
+  for container layer precedence. Each property runs 50 examples with a 1 s deadline and no
+  local example database, so arbitrary input cannot leak an unhandled exception.
 
 ### Documentation
 
