@@ -9,7 +9,7 @@ import tempfile
 from pathlib import Path
 
 from sbom_lite import __version__
-from sbom_lite.pilot import render_report, run_pilot
+from sbom_lite.pilot import SCAN_CEILING_SECONDS, render_report, run_pilot
 
 
 def _commit() -> str:
@@ -44,6 +44,7 @@ def main() -> None:
         f"apps={report.app_count} expected={report.expected} predicted={report.predicted} "
         f"precision={report.overall.precision!r} recall={report.overall.recall!r}"
     )
+    print(f"scan_seconds={report.scan_seconds:.3f} ceiling_seconds={SCAN_CEILING_SECONDS:g}")
     print(f"wrote {args.report}")
 
 

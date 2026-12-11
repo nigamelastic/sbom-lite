@@ -339,7 +339,7 @@ All CLI commands, the pilot corpus, and precision/recall measurement are impleme
 
 ---
 
-## T-19 — Determinism and performance guards `[planned]`
+## T-19 — Determinism and performance guards `[review]`
 
 **Steps**
 1. Prove byte-identical output: run `scan` twice with `--no-timestamps` over the combined fixture

@@ -19,6 +19,11 @@ All notable changes to this project are documented here. The format follows
 - `index build` accepts `--max-seconds N` (default 600), reports `seen`/`hashed`/`skipped` progress
   to stderr every 100 candidate files, and exits `4` without writing an output file when the budget
   expires, so a partial index is never mistaken for a complete one.
+- End-to-end determinism guards: repeated `scan` and `layers` runs over the committed fixtures and
+  the 20-app pilot corpus must be byte-identical with `--no-timestamps`; without it, the timestamp
+  is the only field allowed to differ.
+- The pilot harness records scan time and fails the suite if the 20-app corpus exceeds a generous
+  30-second ceiling, catching order-of-magnitude regressions without measuring on CI noise.
 
 ### Documentation
 

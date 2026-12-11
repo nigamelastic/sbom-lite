@@ -1,10 +1,11 @@
 # Pilot: synthetic corpus
 
-- Tool version: `0.1.0`
-- Commit: `1c3d954`
+- Tool version: `0.4.0`
+- Commit: `e30d06a`
 - Apps: 20
 - Expected components: 220
 - Predicted component identities: 220
+- Scan time: 0.068 s (ceiling 30 s)
 
 ## Results
 
@@ -42,6 +43,8 @@ and identifiers with an empty hash index.
 - It does not include stripped binaries, statically linked libraries, renamed
   vendors, or container layers. Those are measured separately or remain known gaps.
 - The results are not a certification and must not be quoted as one.
+- The scan-time ceiling is a regression guard, not a performance claim; shared CI
+  runners are slower and noisier than a workstation.
 
 ## Reproduce
 

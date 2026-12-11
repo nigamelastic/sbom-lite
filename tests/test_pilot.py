@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 from sbom_lite.pilot import (
+    SCAN_CEILING_SECONDS,
     Counts,
     evaluate,
     generate_corpus,
@@ -101,3 +102,17 @@ def test_counts_precision_and_recall() -> None:
 
     assert counts.precision == pytest.approx(0.8)
     assert counts.recall == pytest.approx(8 / 12)
+
+
+def test_pilot_scan_time_is_under_the_ceiling(tmp_path: Path) -> None:
+    report = run_pilot(tmp_path, app_count=20)
+
+    assert 0.0 <= report.scan_seconds < SCAN_CEILING_SECONDS
+
+
+def test_report_records_the_scan_time_and_ceiling(tmp_path: Path) -> None:
+    report = run_pilot(tmp_path, app_count=1)
+    rendered = render_report(report, version="1.2.3", commit="abc1234")
+
+    assert "Scan time:" in rendered
+    assert f"ceiling {SCAN_CEILING_SECONDS:g} s" in rendered
