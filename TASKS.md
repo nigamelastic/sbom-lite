@@ -318,7 +318,7 @@ All CLI commands, the pilot corpus, and precision/recall measurement are impleme
 
 ---
 
-## T-18 — `index build` time budget and progress `[review]`
+## T-18 — `index build` time budget and progress `[done]`
 
 **Steps**
 1. Add `--max-seconds` to `index build` and thread a `Deadline` through the build walk.
