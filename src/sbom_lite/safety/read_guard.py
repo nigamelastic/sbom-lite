@@ -19,7 +19,9 @@ import contextlib
 import io
 import os
 import pathlib
+import shutil
 import subprocess  # nosec B404
+import tempfile
 from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
 from typing import Any, Literal, Never
@@ -69,6 +71,23 @@ def _within(resolved: str, roots: Iterable[str]) -> bool:
     return any(resolved == root or resolved.startswith(root + os.sep) for root in roots)
 
 
+def _with_dir_fd(path: str, dir_fd: object) -> str:
+    """Resolve *path* against *dir_fd* when the caller passed a directory descriptor.
+
+    ``shutil.rmtree`` deletes through file descriptors (``os.unlink(name, dir_fd=fd)``), so a
+    literal relative name would never match the allowlist. On Linux the descriptor can be resolved
+    through ``/proc/self/fd``; when that is unavailable the literal path is kept, which fails
+    closed because it is unlikely to match an allowlisted absolute root.
+    """
+    if dir_fd is None or not isinstance(dir_fd, int) or os.path.isabs(path):
+        return path
+    try:
+        base = os.readlink(f"/proc/self/fd/{dir_fd}")
+    except OSError:
+        return path
+    return os.path.join(base, path)
+
+
 class ReadOnlyGuard:
     """Context manager that blocks filesystem writes and process execution.
 
@@ -107,12 +126,16 @@ class ReadOnlyGuard:
 
     # -- policy ---------------------------------------------------------
 
-    def allows(self, target: object) -> bool:
-        """Return whether writing to *target* is permitted."""
+    def allows(self, target: object, *, dir_fd: object = None) -> bool:
+        """Return whether writing to *target* is permitted.
+
+        ``dir_fd`` resolves a relative name against a directory descriptor, matching the
+        ``dir_fd`` arguments of ``os`` write functions.
+        """
         text = _text(target)
         if text is None:
             return False
-        resolved = _canonical(text)
+        resolved = _canonical(_with_dir_fd(text, dir_fd))
         if self._protected and _within(resolved, self._protected):
             return False
         return bool(self._allowed) and _within(resolved, self._allowed)
@@ -135,7 +158,11 @@ class ReadOnlyGuard:
     # -- patching -------------------------------------------------------
 
     def _replacement(
-        self, operation: str, kind: str, original: Callable[..., Any]
+        self,
+        operation: str,
+        kind: str,
+        original: Callable[..., Any],
+        dir_position: int = -1,
     ) -> Callable[..., Any]:
         if kind == "process":
 
@@ -157,7 +184,7 @@ class ReadOnlyGuard:
         if kind == "os_open":
 
             def guarded_os_open(path: object, flags: int, *args: Any, **kwargs: Any) -> Any:
-                if flags & _WRITE_FLAGS and not self.allows(path):
+                if flags & _WRITE_FLAGS and not self.allows(path, dir_fd=kwargs.get("dir_fd")):
                     self._block(operation, path)
                 return original(path, flags, *args, **kwargs)
 
@@ -166,16 +193,42 @@ class ReadOnlyGuard:
         if kind == "pair":
 
             def guarded_pair(source: object, destination: object, *args: Any, **kwargs: Any) -> Any:
-                if not self.allows(source):
+                if not self.allows(source, dir_fd=kwargs.get("src_dir_fd")):
                     self._block(operation, source)
-                if not self.allows(destination):
+                destination_dir_fd = kwargs.get("dst_dir_fd", kwargs.get("dir_fd"))
+                if not self.allows(destination, dir_fd=destination_dir_fd):
                     self._block(operation, destination)
                 return original(source, destination, *args, **kwargs)
 
             return guarded_pair
 
+        if kind == "destination":
+
+            def guarded_destination(
+                source: object, destination: object, *args: Any, **kwargs: Any
+            ) -> Any:
+                if not self.allows(destination):
+                    self._block(operation, destination)
+                return original(source, destination, *args, **kwargs)
+
+            return guarded_destination
+
+        if kind == "tempfile":
+
+            def guarded_tempfile(*args: Any, **kwargs: Any) -> Any:
+                target = kwargs.get("dir")
+                if target is None and len(args) > dir_position:
+                    target = args[dir_position]
+                if target is None:
+                    target = tempfile.gettempdir()
+                if not self.allows(target):
+                    self._block(operation, target)
+                return original(*args, **kwargs)
+
+            return guarded_tempfile
+
         def guarded_path(target: object, *args: Any, **kwargs: Any) -> Any:
-            if not self.allows(target):
+            if not self.allows(target, dir_fd=kwargs.get("dir_fd")):
                 self._block(operation, target)
             return original(target, *args, **kwargs)
 
@@ -191,7 +244,9 @@ class ReadOnlyGuard:
                 if operation.kind == "process" and not self._block_processes:
                     continue
                 original = getattr(operation.obj, operation.attr)
-                replacement = self._replacement(operation.name, operation.kind, original)
+                replacement = self._replacement(
+                    operation.name, operation.kind, original, operation.dir_position
+                )
                 self._originals.append((operation.obj, operation.attr, original))
                 setattr(operation.obj, operation.attr, replacement)
             self._installed = True
@@ -221,7 +276,8 @@ class _Operation:
     obj: object
     attr: str
     name: str
-    kind: Literal["path", "open", "os_open", "pair", "process"]
+    kind: Literal["path", "open", "os_open", "pair", "destination", "tempfile", "process"]
+    dir_position: int = -1
 
 
 _OPERATIONS: tuple[_Operation, ...] = (
@@ -260,6 +316,21 @@ _OPERATIONS: tuple[_Operation, ...] = (
     _Operation(os, "link", "os.link", "pair"),
     _Operation(os, "mknod", "os.mknod", "path"),
     _Operation(os, "mkfifo", "os.mkfifo", "path"),
+    # shutil: copying writes only the destination; moving removes the source too
+    _Operation(shutil, "copy", "shutil.copy", "destination"),
+    _Operation(shutil, "copy2", "shutil.copy2", "destination"),
+    _Operation(shutil, "copyfile", "shutil.copyfile", "destination"),
+    _Operation(shutil, "copytree", "shutil.copytree", "destination"),
+    _Operation(shutil, "copymode", "shutil.copymode", "destination"),
+    _Operation(shutil, "copystat", "shutil.copystat", "destination"),
+    _Operation(shutil, "move", "shutil.move", "pair"),
+    _Operation(shutil, "rmtree", "shutil.rmtree", "path"),
+    # tempfile: creation is a write, so the directory must be allowlisted
+    _Operation(tempfile, "mkstemp", "tempfile.mkstemp", "tempfile", 2),
+    _Operation(tempfile, "mkdtemp", "tempfile.mkdtemp", "tempfile", 2),
+    _Operation(tempfile, "TemporaryFile", "tempfile.TemporaryFile", "tempfile", 2),
+    _Operation(tempfile, "TemporaryDirectory", "tempfile.TemporaryDirectory", "tempfile", 2),
+    _Operation(tempfile, "NamedTemporaryFile", "tempfile.NamedTemporaryFile", "tempfile", 6),
     # process execution
     _Operation(subprocess, "Popen", "subprocess.Popen", "process"),
     _Operation(os, "system", "os.system", "process"),

@@ -47,14 +47,20 @@ serialise them to the output path.
 - `pathlib.Path`: `open`, `write_text`, `write_bytes`, `touch`, `mkdir`, `unlink`, `rmdir`,
   `rename`, `replace`, `chmod`, `symlink_to`, `hardlink_to`
 - `os`: `open` (write flags), `mkdir`, `makedirs`, `remove`, `unlink`, `rmdir`, `removedirs`,
-  `rename`, `replace`, `chmod`, `chown`, `lchown`, `truncate`, `utime`, `symlink`, `link`
+  `rename`, `replace`, `chmod`, `chown`, `lchown`, `truncate`, `utime`, `symlink`, `link`,
+  including writes expressed relative to a `dir_fd` (resolved through `/proc/self/fd` on Linux,
+  failing closed elsewhere)
+- `shutil`: `copy`, `copy2`, `copyfile`, `copytree`, `copymode`, `copystat`, `move`, `rmtree`
+- `tempfile`: `mkstemp`, `mkdtemp`, `TemporaryFile`, `TemporaryDirectory`, `NamedTemporaryFile`
+  when the directory is not allowlisted, including the system default
 - builtins/`io`: `open` with a write mode
 - `subprocess.Popen`, `os.system`: always, so no collector can shell out
 
 The guard is re-entrant-safe (it refuses to install twice in the same thread of control) and
 always restores the original functions. Only paths explicitly allowlisted may be written, and a
 `protected_roots` list always wins over the allowlist. The CLI uses exactly this: the output file
-is allowlisted, the scan root is protected.
+is allowlisted, the scan root is protected. Tests that must write fixtures while a guard is active
+pass `tmp_path` through `allowed_writes`.
 
 ### Layer 3 — Tests
 
