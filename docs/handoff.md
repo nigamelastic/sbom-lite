@@ -5,7 +5,8 @@ prove it, and what to pick up next, so no conversation history is required.
 
 **Last updated:** 2026-12-11 · **Latest release:** `v0.4.0` (commit `63b1a85`, GitHub and PyPI)
 · **Unreleased on `main`:** T-16 Homebrew and Nix collectors, T-17 published-schema validation,
-T-18 bounded `index build`, T-19 determinism and performance guards, T-20 extended read-only guard.
+T-18 bounded `index build`, T-19 determinism and performance guards, T-20 extended read-only guard,
+T-21 parser fuzzing.
 
 ---
 
@@ -16,10 +17,10 @@ T-18 bounded `index build`, T-19 determinism and performance guards, T-20 extend
 | Version | `0.4.0` in `pyproject.toml` and `src/sbom_lite/__init__.py` |
 | Release | [v0.4.0](https://github.com/nigamelastic/sbom-lite/releases/tag/v0.4.0), published to [PyPI](https://pypi.org/project/sbom-lite/0.4.0/) via trusted publishing |
 | Branch | `main` only; no feature branches, no open pull requests, no open issues |
-| Tests | 307 passing in under two seconds; read-only guard active |
+| Tests | 316 passing in under two seconds; read-only guard active |
 | CI | `main` green: lint, types, tests (3.12–3.14), read-only guarantee, dependency audit, dependency review, CodeQL |
-| Milestones | M0–M5 implemented and released; M6 in progress (T-16–T-20 done) in [`ROADMAP.md`](../ROADMAP.md) |
-| Tasks | T-01–T-20 done; T-21 planned in [`TASKS.md`](../TASKS.md) |
+| Milestones | M0–M5 released; M6 cards done, `v0.5.0` release pending, in [`ROADMAP.md`](../ROADMAP.md) |
+| Tasks | T-01–T-21 done in [`TASKS.md`](../TASKS.md) |
 | Wiki | Synced from `docs/wiki/`; run `./tools/sync_wiki.sh` after editing those pages |
 
 **Hard blocker for deeper validation:** there is no sanitized real target tree, so the field pilot
@@ -38,7 +39,7 @@ pip install -e ".[dev]"
 ruff check src tests && ruff format --check src tests
 mypy --strict src
 bandit -c pyproject.toml -r src
-pytest -q                       # 307 passed
+pytest -q                       # 316 passed
 
 # Published artefact, in a separate venv so the editable install is not replaced:
 python -m venv /tmp/sbom-lite-pypi && /tmp/sbom-lite-pypi/bin/pip install sbom-lite==0.4.0
@@ -65,7 +66,8 @@ Expected: every command exits `0`, the SBOM contains `sbom-lite:scan:complete=tr
   budget on `scan`, `layers`, and `index build`, exit code `4` for incomplete work,
   credential-shaped strings redacted.
 - **Assurance:** end-to-end determinism guards (byte-identical output, timestamps the only
-  permitted difference) and a 30 s ceiling on the 20-app pilot scan.
+  permitted difference), a 30 s ceiling on the 20-app pilot scan, and Hypothesis fuzzing for
+  every parser and container-layer precedence.
 - **Process:** CI, CodeQL, dependency review, PR-title check, release workflow, wiki sync, ADRs,
   RFC process, triage and release docs.
 
@@ -73,20 +75,17 @@ Full detail: [`TASKS.md`](../TASKS.md), [`CHANGELOG.md`](../CHANGELOG.md), [`ARC
 
 ---
 
-## 4. Next task queue (in order)
+## 4. Release and next steps
 
-T-16–T-20 have landed on `main` and ship in `v0.5.0`. The last card is still unclaimed.
-Claim **one** card, branch `task/T-XX-short-name`, and follow [`AGENTS.md`](../AGENTS.md) §4.
+Every M6 card is `[done]`. The only remaining milestone gate is releasing **`v0.5.0`**, following
+[`docs/release-process.md`](release-process.md).
 
-| Card | Work | Main files | Why now |
-|---|---|---|---|
-| **T-21** | Fuzz the parsers with Hypothesis | `tests/`, `collectors/`, `identifiers/` | Malformed dependency data should exit cleanly, not traceback |
+After the release:
 
-After T-21 lands, cut **v0.5.0** using [`docs/release-process.md`](release-process.md).
-
-### Why this order
-
-**T-21** hardens the parsers against malformed input before the release.
+- Run the **field pilot** on a sanitized real target tree. This is still blocked: no such tree has
+  been supplied, and the synthetic corpus only proves regression, not field accuracy.
+- Open an RFC for the next milestone (M7) rather than adding cards to M6.
+- Keep `docs/handoff.md`, the wiki, and `TASKS.md` in sync as part of each change.
 
 ---
 
