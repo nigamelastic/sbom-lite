@@ -295,7 +295,7 @@ All CLI commands, the pilot corpus, and precision/recall measurement are impleme
 
 ---
 
-## T-17 — Schema validation in CI `[review]`
+## T-17 — Schema validation in CI `[done]`
 
 **Steps**
 1. Vendor the published CycloneDX 1.5 and SPDX 2.3 JSON Schemas under `tests/schemas/`, recording
