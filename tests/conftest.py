@@ -11,9 +11,15 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
+from hypothesis import settings
 
 from sbom_lite.models import Component, Evidence, Method
 from sbom_lite.safety.read_guard import ReadOnlyGuard
+
+# Fuzzing must stay fast and offline: cap examples, allow a generous per-example deadline, and
+# keep no local example database (so a run never writes into the repository).
+settings.register_profile("sbom-lite", max_examples=50, deadline=1000, database=None)
+settings.load_profile("sbom-lite")
 
 
 @pytest.fixture
