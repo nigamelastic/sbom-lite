@@ -16,6 +16,9 @@ All notable changes to this project are documented here. The format follows
   when the receipt is missing or malformed.
 - Nix collector: reads `nix/store/<hash>-<name>-<version>` path names and skips derivations, doc/source
   outputs, and entries with no version.
+- `index build` accepts `--max-seconds N` (default 600), reports `seen`/`hashed`/`skipped` progress
+  to stderr every 100 candidate files, and exits `4` without writing an output file when the budget
+  expires, so a partial index is never mistaken for a complete one.
 
 ### Documentation
 

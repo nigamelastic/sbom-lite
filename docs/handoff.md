@@ -3,8 +3,9 @@
 This page is the cold-start brief for a new contributor or agent. It records what is done, how to
 prove it, and what to pick up next, so no conversation history is required.
 
-**Last updated:** 2026-12-10 · **Latest release:** `v0.4.0` (commit `63b1a85`, GitHub and PyPI)
-· **Unreleased on `main`:** T-16 Homebrew and Nix collectors, T-17 published-schema validation.
+**Last updated:** 2026-12-11 · **Latest release:** `v0.4.0` (commit `63b1a85`, GitHub and PyPI)
+· **Unreleased on `main`:** T-16 Homebrew and Nix collectors, T-17 published-schema validation,
+T-18 bounded `index build`.
 
 ---
 
@@ -15,10 +16,10 @@ prove it, and what to pick up next, so no conversation history is required.
 | Version | `0.4.0` in `pyproject.toml` and `src/sbom_lite/__init__.py` |
 | Release | [v0.4.0](https://github.com/nigamelastic/sbom-lite/releases/tag/v0.4.0), published to [PyPI](https://pypi.org/project/sbom-lite/0.4.0/) via trusted publishing |
 | Branch | `main` only; no feature branches, no open pull requests, no open issues |
-| Tests | 279 passing in under a second; read-only guard active |
+| Tests | 284 passing in under a second; read-only guard active |
 | CI | `main` green: lint, types, tests (3.12–3.14), read-only guarantee, dependency audit, dependency review, CodeQL |
 | Milestones | M0–M5 implemented and released; M6 in progress (T-16–T-17 done) in [`ROADMAP.md`](../ROADMAP.md) |
-| Tasks | T-01–T-17 done; T-18–T-21 planned in [`TASKS.md`](../TASKS.md) |
+| Tasks | T-01–T-17 done; T-18 in review; T-19–T-21 planned in [`TASKS.md`](../TASKS.md) |
 | Wiki | Synced from `docs/wiki/`; run `./tools/sync_wiki.sh` after editing those pages |
 
 **Hard blocker for deeper validation:** there is no sanitized real target tree, so the field pilot
@@ -37,7 +38,7 @@ pip install -e ".[dev]"
 ruff check src tests && ruff format --check src tests
 mypy --strict src
 bandit -c pyproject.toml -r src
-pytest -q                       # 279 passed
+pytest -q                       # 284 passed
 
 # Published artefact, in a separate venv so the editable install is not replaced:
 python -m venv /tmp/sbom-lite-pypi && /tmp/sbom-lite-pypi/bin/pip install sbom-lite==0.4.0
@@ -70,22 +71,20 @@ Full detail: [`TASKS.md`](../TASKS.md), [`CHANGELOG.md`](../CHANGELOG.md), [`ARC
 
 ## 4. Next task queue (in order)
 
-T-16 and T-17 have landed on `main` and ship in `v0.5.0`. Everything below is still unclaimed.
+T-16, T-17, and T-18 have landed on `main` and ship in `v0.5.0`. Everything below is still unclaimed.
 Claim **one** card, branch `task/T-XX-short-name`, and follow [`AGENTS.md`](../AGENTS.md) §4.
 
 | Card | Work | Main files | Why now |
 |---|---|---|---|
-| **T-18** | `index build` time budget and progress reporting | `index_build.py`, `cli.py`, `safefs.py` | `scan` is bounded; `index build` is not — same guarantee should hold |
 | **T-19** | Determinism and performance guards | `tests/`, `tools/run_pilot.py` | Locks in byte-identical output and a scan-time ceiling |
 | **T-20** | Extend the read-only guard | `tests/conftest.py`, `tests/test_read_only.py` | Guard misses `shutil`, `open(..., "w")`, `tempfile`, and some `os` calls |
 | **T-21** | Fuzz the parsers with Hypothesis | `tests/`, `collectors/`, `identifiers/` | Malformed dependency data should exit cleanly, not traceback |
 
-After T-18–T-21 land, cut **v0.5.0** using [`docs/release-process.md`](release-process.md).
+After T-19–T-21 land, cut **v0.5.0** using [`docs/release-process.md`](release-process.md).
 
 ### Why this order
 
-1. **T-18** closes a safety inconsistency between commands.
-2. **T-19/T-20/T-21** are assurance work that makes future refactors safe.
+**T-19/T-20/T-21** are assurance work that makes future refactors safe.
 
 ---
 

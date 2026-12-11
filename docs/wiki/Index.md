@@ -18,5 +18,8 @@ sbom-lite index build --source ./known-artifacts --manifest ./index-manifest.jso
 ```
 
 Paths are relative to the source, escapes are rejected, files over 8 MiB are skipped with a
-warning, and output is deterministic. Full format, examples, and licensing rules:
+warning, and output is deterministic. Builds stop after 10 minutes by default; lower the limit with
+`--max-seconds N`. Progress (`seen`, `hashed`, `skipped`) goes to stderr, and an expired build
+exits `4` without writing an output file, because an index has no completeness marker. Full format,
+examples, and licensing rules:
 [docs/index.md](https://github.com/nigamelastic/sbom-lite/blob/main/docs/index.md).

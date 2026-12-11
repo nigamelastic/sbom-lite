@@ -9,10 +9,16 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
+import sbom_lite.cli as cli_module
 from sbom_lite.cli import app
-from sbom_lite.index_build import IndexBuildError, build_index
+from sbom_lite.index_build import (
+    IndexBuildError,
+    IndexBuildTimeoutError,
+    IndexProgress,
+    build_index,
+)
 from sbom_lite.indexer import load_index
-from sbom_lite.safefs import MAX_FILE_BYTES
+from sbom_lite.safefs import MAX_FILE_BYTES, Deadline
 
 runner = CliRunner()
 
@@ -86,6 +92,8 @@ def test_cli_index_build_writes_a_loadable_index(tmp_path: Path) -> None:
     document = json.loads(output.read_text(encoding="utf-8"))
     assert document["generated_by"] == "sbom-lite index build"
     assert document["synthetic"] is False
+    assert "progress: 2 seen, 2 hashed, 0 skipped" in result.output
+    assert "2 hashed, 0 skipped" in result.output
 
 
 def test_cli_index_build_is_byte_identical(tmp_path: Path) -> None:
@@ -256,3 +264,102 @@ def test_manifest_rejects_invalid_schema(tmp_path: Path) -> None:
 
     with pytest.raises(IndexBuildError, match="schema"):
         build_index(source, manifest=manifest)
+
+
+class _ExpiredClock:
+    def __init__(self) -> None:
+        self.value = 0.0
+
+    def __call__(self) -> float:
+        self.value += 10.0
+        return self.value
+
+
+def test_build_index_stops_at_the_deadline(tmp_path: Path) -> None:
+    source = make_source(tmp_path)
+
+    with pytest.raises(IndexBuildTimeoutError, match="index build time budget of 1s expired"):
+        build_index(source, deadline=Deadline(1.0, clock=_ExpiredClock()))
+
+
+def test_manifest_build_stops_at_the_deadline(tmp_path: Path) -> None:
+    source = make_source(tmp_path)
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "files": [
+                    {
+                        "path": "libsynthetic-one.so.1.2.3",
+                        "name": "synthetic-one",
+                        "version": "1.2.3",
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(IndexBuildTimeoutError, match="index build time budget"):
+        build_index(
+            source,
+            manifest=manifest,
+            deadline=Deadline(1.0, clock=_ExpiredClock()),
+        )
+
+
+def test_build_index_reports_progress_and_counts(tmp_path: Path) -> None:
+    source = make_source(tmp_path)
+    updates: list[IndexProgress] = []
+
+    built = build_index(source, progress=updates.append)
+
+    assert updates[-1] == IndexProgress(seen=2, hashed=2, skipped=0)
+    assert (built.seen, built.hashed, built.skipped) == (2, 2, 0)
+
+
+def test_build_index_counts_skipped_files(tmp_path: Path) -> None:
+    source = make_source(tmp_path)
+    (source / "libbig.so.9.9.9").write_bytes(b"\x00" + b"a" * MAX_FILE_BYTES)
+
+    built = build_index(source)
+
+    assert (built.seen, built.hashed, built.skipped) == (3, 2, 1)
+    assert any("larger than" in warning for warning in built.warnings)
+
+
+class _ExpiredDeadline:
+    def __init__(self, seconds: float) -> None:
+        self.seconds = float(seconds)
+        self.reason = f"index build time budget of {self.seconds:g}s expired"
+
+    def expired(self) -> bool:
+        return True
+
+
+def test_cli_index_build_exits_4_when_the_budget_expires(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source = make_source(tmp_path)
+    output = tmp_path / "index.json"
+    monkeypatch.setattr(cli_module, "Deadline", _ExpiredDeadline)
+
+    result = runner.invoke(
+        app,
+        [
+            "index",
+            "build",
+            "--source",
+            str(source),
+            "--out",
+            str(output),
+            "--max-seconds",
+            "5",
+        ],
+    )
+
+    assert result.exit_code == 4, result.output
+    assert "index build time budget of 5s expired" in result.output
+    assert "no new index was written" in result.output
+    assert not output.exists()
