@@ -34,12 +34,6 @@ def repo_root() -> Path:
     return Path(__file__).resolve().parents[1]
 
 
-@pytest.fixture(scope="session")
-def schema_dir() -> Path:
-    """Directory holding the minimal, vendored schema checks used by exporter tests."""
-    return Path(__file__).resolve().parent / "schemas"
-
-
 @pytest.fixture
 def sample_components() -> list[Component]:
     """Three components that between them exercise every exporter branch."""

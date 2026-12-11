@@ -117,7 +117,7 @@ sbom-lite --help
 | T-14 | Scan time budget | `safefs.py`, `collectors/`, `cli.py`, tests |
 | T-15 | Scan completeness in the SBOM | `models.py`, `exporters/`, `cli.py`, tests |
 | T-16 | Homebrew and Nix collectors | `collectors/native.py`, `models.py`, fixtures, tests |
-| T-17 | Schema validation in CI | `tests/schemas/`, `tests/test_exporters.py`, `pyproject.toml` |
+| T-17 | Schema validation in CI | `tests/schemas/published/`, `tests/schema_support.py`, tests |
 | T-18 | Bounded `index build` | `index_build.py`, `cli.py`, `safefs.py`, tests |
 | T-19 | Determinism and performance guards | `tests/`, `tools/run_pilot.py`, `docs/pilot.md` |
 | T-20 | Extended read-only guard | `tests/conftest.py`, `tests/test_read_only.py` |

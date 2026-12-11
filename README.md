@@ -21,11 +21,11 @@ own.
 > records scan completeness in every SBOM, alongside package and language collectors,
 > container layers, hash matching, bounded heuristics, CycloneDX/SPDX export, diff, review,
 > local index building, and a synthetic pilot corpus. M0–M5 are released and M6 is underway:
-> Homebrew and Nix collection landed first, followed by SBOM schema validation in CI, a bounded
-> `index build`, and v0.5.0. A field pilot still needs a sanitized real tree. The bundled hash
-> index is **synthetic** and identifies nothing real; build a local index with
-> `index build --manifest` and pass it with `scan --index`. New contributors: start with
-> [`docs/handoff.md`](docs/handoff.md).
+> Homebrew and Nix collection plus published-schema validation landed first, followed by a
+> bounded `index build`, determinism guards, and v0.5.0. A field pilot still needs a sanitized
+> real tree. The bundled hash index is **synthetic** and identifies nothing real; build a local
+> index with `index build --manifest` and pass it with `scan --index`. New contributors: start
+> with [`docs/handoff.md`](docs/handoff.md).
 
 ---
 
@@ -207,7 +207,7 @@ The read-only guarantee is a gate for every milestone. Full detail lives in [`RO
 | **M3** Identification | Hash matching, binary/manifest heuristics, review queue | Done; synthetic corpus measured |
 | **M4** Exporters | CycloneDX 1.5, SPDX 2.3, diff | Done |
 | **M5** CLI and pilot | Full CLI, docs, sample tree, pilot notes | Done; v0.4.0 released |
-| **M6** Coverage and assurance | Homebrew/Nix, schema checks, bounded `index build`, determinism, fuzzing | In progress; T-16 done, T-17–T-21 planned |
+| **M6** Coverage and assurance | Homebrew/Nix, schema checks, bounded `index build`, determinism, fuzzing | In progress; T-16–T-17 done, T-18–T-21 planned |
 
 Task-level status is tracked in [`TASKS.md`](TASKS.md). Current state and the next queue are in
 [`docs/handoff.md`](docs/handoff.md). Pilot numbers and their caveats are in
