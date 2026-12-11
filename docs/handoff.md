@@ -19,7 +19,7 @@ T-18 bounded `index build`.
 | Tests | 284 passing in under a second; read-only guard active |
 | CI | `main` green: lint, types, tests (3.12–3.14), read-only guarantee, dependency audit, dependency review, CodeQL |
 | Milestones | M0–M5 implemented and released; M6 in progress (T-16–T-17 done) in [`ROADMAP.md`](../ROADMAP.md) |
-| Tasks | T-01–T-17 done; T-18 in review; T-19–T-21 planned in [`TASKS.md`](../TASKS.md) |
+| Tasks | T-01–T-18 done; T-19–T-21 planned in [`TASKS.md`](../TASKS.md) |
 | Wiki | Synced from `docs/wiki/`; run `./tools/sync_wiki.sh` after editing those pages |
 
 **Hard blocker for deeper validation:** there is no sanitized real target tree, so the field pilot
@@ -61,7 +61,8 @@ Expected: every command exits `0`, the SBOM contains `sbom-lite:scan:complete=tr
   metadata in both formats, and validation against the official vendored schemas in CI.
 - **Commands:** `scan`, `layers`, `review`, `diff`, `index build`.
 - **Safety:** read-only guard fixture, 8 MiB per-file cap, 100,000-file cap, 600 s default time
-  budget, exit code `4` for an incomplete scan, credential-shaped strings redacted.
+  budget on `scan`, `layers`, and `index build`, exit code `4` for incomplete work,
+  credential-shaped strings redacted.
 - **Process:** CI, CodeQL, dependency review, PR-title check, release workflow, wiki sync, ADRs,
   RFC process, triage and release docs.
 
