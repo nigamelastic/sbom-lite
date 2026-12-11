@@ -9,8 +9,11 @@ from __future__ import annotations
 import builtins
 import os
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
@@ -159,3 +162,101 @@ def test_assert_clean_reports_caught_violation(tmp_path: Path) -> None:
 def test_guard_refuses_unknown_target_types(assert_read_only: ReadOnlyGuard) -> None:
     # An int file descriptor cannot be resolved to a path, so it must not be treated as allowed.
     assert not assert_read_only.allows(3)
+
+
+@pytest.mark.parametrize(
+    ("operation", "call"),
+    [
+        ("shutil.copy", lambda source, target: shutil.copy(source, target)),
+        ("shutil.copy2", lambda source, target: shutil.copy2(source, target)),
+        ("shutil.copyfile", lambda source, target: shutil.copyfile(source, target)),
+        ("shutil.copytree", lambda source, target: shutil.copytree(source, target)),
+        ("shutil.copymode", lambda source, target: shutil.copymode(source, target)),
+        ("shutil.copystat", lambda source, target: shutil.copystat(source, target)),
+    ],
+)
+def test_blocks_shutil_destination_writes(
+    assert_read_only: ReadOnlyGuard,
+    tmp_path: Path,
+    operation: str,
+    call: Callable[[str, Path], object],
+) -> None:
+    with pytest.raises(ReadOnlyViolation, match=re.escape(operation)):
+        call(__file__, tmp_path / "written")
+
+    assert assert_read_only.violations[-1].operation == operation
+
+
+def test_blocks_shutil_move(assert_read_only: ReadOnlyGuard, tmp_path: Path) -> None:
+    with pytest.raises(ReadOnlyViolation, match=re.escape("shutil.move")):
+        shutil.move(tmp_path / "missing", tmp_path / "written")
+
+
+def test_blocks_shutil_rmtree(assert_read_only: ReadOnlyGuard, tmp_path: Path) -> None:
+    with pytest.raises(ReadOnlyViolation, match=re.escape("shutil.rmtree")):
+        shutil.rmtree(tmp_path / "missing")
+
+
+@pytest.mark.parametrize(
+    ("operation", "call"),
+    [
+        ("tempfile.mkstemp", lambda directory: tempfile.mkstemp(dir=directory)),
+        ("tempfile.mkdtemp", lambda directory: tempfile.mkdtemp(dir=directory)),
+        (
+            "tempfile.TemporaryFile",
+            lambda directory: tempfile.TemporaryFile(dir=directory),  # noqa: SIM115
+        ),
+        (
+            "tempfile.TemporaryDirectory",
+            lambda directory: tempfile.TemporaryDirectory(dir=directory),
+        ),
+        (
+            "tempfile.NamedTemporaryFile",
+            lambda directory: tempfile.NamedTemporaryFile(dir=directory),  # noqa: SIM115
+        ),
+    ],
+)
+def test_blocks_tempfile_creation_inside_the_target(
+    assert_read_only: ReadOnlyGuard,
+    tmp_path: Path,
+    operation: str,
+    call: Callable[[Path], object],
+) -> None:
+    with pytest.raises(ReadOnlyViolation, match=re.escape(operation)):
+        call(tmp_path / "scratch")
+
+    assert assert_read_only.violations[-1].operation == operation
+
+
+def test_blocks_tempfile_creation_in_the_default_directory(
+    assert_read_only: ReadOnlyGuard,
+) -> None:
+    with pytest.raises(ReadOnlyViolation, match=re.escape("tempfile.mkstemp")):
+        tempfile.mkstemp()
+
+
+def test_allows_shutil_and_tempfile_inside_an_allowlisted_directory(tmp_path: Path) -> None:
+    allowed = tmp_path / "allowed"
+    allowed.mkdir()
+    source = allowed / "source.txt"
+    source.write_text("synthetic payload", encoding="utf-8")
+    removable = allowed / "removable"
+    removable.mkdir()
+
+    with read_only_guard(allowed_writes=[allowed]) as guard:
+        shutil.copy(source, allowed / "copy.txt")
+        shutil.copy2(source, allowed / "copy2.txt")
+        shutil.copytree(allowed, allowed / "tree")
+        shutil.move(source, allowed / "moved.txt")
+        shutil.rmtree(removable)
+
+        descriptor, created = tempfile.mkstemp(dir=allowed)
+        os.close(descriptor)
+        assert Path(created).read_text(encoding="utf-8") == ""
+
+        with tempfile.TemporaryDirectory(dir=allowed) as scratch:
+            Path(scratch, "file.txt").write_text("temporary", encoding="utf-8")
+
+    guard.assert_clean()
+    assert (allowed / "moved.txt").read_text(encoding="utf-8") == "synthetic payload"
+    assert not removable.exists()

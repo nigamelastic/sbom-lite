@@ -361,7 +361,7 @@ All CLI commands, the pilot corpus, and precision/recall measurement are impleme
 
 ---
 
-## T-20 — Extend the read-only guard `[planned]`
+## T-20 — Extend the read-only guard `[review]`
 
 **Steps**
 1. Extend `assert_read_only` to `shutil.copy*`, `shutil.move`, `shutil.rmtree`,

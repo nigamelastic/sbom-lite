@@ -24,6 +24,10 @@ All notable changes to this project are documented here. The format follows
   is the only field allowed to differ.
 - The pilot harness records scan time and fails the suite if the 20-app corpus exceeds a generous
   30-second ceiling, catching order-of-magnitude regressions without measuring on CI noise.
+- The read-only guard now also blocks `shutil.copy*`, `shutil.move`, `shutil.rmtree`, and
+  `tempfile` creation outside an allowlisted directory. Directory-descriptor-relative writes
+  (used by `shutil.rmtree`) are resolved before the allowlist check instead of being blocked
+  as an unrelated path.
 
 ### Documentation
 
