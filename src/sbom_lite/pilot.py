@@ -10,6 +10,7 @@ measures regression, not field accuracy. `docs/pilot.md` records the results and
 
 from __future__ import annotations
 
+import time
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -23,6 +24,10 @@ from sbom_lite.models import Component, Method
 
 PACKAGE_DB = "package_db"
 INFERRED = "inferred"
+
+# A deliberately generous ceiling: the 20-app corpus takes well under a second locally, so this
+# catches order-of-magnitude regressions without failing on a slow shared CI runner.
+SCAN_CEILING_SECONDS = 30.0
 
 _EMPTY_INDEX = ComponentIndex.from_entries([], index_version="pilot")
 
@@ -75,6 +80,7 @@ class PilotReport:
     overall: Counts
     by_method: dict[str, Counts]
     by_package_type: dict[str, Counts]
+    scan_seconds: float = 0.0
 
 
 def _write(root: Path, relative: str, text: str) -> None:
@@ -298,6 +304,7 @@ def render_report(
         f"- Apps: {report.app_count}",
         f"- Expected components: {report.expected}",
         f"- Predicted component identities: {report.predicted}",
+        f"- Scan time: {report.scan_seconds:.3f} s (ceiling {SCAN_CEILING_SECONDS:g} s)",
         "",
         "## Results",
         "",
@@ -333,6 +340,8 @@ def render_report(
             "- It does not include stripped binaries, statically linked libraries, renamed",
             "  vendors, or container layers. Those are measured separately or remain known gaps.",
             "- The results are not a certification and must not be quoted as one.",
+            "- The scan-time ceiling is a regression guard, not a performance claim; shared CI",
+            "  runners are slower and noisier than a workstation.",
             "",
             "## Reproduce",
             "",
@@ -348,4 +357,7 @@ def render_report(
 def run_pilot(destination: Path, *, app_count: int = 20) -> PilotReport:
     """Generate the corpus and evaluate the pipeline in one call."""
     truth = generate_corpus(destination, app_count=app_count)
-    return evaluate(truth)
+    started = time.perf_counter()
+    report = evaluate(truth)
+    report.scan_seconds = time.perf_counter() - started
+    return report
