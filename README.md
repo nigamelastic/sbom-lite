@@ -209,7 +209,7 @@ The read-only guarantee is a gate for every milestone. Full detail lives in [`RO
 | **M3** Identification | Hash matching, binary/manifest heuristics, review queue | Done; synthetic corpus measured |
 | **M4** Exporters | CycloneDX 1.5, SPDX 2.3, diff | Done |
 | **M5** CLI and pilot | Full CLI, docs, sample tree, pilot notes | Done; v0.4.0 released |
-| **M6** Coverage and assurance | Homebrew/Nix, schema checks, bounded `index build`, determinism, fuzzing | In progress; T-16–T-19 done, T-20–T-21 planned |
+| **M6** Coverage and assurance | Homebrew/Nix, schema checks, bounded `index build`, determinism, fuzzing | In progress; T-16–T-20 done, T-21 planned |
 
 Task-level status is tracked in [`TASKS.md`](TASKS.md). Current state and the next queue are in
 [`docs/handoff.md`](docs/handoff.md). Pilot numbers and their caveats are in

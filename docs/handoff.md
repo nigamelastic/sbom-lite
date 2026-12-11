@@ -5,7 +5,7 @@ prove it, and what to pick up next, so no conversation history is required.
 
 **Last updated:** 2026-12-11 · **Latest release:** `v0.4.0` (commit `63b1a85`, GitHub and PyPI)
 · **Unreleased on `main`:** T-16 Homebrew and Nix collectors, T-17 published-schema validation,
-T-18 bounded `index build`, T-19 determinism and performance guards.
+T-18 bounded `index build`, T-19 determinism and performance guards, T-20 extended read-only guard.
 
 ---
 
@@ -16,10 +16,10 @@ T-18 bounded `index build`, T-19 determinism and performance guards.
 | Version | `0.4.0` in `pyproject.toml` and `src/sbom_lite/__init__.py` |
 | Release | [v0.4.0](https://github.com/nigamelastic/sbom-lite/releases/tag/v0.4.0), published to [PyPI](https://pypi.org/project/sbom-lite/0.4.0/) via trusted publishing |
 | Branch | `main` only; no feature branches, no open pull requests, no open issues |
-| Tests | 292 passing in under two seconds; read-only guard active |
+| Tests | 307 passing in under two seconds; read-only guard active |
 | CI | `main` green: lint, types, tests (3.12–3.14), read-only guarantee, dependency audit, dependency review, CodeQL |
-| Milestones | M0–M5 implemented and released; M6 in progress (T-16–T-19 done) in [`ROADMAP.md`](../ROADMAP.md) |
-| Tasks | T-01–T-19 done; T-20–T-21 planned in [`TASKS.md`](../TASKS.md) |
+| Milestones | M0–M5 implemented and released; M6 in progress (T-16–T-20 done) in [`ROADMAP.md`](../ROADMAP.md) |
+| Tasks | T-01–T-20 done; T-21 planned in [`TASKS.md`](../TASKS.md) |
 | Wiki | Synced from `docs/wiki/`; run `./tools/sync_wiki.sh` after editing those pages |
 
 **Hard blocker for deeper validation:** there is no sanitized real target tree, so the field pilot
@@ -38,7 +38,7 @@ pip install -e ".[dev]"
 ruff check src tests && ruff format --check src tests
 mypy --strict src
 bandit -c pyproject.toml -r src
-pytest -q                       # 292 passed
+pytest -q                       # 307 passed
 
 # Published artefact, in a separate venv so the editable install is not replaced:
 python -m venv /tmp/sbom-lite-pypi && /tmp/sbom-lite-pypi/bin/pip install sbom-lite==0.4.0
@@ -60,7 +60,8 @@ Expected: every command exits `0`, the SBOM contains `sbom-lite:scan:complete=tr
 - **Export:** deterministic CycloneDX 1.5 and SPDX 2.3 JSON, `--no-timestamps`, completeness
   metadata in both formats, and validation against the official vendored schemas in CI.
 - **Commands:** `scan`, `layers`, `review`, `diff`, `index build`.
-- **Safety:** read-only guard fixture, 8 MiB per-file cap, 100,000-file cap, 600 s default time
+- **Safety:** read-only guard fixture covering `pathlib`, `os` (including `dir_fd`), `shutil`,
+  `tempfile`, and process execution; 8 MiB per-file cap, 100,000-file cap, 600 s default time
   budget on `scan`, `layers`, and `index build`, exit code `4` for incomplete work,
   credential-shaped strings redacted.
 - **Assurance:** end-to-end determinism guards (byte-identical output, timestamps the only
@@ -74,19 +75,18 @@ Full detail: [`TASKS.md`](../TASKS.md), [`CHANGELOG.md`](../CHANGELOG.md), [`ARC
 
 ## 4. Next task queue (in order)
 
-T-16–T-19 have landed on `main` and ship in `v0.5.0`. Everything below is still unclaimed.
+T-16–T-20 have landed on `main` and ship in `v0.5.0`. The last card is still unclaimed.
 Claim **one** card, branch `task/T-XX-short-name`, and follow [`AGENTS.md`](../AGENTS.md) §4.
 
 | Card | Work | Main files | Why now |
 |---|---|---|---|
-| **T-20** | Extend the read-only guard | `tests/conftest.py`, `tests/test_read_only.py` | Guard misses `shutil`, `open(..., "w")`, `tempfile`, and some `os` calls |
 | **T-21** | Fuzz the parsers with Hypothesis | `tests/`, `collectors/`, `identifiers/` | Malformed dependency data should exit cleanly, not traceback |
 
-After T-20–T-21 land, cut **v0.5.0** using [`docs/release-process.md`](release-process.md).
+After T-21 lands, cut **v0.5.0** using [`docs/release-process.md`](release-process.md).
 
 ### Why this order
 
-**T-20/T-21** harden the guarantees that make future refactors safe.
+**T-21** hardens the parsers against malformed input before the release.
 
 ---
 
