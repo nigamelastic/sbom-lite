@@ -295,16 +295,16 @@ All CLI commands, the pilot corpus, and precision/recall measurement are impleme
 
 ---
 
-## T-17 — Schema validation in CI `[planned]`
+## T-17 — Schema validation in CI `[review]`
 
 **Steps**
 1. Vendor the published CycloneDX 1.5 and SPDX 2.3 JSON Schemas under `tests/schemas/`, recording
    the source URL and SHA-256 of each file.
-2. Add `jsonschema` to the dev extras and a test that validates real output for the combined
+2. Use the existing `jsonschema` dev dependency and validate real output for the combined
    fixture, an inferred-heavy scan, and an incomplete scan.
 3. Validate that extra `sbom-lite:*` properties still satisfy the schemas.
 4. Run the check inside the existing pytest job; do not add a workflow.
-5. Document how and when to refresh the vendored schemas.
+5. Document how and when to refresh the vendored schemas, with source URLs and checksums.
 
 **Acceptance criteria**
 - Valid output passes both schemas.
@@ -312,7 +312,8 @@ All CLI commands, the pilot corpus, and precision/recall measurement are impleme
 - Tests never fetch a schema at runtime.
 - The suite stays offline, deterministic, and within its current runtime budget.
 
-**Files:** `tests/schemas/`, `tests/test_exporters.py`, `pyproject.toml`, `docs/`.
+**Files:** `tests/schemas/published/`, `tests/schema_support.py`,
+`tests/test_schema_validation.py`, `tests/test_exporters.py`, `tests/test_cli.py`.
 **Estimate:** 2 h. **Depends on:** T-08, T-09.
 
 ---

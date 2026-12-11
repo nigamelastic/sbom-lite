@@ -141,6 +141,8 @@ comment in SPDX. Scan completeness travels with them: CycloneDX metadata propert
 - SPDX output has `spdxVersion: "SPDX-2.3"` and uses `NOASSERTION` when a licence is unknown.
 - `--no-timestamps` removes CycloneDX timestamps and uses a documented fixed epoch in SPDX, where
   the schema requires a creation time.
+- Tests validate real exporter output against the official CycloneDX 1.5 and SPDX 2.3 schemas
+  vendored in `tests/schemas/published/`; no schema is fetched at test time.
 - `diff` and `review` read the completeness marker and warn when an input was a partial scan.
 
 ---

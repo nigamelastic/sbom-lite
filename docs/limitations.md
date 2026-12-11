@@ -92,5 +92,7 @@ report it.
 ## Maturity
 
 The project is pre-1.0. Schemas, CLI flags, and the index format may change between minor
-versions. The CycloneDX and SPDX exporters target published 1.5 and 2.3 schemas respectively; a
-future schema version will be added as a new format value rather than silently changing output.
+versions. The CycloneDX and SPDX exporters target published 1.5 and 2.3 schemas respectively,
+and the test suite validates real output against the official schemas vendored under
+`tests/schemas/published/`. A future schema version will be added as a new format value rather
+than silently changing output.

@@ -18,6 +18,7 @@ from sbom_lite.collectors.base import CollectorResult
 from sbom_lite.exporters.cyclonedx import render_cyclonedx
 from sbom_lite.index_build import build_index
 from sbom_lite.models import Component, Evidence, Method, ScanStatus
+from schema_support import assert_valid_cyclonedx, assert_valid_spdx
 
 runner = CliRunner()
 
@@ -541,3 +542,36 @@ def test_scan_collects_nix(tmp_path: Path) -> None:
     assert result.exit_code == 0, result.output
     purls = {item["purl"] for item in json.loads(output.read_text(encoding="utf-8"))["components"]}
     assert "pkg:generic/synthetic-gamma@3.1.4?distro=nix" in purls
+
+
+def test_real_scan_output_matches_the_published_schemas(tmp_path: Path) -> None:
+    for name, arguments, validate in (
+        ("cyclonedx", ["--format", "cyclonedx"], assert_valid_cyclonedx),
+        ("spdx", ["--format", "spdx"], assert_valid_spdx),
+    ):
+        output = tmp_path / f"{name}.json"
+        result = runner.invoke(
+            app,
+            ["scan", str(TARGET), "--out", str(output), *arguments],
+        )
+
+        assert result.exit_code == 0, result.output
+        validate(json.loads(output.read_text(encoding="utf-8")))
+
+
+def test_inferred_scan_output_matches_the_published_schema(tmp_path: Path) -> None:
+    output = tmp_path / "inferred.json"
+    result = runner.invoke(
+        app,
+        [
+            "scan",
+            str(FIXTURES / "identifiers"),
+            "--format",
+            "spdx",
+            "--out",
+            str(output),
+        ],
+    )
+
+    assert result.exit_code == 0, result.output
+    assert_valid_spdx(json.loads(output.read_text(encoding="utf-8")))

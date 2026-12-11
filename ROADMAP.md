@@ -12,12 +12,12 @@ The read-only guarantee is a gate for **every** milestone.
 | M3 Identification & review | Done — hash matching, heuristics, review view, and synthetic corpus released |
 | M4 Exporters & diff | Done — CycloneDX 1.5, SPDX 2.3, and diff released |
 | M5 CLI & pilot | Done — CLI, pilot corpus, release workflow, and v0.4.0 |
-| M6 Coverage & assurance | In progress — T-16 done, T-17 to T-21 planned |
+| M6 Coverage & assurance | In progress — T-16 and T-17 done, T-18 to T-21 planned |
 
 No milestone is marked done until every card in it reaches `[done]` in `TASKS.md`.
 
 **Latest release:** `v0.4.0` (GitHub and PyPI). **Unreleased on `main`:** T-16 Homebrew and
-Nix collectors. **Next release:** `v0.5.0` after M6.
+Nix collectors, and T-17 published-schema validation. **Next release:** `v0.5.0` after M6.
 Cold-start brief: [`docs/handoff.md`](docs/handoff.md).
 
 ---

@@ -7,19 +7,13 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-import jsonschema
-
 from sbom_lite.exporters.cyclonedx import render_cyclonedx, to_cyclonedx
 from sbom_lite.exporters.diff import load_components
 from sbom_lite.exporters.spdx import render_spdx, to_spdx
 from sbom_lite.models import Component, ScanStatus
+from schema_support import assert_valid_cyclonedx, assert_valid_spdx
 
 FIXED_TIME = datetime(2026, 12, 8, 12, 0, 0, tzinfo=UTC)
-
-
-def validate(payload: dict[str, Any], schema_dir: Path, name: str) -> None:
-    schema = json.loads((schema_dir / name).read_text(encoding="utf-8"))
-    jsonschema.validate(instance=payload, schema=schema)
 
 
 def property_map(component: dict[str, Any]) -> dict[str, str]:
@@ -31,19 +25,17 @@ def property_map(component: dict[str, Any]) -> dict[str, str]:
 # ---------------------------------------------------------------------------
 
 
-def test_cyclonedx_matches_minimal_schema(
-    sample_components: list[Component], schema_dir: Path
-) -> None:
+def test_cyclonedx_matches_published_schema(sample_components: list[Component]) -> None:
     payload = to_cyclonedx(sample_components)
 
-    validate(payload, schema_dir, "cyclonedx-1.5-minimal.json")
+    assert_valid_cyclonedx(payload)
     assert payload["bomFormat"] == "CycloneDX"
     assert payload["specVersion"] == "1.5"
     assert payload["version"] == 1
 
 
 def test_cyclonedx_is_sorted_and_keeps_identity(
-    sample_components: list[Component], schema_dir: Path
+    sample_components: list[Component],
 ) -> None:
     payload = to_cyclonedx(sample_components)
 
@@ -131,10 +123,10 @@ def test_cyclonedx_round_trips_through_loader(
 # ---------------------------------------------------------------------------
 
 
-def test_spdx_matches_minimal_schema(sample_components: list[Component], schema_dir: Path) -> None:
+def test_spdx_matches_published_schema(sample_components: list[Component]) -> None:
     payload = to_spdx(sample_components)
 
-    validate(payload, schema_dir, "spdx-2.3-minimal.json")
+    assert_valid_spdx(payload)
     assert payload["spdxVersion"] == "SPDX-2.3"
     assert payload["dataLicense"] == "CC0-1.0"
     assert payload["SPDXID"] == "SPDXRef-DOCUMENT"
@@ -233,13 +225,13 @@ def test_spdx_round_trips_through_loader(
     assert references[1].version == "2.0"
 
 
-def test_empty_component_lists_are_allowed(schema_dir: Path) -> None:
+def test_empty_component_lists_are_allowed() -> None:
     empty: list[Component] = []
     cyclonedx = to_cyclonedx(empty)
     spdx = to_spdx(empty)
 
-    validate(cyclonedx, schema_dir, "cyclonedx-1.5-minimal.json")
-    validate(spdx, schema_dir, "spdx-2.3-minimal.json")
+    assert_valid_cyclonedx(cyclonedx)
+    assert_valid_spdx(spdx)
     assert cyclonedx["components"] == []
     assert spdx["packages"] == []
 
@@ -250,7 +242,7 @@ def test_empty_component_lists_are_allowed(schema_dir: Path) -> None:
 
 
 def test_cyclonedx_records_an_incomplete_scan(
-    sample_components: list[Component], schema_dir: Path
+    sample_components: list[Component],
 ) -> None:
     status = ScanStatus(
         complete=False,
@@ -262,7 +254,7 @@ def test_cyclonedx_records_an_incomplete_scan(
 
     payload = to_cyclonedx(sample_components, status=status)
 
-    validate(payload, schema_dir, "cyclonedx-1.5-minimal.json")
+    assert_valid_cyclonedx(payload)
     properties = {entry["name"]: entry["value"] for entry in payload["metadata"]["properties"]}
     assert properties["sbom-lite:scan:complete"] == "false"
     assert properties["sbom-lite:scan:reason"] == "scan time budget of 1s expired"
@@ -290,7 +282,7 @@ def test_cyclonedx_without_status_keeps_metadata_minimal(
 
 
 def test_spdx_records_an_incomplete_scan(
-    sample_components: list[Component], schema_dir: Path
+    sample_components: list[Component],
 ) -> None:
     status = ScanStatus(
         complete=False,
@@ -302,7 +294,7 @@ def test_spdx_records_an_incomplete_scan(
 
     payload = to_spdx(sample_components, status=status)
 
-    validate(payload, schema_dir, "spdx-2.3-minimal.json")
+    assert_valid_spdx(payload)
     comment = payload["creationInfo"]["comment"]
     assert "Scan status: INCOMPLETE" in comment
     assert "scan file limit of 100000 reached" in comment

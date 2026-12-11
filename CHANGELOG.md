@@ -8,6 +8,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Exporter output is validated against the official, vendored CycloneDX 1.5 and SPDX 2.3
+  JSON Schemas in CI. Checksums and upstream URLs are recorded in
+  `tests/schemas/published/SOURCES.json`, and refreshing them is documented.
 - Homebrew collector: reads `Cellar/<name>/<version>/INSTALL_RECEIPT.json` under `/opt/homebrew`,
   `/usr/local/Cellar`, and `/home/linuxbrew/.linuxbrew/Cellar`, and falls back to the directory name
   when the receipt is missing or malformed.
