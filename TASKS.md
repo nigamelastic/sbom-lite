@@ -381,7 +381,7 @@ All CLI commands, the pilot corpus, and precision/recall measurement are impleme
 
 ---
 
-## T-21 — Fuzz the parsers `[review]`
+## T-21 — Fuzz the parsers `[done]`
 
 **Steps**
 1. Add `hypothesis` to the dev extras and cap examples and deadlines so the suite stays fast.
