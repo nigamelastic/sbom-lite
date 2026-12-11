@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal
@@ -26,6 +27,7 @@ from sbom_lite.models import build_purl
 from sbom_lite.safefs import (
     MAX_FILE_BYTES,
     MAX_FILES_PER_SCAN,
+    Deadline,
     is_within,
     relative_posix,
     walk_files,
@@ -34,6 +36,10 @@ from sbom_lite.safefs import (
 
 class IndexBuildError(ValueError):
     """Raised when an index cannot be built from the supplied inputs."""
+
+
+class IndexBuildTimeoutError(IndexBuildError):
+    """Raised when the build deadline expires. No index is written."""
 
 
 class ManifestFile(BaseModel):
@@ -57,12 +63,37 @@ class ManifestDocument(BaseModel):
     files: list[ManifestFile] = Field(min_length=1)
 
 
+@dataclass(frozen=True, slots=True)
+class IndexProgress:
+    """Counters for one progress update during an index build.
+
+    ``seen`` counts candidate files: manifest entries, or walked files whose name already carries
+    an identity. Unversioned files in filename mode are ignored, not skipped.
+    """
+
+    seen: int
+    hashed: int
+    skipped: int
+
+
 @dataclass(slots=True)
 class BuiltIndex:
-    """A validated index document plus warnings about files that were skipped."""
+    """A validated index document plus warnings and counters."""
 
     document: dict[str, Any]
     warnings: list[str]
+    seen: int = 0
+    hashed: int = 0
+    skipped: int = 0
+
+
+def _timeout_reason(deadline: Deadline) -> str:
+    return f"index build time budget of {deadline.seconds:g}s expired"
+
+
+def _check_deadline(deadline: Deadline | None) -> None:
+    if deadline is not None and deadline.expired():
+        raise IndexBuildTimeoutError(_timeout_reason(deadline))
 
 
 def _hash_entry(
@@ -74,7 +105,9 @@ def _hash_entry(
     package_type: str,
     license: str | None,
     warnings: list[str],
+    deadline: Deadline | None = None,
 ) -> IndexEntry | None:
+    _check_deadline(deadline)
     shown = relative_posix(root, path)
     try:
         if path.stat().st_size > MAX_FILE_BYTES:
@@ -98,11 +131,7 @@ def _hash_entry(
     )
 
 
-def _manifest_entries(
-    root: Path,
-    manifest: Path,
-    warnings: list[str],
-) -> list[IndexEntry]:
+def _load_manifest(manifest: Path) -> ManifestDocument:
     try:
         payload = json.loads(manifest.read_text(encoding="utf-8"))
     except OSError as exc:
@@ -111,39 +140,21 @@ def _manifest_entries(
         raise IndexBuildError(f"manifest is not valid JSON: {exc}") from exc
 
     try:
-        document = ManifestDocument.model_validate(payload)
+        return ManifestDocument.model_validate(payload)
     except ValidationError as exc:
         raise IndexBuildError(f"manifest does not match the schema: {exc}") from exc
 
-    entries: list[IndexEntry] = []
-    seen: set[tuple[str, str, str, str]] = set()
-    for item in document.files:
-        relative = Path(item.path)
-        if relative.is_absolute():
-            raise IndexBuildError(f"manifest paths must be relative: {item.path}")
-        candidate = (root / relative).resolve(strict=False)
-        if not is_within(root, candidate):
-            raise IndexBuildError(f"manifest path escapes the source root: {item.path}")
-        if not candidate.is_file():
-            raise IndexBuildError(f"manifest path is not a readable file: {item.path}")
 
-        entry = _hash_entry(
-            root,
-            candidate,
-            name=item.name,
-            version=item.version,
-            package_type=item.package_type,
-            license=item.license,
-            warnings=warnings,
-        )
-        if entry is None:
-            continue
-        key = (entry.sha256, entry.name, entry.version, entry.purl)
-        if key in seen:
-            continue
-        seen.add(key)
-        entries.append(entry)
-    return entries
+def _manifest_path(root: Path, item: ManifestFile) -> Path:
+    relative = Path(item.path)
+    if relative.is_absolute():
+        raise IndexBuildError(f"manifest paths must be relative: {item.path}")
+    candidate = (root / relative).resolve(strict=False)
+    if not is_within(root, candidate):
+        raise IndexBuildError(f"manifest path escapes the source root: {item.path}")
+    if not candidate.is_file():
+        raise IndexBuildError(f"manifest path is not a readable file: {item.path}")
+    return candidate
 
 
 def build_index(
@@ -152,6 +163,8 @@ def build_index(
     manifest: Path | None = None,
     index_version: str = "local",
     max_files: int = MAX_FILES_PER_SCAN,
+    deadline: Deadline | None = None,
+    progress: Callable[[IndexProgress], None] | None = None,
 ) -> BuiltIndex:
     """Hash files under *source* into an index document.
 
@@ -159,23 +172,68 @@ def build_index(
     With a manifest, every listed file is indexed with its explicit identity and unlisted files
     are ignored. Files larger than the 8 MiB cap are skipped with a warning.
 
+    ``deadline`` bounds the build. When it expires, :class:`IndexBuildTimeoutError` is raised and no
+    document is returned, so a partial index is never written. ``progress`` receives counters for
+    every 100th candidate and once at the end; unversioned files are ignored, not reported as
+    skipped.
+
     The result is sorted by digest, name, version, and purl, so the same inputs produce
     byte-identical output.
     """
     root = source.resolve(strict=False)
     entries: list[IndexEntry] = []
-    seen: set[tuple[str, str, str, str]] = set()
+    keys: set[tuple[str, str, str, str]] = set()
+    warnings: list[str] = []
+    seen = 0
+    hashed = 0
+    skipped = 0
+
+    def report(*, force: bool = False) -> None:
+        if progress is not None and (force or seen % 100 == 0):
+            progress(IndexProgress(seen=seen, hashed=hashed, skipped=skipped))
+
+    def add(entry: IndexEntry | None) -> None:
+        nonlocal seen, hashed, skipped
+        seen += 1
+        if entry is None:
+            skipped += 1
+            report()
+            return
+        key = (entry.sha256, entry.name, entry.version, entry.purl)
+        if key not in keys:
+            keys.add(key)
+            entries.append(entry)
+            hashed += 1
+        report()
 
     if manifest is not None:
-        warnings: list[str] = []
-        entries = _manifest_entries(root, manifest.resolve(strict=False), warnings)
+        manifest_document = _load_manifest(manifest.resolve(strict=False))
+        for item in manifest_document.files:
+            _check_deadline(deadline)
+            candidate = _manifest_path(root, item)
+            entry = _hash_entry(
+                root,
+                candidate,
+                name=item.name,
+                version=item.version,
+                package_type=item.package_type,
+                license=item.license,
+                warnings=warnings,
+                deadline=deadline,
+            )
+            add(entry)
     else:
-        walk = walk_files(root, max_files=max_files)
-        warnings = [f"skipped {item.path}: {item.reason}" for item in walk.skipped]
+        walk = walk_files(root, max_files=max_files, deadline=deadline)
+        warnings.extend(f"skipped {item.path}: {item.reason}" for item in walk.skipped)
+        if walk.timed_out:
+            raise IndexBuildTimeoutError(
+                _timeout_reason(deadline) if deadline is not None else "index build timed out"
+            )
         for path in walk.files:
             identity = identity_from_filename(path)
             if identity is None:
                 continue
+            _check_deadline(deadline)
             name, version, package_type = identity
             entry = _hash_entry(
                 root,
@@ -185,15 +243,11 @@ def build_index(
                 package_type=package_type,
                 license=None,
                 warnings=warnings,
+                deadline=deadline,
             )
-            if entry is None:
-                continue
-            key = (entry.sha256, entry.name, entry.version, entry.purl)
-            if key in seen:
-                continue
-            seen.add(key)
-            entries.append(entry)
+            add(entry)
 
+    report(force=True)
     entries.sort(key=lambda entry: (entry.sha256, entry.name, entry.version, entry.purl))
     if not entries:
         raise IndexBuildError(
@@ -206,4 +260,10 @@ def build_index(
         synthetic=False,
         entries=entries,
     )
-    return BuiltIndex(document=document.model_dump(mode="json"), warnings=warnings)
+    return BuiltIndex(
+        document=document.model_dump(mode="json"),
+        warnings=warnings,
+        seen=seen,
+        hashed=hashed,
+        skipped=skipped,
+    )

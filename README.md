@@ -123,7 +123,8 @@ sbom-lite index build --source ./known-artifacts --manifest ./index-manifest.jso
 tree; asking to write inside it fails safely with exit code `3`. Scans stop after 10 minutes by
 default; lower the budget with `--max-seconds N`. A timed-out or file-capped scan writes the
 partial SBOM, records `sbom-lite:scan:complete=false` (or an `INCOMPLETE` note in SPDX), and
-exits with code `4`.
+exits with code `4`. `index build` takes the same `--max-seconds` limit but writes nothing when it
+expires, because an index has no completeness marker.
 
 ### Commands
 
@@ -135,6 +136,7 @@ sbom-lite layers LAYER [LAYER ...] [--format cyclonedx|spdx] [--out FILE]
 sbom-lite review FILE
 sbom-lite diff PREVIOUS CURRENT
 sbom-lite index build --source DIR --out FILE [--manifest FILE] [--index-version LABEL]
+                     [--max-seconds N]
 ```
 
 | Exit code | Meaning |
@@ -143,7 +145,7 @@ sbom-lite index build --source DIR --out FILE [--manifest FILE] [--index-version
 | `1` | Permission or read error |
 | `2` | Invalid format or usage |
 | `3` | Unsafe path attempt (for example, output inside the scan root) |
-| `4` | Scan incomplete because the time budget or file limit was reached; partial output is still written |
+| `4` | Scan incomplete because the time budget or file limit was reached; partial output is still written. An index build that hits its budget writes nothing |
 
 ### What review looks like
 

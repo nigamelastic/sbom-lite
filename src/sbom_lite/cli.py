@@ -6,7 +6,7 @@ Exit codes, matching ``SPEC.md`` §8:
 * ``1`` permission or read error
 * ``2`` invalid format or usage
 * ``3`` unsafe path attempt (for example, asking to write the SBOM inside the scanned tree)
-* ``4`` scan incomplete because the time budget expired
+* ``4`` scan or index build incomplete because the time budget or file limit was reached
 """
 
 from __future__ import annotations
@@ -32,7 +32,12 @@ from sbom_lite.exporters.cyclonedx import render_cyclonedx
 from sbom_lite.exporters.diff import SbomFormatError, diff_files, load_scan_status
 from sbom_lite.exporters.spdx import render_spdx
 from sbom_lite.identifiers import collect_identifiers
-from sbom_lite.index_build import IndexBuildError, build_index
+from sbom_lite.index_build import (
+    IndexBuildError,
+    IndexBuildTimeoutError,
+    IndexProgress,
+    build_index,
+)
 from sbom_lite.indexer import ComponentIndex, IndexFormatError, load_index
 from sbom_lite.models import Component, ScanStatus
 from sbom_lite.redact import redact
@@ -407,6 +412,14 @@ def index_build_command(
         str,
         typer.Option("--index-version", help="Version label stored in the index."),
     ] = "local",
+    max_seconds: Annotated[
+        int,
+        typer.Option(
+            "--max-seconds",
+            min=1,
+            help="Stop after this many seconds; no partial index is written (default 600).",
+        ),
+    ] = MAX_SCAN_SECONDS,
 ) -> None:
     """Hash versioned files or manifest entries into an index that scan can use."""
     source_root = source.resolve()
@@ -415,12 +428,22 @@ def index_build_command(
         raise typer.Exit(EXIT_READ_ERROR)
 
     output = out.resolve()
+    deadline = Deadline(max_seconds)
+
+    def report_progress(update: IndexProgress) -> None:
+        typer.echo(
+            f"progress: {update.seen} seen, {update.hashed} hashed, {update.skipped} skipped",
+            err=True,
+        )
+
     try:
         with read_only_guard(allowed_writes=[output], protected_roots=[source_root]):
             built = build_index(
                 source_root,
                 manifest=manifest,
                 index_version=index_version,
+                deadline=deadline,
+                progress=report_progress,
             )
             output.write_text(
                 json.dumps(built.document, indent=2, sort_keys=True) + "\n",
@@ -433,6 +456,9 @@ def index_build_command(
             err=True,
         )
         raise typer.Exit(EXIT_UNSAFE_PATH) from exc
+    except IndexBuildTimeoutError as exc:
+        typer.echo(f"error: {exc}; no new index was written", err=True)
+        raise typer.Exit(EXIT_INCOMPLETE) from exc
     except IndexBuildError as exc:
         typer.echo(f"error: {exc}", err=True)
         raise typer.Exit(EXIT_USAGE) from exc
@@ -446,7 +472,8 @@ def index_build_command(
     for warning in built.warnings:
         typer.echo(f"warning: {redact(warning)}", err=True)
     typer.echo(
-        f"wrote {len(built.document['entries'])} entries to {output}",
+        f"wrote {len(built.document['entries'])} entries to {output} "
+        f"({built.hashed} hashed, {built.skipped} skipped)",
         err=True,
     )
 

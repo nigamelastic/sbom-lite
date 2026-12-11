@@ -75,6 +75,30 @@ Rules:
   JSON.
 - Entries are marked `"synthetic": false`.
 
+## Budget and progress
+
+A build stops after 10 minutes by default. Lower the limit with `--max-seconds N`:
+
+```bash
+sbom-lite index build --source ./known-artifacts --out ./index.json --max-seconds 120
+```
+
+Progress goes to stderr, so stdout and the output file stay machine-readable:
+
+```text
+progress: 100 seen, 98 hashed, 2 skipped
+progress: 200 seen, 197 hashed, 3 skipped
+wrote 197 entries to /home/you/index.json (197 hashed, 3 skipped)
+```
+
+If the budget expires, the build stops, prints the reason, and exits with code `4` **without
+writing an output file**. The index format has no completeness marker, so a partial index would be
+indistinguishable from a complete one; refusing to write is the only honest behaviour. An existing
+index at `--out` is left untouched, so a previous good index keeps working.
+
+The 8 MiB per-file cap behaves like `scan`: oversized files are skipped, counted, and reported in
+the progress line and warnings.
+
 ## Use a local index
 
 ```bash
