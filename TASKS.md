@@ -398,3 +398,27 @@ All CLI commands, the pilot corpus, and precision/recall measurement are impleme
 
 **Files:** `tests/`, `collectors/`, `identifiers/`, `pyproject.toml`.
 **Estimate:** 3 h. **Depends on:** T-04, T-05.
+
+---
+
+## T-22 — De-noise inferred results `[review]`
+
+**Steps**
+1. Do not infer from symlink paths; the target is already walked under its real path, so a
+   symlinked library currently produces a second component with the SONAME as its version.
+2. Reject binary-string candidates whose name is all uppercase or contains an underscore; these
+   are usually ELF symbol versions (`LIBXML2_2.4.30`, `LIBPAM_EXTENSION_1.1.1`) or protocol
+   tokens (`TLS`), not component names.
+3. Keep filename inference for legitimate names that contain underscores
+   (`libgdbm_compat.so.4.0.0`).
+4. Add synthetic fixtures for symlinks, symbol-version strings, and mixed-case banners, then
+   re-run the field pilot to record the change.
+
+**Acceptance criteria**
+- A symlink and its target produce one inferred component, not two.
+- Symbol-version and all-caps protocol strings no longer appear in the inferred layer.
+- `Bash 5.3.9`, `BusyBox 1.37.0`, and `libgdbm_compat.so.4.0.0` still appear.
+- The full suite and read-only guard pass.
+
+**Files:** `identifiers/heuristics.py`, `tests/test_identifiers.py`, fixtures, `docs/`.
+**Estimate:** 2 h. **Depends on:** T-06.

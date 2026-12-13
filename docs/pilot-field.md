@@ -4,6 +4,10 @@ The [synthetic pilot](pilot.md) measures regression against generated fixtures. 
 the tool on two real container images, where the only component source is the filesystem itself:
 no source tree, no build file, and no SBOM.
 
+> **Version note:** the numbers in the main tables describe `v0.5.0`. T-22 (unreleased) reduces the
+> inferred queue and scan time; see [Effect of T-22](#effect-of-t-22-unreleased). The checked-in
+> Gitea document is still the `v0.5.0` output.
+
 ## Targets
 
 | Application | Image | Base | Root filesystem | APK packages |
@@ -116,6 +120,32 @@ the inferred layer is a lead queue. On a real 87-package image, that queue has 1
 too large to review comfortably without collapsing symlink duplicates and rejecting obvious
 symbol or protocol strings.
 
+### Effect of T-22 (unreleased)
+
+The pilot drove T-22. Re-running the same trees with that change leaves the confirmed layer
+untouched and shrinks the inferred one:
+
+| Metric | Gitea before | Gitea after | Miniflux before | Miniflux after |
+|---|---:|---:|---:|---:|
+| Confirmed packages | 87 | 87 | 18 | 18 |
+| Inferred entries | 151 | 66 | 6 | 5 |
+| Components total | 238 | 153 | 24 | 23 |
+| Scan time (best of three) | 11.8 s | 1.35 s | 0.49 s | 0.49 s |
+
+T-22 makes two changes:
+
+1. **Symlinks are no longer inferred from.** The target is already walked under its real path, so
+   inferring from both reported one library twice, once with the SONAME as its version. The Gitea
+   tree also contains about 405 symlinks, many of them Git subcommand links to a 3.1 MB binary;
+   skipping them removes hundreds of duplicate reads and is why the scan gets faster.
+2. **Symbol-shaped binary strings are ignored.** Candidates whose name is all uppercase or contains
+   an underscore are usually ELF symbol versions or protocol tokens, not component names. This
+   removes `TLS 1.3`, `GDBM`, `LIBXML2_2.4.30`, `LIBPAM_EXTENSION_1.1.1`, and similar entries.
+
+The remaining Gitea queue is 66 entries, mostly one identity per shared library
+(`brotlicommon`, `xml2`, `sqlite3`, and so on). `Sfx 5.3`, a historical banner inside BusyBox,
+still survives; it is exactly the kind of low-confidence lead the review queue is for.
+
 ## Findings
 
 1. **Package-database inventory is exact on real images.** Both collectors reproduced every
@@ -123,7 +153,7 @@ symbol or protocol strings.
 2. **The inferred layer is high-recall, low-precision.** Only 11 of 151 Gitea entries match a
    package name and version exactly; 82 point at symlink paths (so the same library is often
    reported twice) and 30 have no package-level match. `0.4`–`0.5` is the right confidence band,
-   but the review queue needs de-noising.
+   but the review queue needed de-noising; T-22 removes both sources (see the table above).
 3. **The application binary is invisible.** The main Gitea and Miniflux executables exceed the
    8 MiB cap and are skipped. Neither binary is covered by a package database either, so the most
    important artifact in the image is absent from the SBOM.
