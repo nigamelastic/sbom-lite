@@ -4,6 +4,17 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project aims to follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Go build information is read from the `.go.buildinfo` section of ELF binaries. Application
+  binaries above the 8 MiB per-file cap now contribute their main module, Go standard-library
+  version, and module graph at confidence `0.8` and `method="inferred"`, with byte-offset
+  evidence. Only the small section and bounded ELF headers are read; the rest of the file stays
+  skipped. On the Gitea 28.4.0 and Miniflux 2.3.6 field targets the module list matches
+  `go version -m` exactly (217/217 and 34/34), without the confirmed package counts changing.
+
 ## [0.6.0] - 2026-12-13
 
 ### Added

@@ -77,10 +77,11 @@ that test fails.
 
 | Limit | Default | Why |
 |---|---|---|
-| Bytes read per file | 8 MiB, enforced | A multi-gigabyte file must not exhaust memory |
+| Bytes read per file | 8 MiB, enforced; one exception: at most 4 MiB of `.go.buildinfo` | A multi-gigabyte file must not exhaust memory |
 | Files per scan | 100,000, enforced; hitting it marks the scan incomplete | Bounded walk time |
 | Scan duration | 10 minutes, enforced by `--max-seconds` | Bounds total work on huge trees |
 | Binary string scan | first 8 MiB, enforced | Deterministic and cheap |
+| ELF metadata scan | section table ≤ 256 KiB, string table ≤ 64 KiB, build info ≤ 4 MiB | Covers large Go binaries without reading them |
 | Skip list | sockets, devices, FIFOs, symlinks escaping the root, enforced | Avoid blocking reads and escapes |
 
 Truncated reads, skipped files, and budget expiry are counted and reported in the scan summary.
@@ -138,7 +139,8 @@ These are honest gaps, not hidden ones.
 - **Symlink races.** Paths are resolved before reading, but a symlink can change between check and
   open. Scanning a tree being modified concurrently is not supported and is reported as a warning.
 - **Threshold-based detection is imperfect.** Resource caps mean a component whose only evidence
-  sits past 8 MiB in a large file can be missed. That is reported as a skip, not a pass.
+  sits past 8 MiB in a large file can be missed, unless it is Go build info in an ELF section.
+  That is reported as a skip, not a pass.
 - **No signature verification.** The tool does not prove that a package database is authentic.
 
 If you need hard isolation, run sbom-lite in a container with the target mounted read-only and no

@@ -49,7 +49,7 @@ and emits standard [CycloneDX](https://cyclonedx.org/) and [SPDX](https://spdx.d
 | System packages | dpkg (`var/lib/dpkg/status`), apk (`lib/apk/db/installed`), RPM text exports, Homebrew Cellar receipts, Nix store paths |
 | Language packages | pip, npm (including scoped), Ruby gemspecs, `Cargo.lock`, `go.mod`, Go module cache |
 | Containers | `layers` command over pre-unpacked OCI layers, later-layer precedence, whiteouts |
-| Identification | SHA-256 hash index (bundled index is synthetic), bounded binary-string heuristics |
+| Identification | SHA-256 hash index (bundled index is synthetic), bounded binary-string heuristics, Go build info from ELF `.go.buildinfo` even above the read cap |
 | Output | CycloneDX 1.5 JSON, SPDX 2.3 JSON |
 | Confidence | Every component carries `confidence`, `method`, and an evidence pointer |
 | Review | `sbom-lite review` explains low-confidence guesses in plain language |
@@ -66,8 +66,9 @@ and emits standard [CycloneDX](https://cyclonedx.org/) and [SPDX](https://spdx.d
    `method="inferred"`, confidence below `1.0`, evidence, and a plain-language note.
 3. **Offline by default.** There is no network code in the default path and no telemetry.
 4. **Bounded.** 8 MiB per file, 100,000 files per scan, and a 10-minute wall-clock budget
-   (`--max-seconds`). Skipped, truncated, and timed-out work is reported, never silently
-   ignored.
+   (`--max-seconds`). A Go binary's small `.go.buildinfo` section is the one targeted exception,
+   read through bounded ELF headers. Skipped, truncated, and timed-out work is reported, never
+   silently ignored.
 5. **Deterministic.** The same tree produces the same bytes, apart from an optional timestamp.
 
 ### What it deliberately does not do

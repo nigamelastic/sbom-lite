@@ -123,6 +123,7 @@ sbom-lite --help
 | T-20 | Extended read-only guard | `tests/conftest.py`, `tests/test_read_only.py` |
 | T-21 | Parser fuzzing | `tests/`, `collectors/`, `identifiers/`, `pyproject.toml` |
 | T-22 | De-noise inferred results | `identifiers/heuristics.py`, tests, docs |
+| T-23 | Go build info in large binaries | `identifiers/buildinfo.py`, `identifiers/heuristics.py`, tests, docs |
 
 ---
 

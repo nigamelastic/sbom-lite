@@ -31,6 +31,11 @@ vulnerability-free.
 - **No source, no lockfile, no package database** means detection relies on heuristics, which have
   the lowest confidence and the highest error rate.
 - **Statically linked libraries** can be invisible unless a version string survived in the binary.
+- **Go build info is unsigned metadata.** For a Go ELF binary, sbom-lite reads the small
+  `.go.buildinfo` section and reports the main module, the Go standard-library version, and the
+  module graph at confidence `0.8` with `method="inferred"`. Pre-1.18 pointer-format blobs are not
+  parsed, a binary whose section headers were removed is not covered, and a module replaced by a
+  local directory is dropped because the version that was actually built is unknown.
 - **Stripped binaries** may contain no usable strings.
 - **Minified or bundled JavaScript** rarely preserves package names and versions.
 - **Renamed or vendored code** loses its provenance.
@@ -62,8 +67,9 @@ vulnerability-free.
 
 ## Resource-limit gaps
 
-- Files larger than 8 MiB are read only up to the cap. Evidence beyond the cap is missed and the
-  file is reported as truncated.
+- Files larger than 8 MiB are read only up to the cap, except for the bounded `.go.buildinfo`
+  section of a Go ELF binary. Evidence elsewhere in a large file is missed, and the file is
+  reported as skipped with a reason that records whether the build-info section was read.
 - Scans stop at 100,000 files by default and at 10 minutes by default. A scan that hits either
   limit is incomplete and says so. Lower the time budget with `--max-seconds N`; a timed-out
   scan writes partial output, records `sbom-lite:scan:complete=false`, and exits with code `4`.

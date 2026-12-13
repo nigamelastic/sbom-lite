@@ -9,7 +9,8 @@ evidence pointers can be read without running a scan first.
 | `gitea-28.4.0.cdx.json` | `gitea/gitea:28.4.0`, `linux/amd64` | 238 | 87 | 151 |
 
 Both were produced with `--no-timestamps` and are byte-identical when regenerated from the same
-source and tool version. See [`../pilot-field.md`](../pilot-field.md) for the Gitea audit.
+source and tool version. They are historical `v0.5.0` outputs; later versions change the counts,
+as noted in [`../pilot-field.md`](../pilot-field.md).
 
 ## Repository scan
 
@@ -51,8 +52,13 @@ sbom-lite scan /tmp/gitea-rootfs --no-timestamps --out gitea-28.4.0.cdx.json
 
 The 87 APK packages are confirmed from `/lib/apk/db/installed` at confidence 0.90. The 151 inferred
 entries are the review queue: shared-library filenames, bytes inside real binaries, and some noise
-such as `TLS 1.3` and `LIBPAM_EXTENSION 1.1.1`. They are leads, not inventory. The 115 MB Gitea
-binary is skipped by the 8 MiB per-file cap, so the application binary itself is not represented.
+such as `TLS 1.3` and `LIBPAM_EXTENSION 1.1.1`. They are leads, not inventory. Because the document
+predates T-22 and T-23, it still contains that noise and does not include the Go module graph of
+the 115 MB application binary.
+
+Current scans of the same tree report 372 components: 87 confirmed packages, 66 filename or string
+leads, and 219 Go components read from the binary's `.go.buildinfo` section. The rest of the binary
+is still skipped by the 8 MiB per-file cap; see [`../pilot-field.md`](../pilot-field.md).
 
 Both documents contain no host paths and no timestamps.
 

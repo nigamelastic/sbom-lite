@@ -422,3 +422,28 @@ All CLI commands, the pilot corpus, and precision/recall measurement are impleme
 
 **Files:** `identifiers/heuristics.py`, `tests/test_identifiers.py`, fixtures, `docs/`.
 **Estimate:** 2 h. **Depends on:** T-06.
+
+---
+
+## T-23 — Read Go build info from large binaries `[review]`
+
+**Steps**
+1. Parse the Go build-info blob: inline strings, module lines, replacements, and the Go
+   standard-library version.
+2. Locate `.go.buildinfo` through the ELF section-header table and read only that section, so an
+   application binary above the 8 MiB per-file cap can be covered without reading the whole file.
+3. Emit the main module, Go standard library, and module dependencies as `inferred` components at
+   0.8 with file-offset evidence, and keep the large file in the skipped report with a reason that
+   says only the build-info section was read.
+4. Add synthetic ELF fixtures and Hypothesis fuzzing for the parser and the section reader, then
+   re-run the Gitea and Miniflux field targets.
+
+**Acceptance criteria**
+- Gitea and Miniflux application binaries contribute their main module and Go dependency graph.
+- No single file read exceeds the 8 MiB cap; the ELF header, section table, string table, and
+  build-info section are each bounded.
+- Malformed ELF or build-info bytes return no components and cannot crash the scan.
+- Confirmed package counts stay at 87/87 and 18/18; the full suite and read-only guard pass.
+
+**Files:** `identifiers/buildinfo.py`, `identifiers/heuristics.py`, tests, docs.
+**Estimate:** 3 h. **Depends on:** T-06, T-22.

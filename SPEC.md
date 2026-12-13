@@ -38,7 +38,7 @@ target tree / package DBs / image layers
         │
    [collectors/]  dpkg, rpm, apk, pip, npm, gem, cargo, go, container
         │
-   [identifiers/] hash index lookup → binary strings → manifest heuristics
+   [identifiers/] hash index lookup → Go build info → binary strings → manifest heuristics
         │
    [models.py]    Component(name, version, purl, confidence, method, evidence[])
         │
@@ -81,10 +81,13 @@ Rules:
 | Unsigned package DB entry | 0.9 |
 | Bundled hash index exact match | 0.95 |
 | Hash index partial / version-only | 0.6–0.8 |
+| Go build info from an ELF `.go.buildinfo` section | 0.8 |
 | Binary string or manifest heuristic | 0.2–0.6 |
 | Unknown but suspicious file | 0.1 + `needs_review: true` |
 
-Any component with confidence < 0.7 gets `needs_review: true` and a plain-language note.
+Go build info is written by the linker, not signed by a distributor, so it stays `inferred` and
+below 1.0 even though its module list is machine-generated. Any component with confidence < 0.7
+gets `needs_review: true` and a plain-language note.
 
 ---
 
