@@ -7,7 +7,7 @@ no source tree, no build file, and no SBOM.
 > **Version note:** the numbers in the main tables describe `v0.5.0`. T-22 (`v0.6.0`) removes
 > symlink and symbol-shaped noise, and T-23 (`v0.7.0`) adds the Go module graph from the application
 > binaries; see [Effect of T-22](#effect-of-t-22-v060) and
-> [Effect of T-23](#effect-of-t-23-v070). The checked-in Gitea document is still the `v0.5.0` output.
+> [Effect of T-23](#effect-of-t-23-v070). The checked-in Gitea document is the `v0.7.0` output.
 
 ## Targets
 
@@ -65,8 +65,9 @@ image is present once, with the version from the package database. This measures
 completeness and correctness against the database the image ships; it is not signature
 verification, and all entries remain at confidence `0.90`.
 
-The checked-in Gitea document is
-[`examples/gitea-28.4.0.cdx.json`](examples/gitea-28.4.0.cdx.json).
+The current checked-in Gitea document is
+[`examples/gitea-28.4.0.cdx.json`](examples/gitea-28.4.0.cdx.json); it now holds the `v0.7.0`
+output (372 components), while the table above records the historical `v0.5.0` result.
 
 ### Skips
 
@@ -91,9 +92,9 @@ layer; now the two applications contribute their module graphs as well.
 
 ## What the inferred layer looks like
 
-Gitea's 238 components are 87 confirmed packages and 151 inferred entries. Each inferred entry is
-labelled `inferred` at confidence `0.40` or `0.50` and appears in `sbom-lite review`. The audit of
-those 151 entries against package identity:
+In the `v0.5.0` output, Gitea's 238 components are 87 confirmed packages and 151 inferred entries.
+Each inferred entry is labelled `inferred` at confidence `0.40` or `0.50` and appears in
+`sbom-lite review`. The audit of those 151 entries against package identity:
 
 | Classification | Entries |
 |---|---:|

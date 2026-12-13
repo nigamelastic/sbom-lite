@@ -3,7 +3,7 @@
 This page is the cold-start brief for a new contributor or agent. It records what is done, how to
 prove it, and what to pick up next, so no conversation history is required.
 
-**Last updated:** 2026-12-13 · **Latest release:** `v0.6.0` (commit `3e9f72a`, GitHub and PyPI)
+**Last updated:** 2026-12-13 · **Latest release:** `v0.7.0` (GitHub and PyPI)
 · **Unreleased on `main`:** nothing. **Next milestone:** M7, to be defined by RFC.
 
 ---
@@ -12,20 +12,22 @@ prove it, and what to pick up next, so no conversation history is required.
 
 | Item | State |
 |---|---|
-| Version | `0.6.0` in `pyproject.toml` and `src/sbom_lite/__init__.py` |
-| Release | [v0.6.0](https://github.com/nigamelastic/sbom-lite/releases/tag/v0.6.0) (commit `3e9f72a`), published to [PyPI](https://pypi.org/project/sbom-lite/0.6.0/) via trusted publishing |
+| Version | `0.7.0` in `pyproject.toml` and `src/sbom_lite/__init__.py` |
+| Release | [v0.7.0](https://github.com/nigamelastic/sbom-lite/releases/tag/v0.7.0), published to [PyPI](https://pypi.org/project/sbom-lite/0.7.0/) via trusted publishing |
 | Branch | `main` only; no feature branches, no open pull requests, no open issues |
-| Tests | 321 passing in under two seconds; read-only guard active |
+| Tests | 340 passing in under three seconds; read-only guard active |
 | CI | `main` green: lint, types, tests (3.12–3.14), read-only guarantee, dependency audit, dependency review, CodeQL |
 | Milestones | M0–M6 released; M7 to be defined by RFC, in [`ROADMAP.md`](../ROADMAP.md) |
-| Tasks | T-01–T-22 done in [`TASKS.md`](../TASKS.md) |
+| Tasks | T-01–T-23 done in [`TASKS.md`](../TASKS.md) |
 | Wiki | Synced from `docs/wiki/`; run `./tools/sync_wiki.sh` after editing those pages |
 
 **Field validation:** Gitea 28.4.0 and Miniflux 2.3.6 container images were scanned offline. The
 APK inventory matched 87/87 and 18/18 packages. T-22 cut the inferred queue from 151 to 66 entries
-for Gitea and from 6 to 5 for Miniflux, and reduced Gitea scan time from 11.8 s to 1.35 s. The
-entry-by-entry audit is in [`pilot-field.md`](pilot-field.md). Debian/RPM targets, other
-architectures, and application binaries that exceed the 8 MiB read cap remain unmeasured.
+for Gitea and from 6 to 5 for Miniflux, and reduced Gitea scan time from 11.8 s to 1.35 s. T-23
+then added the Go module graph read from the two application binaries: 217 and 34 modules plus the
+main module and standard library, matching `go version -m` exactly. Resulting totals are 372 and
+59 components, with the review queue unchanged at 66 and 5. The entry-by-entry audit is in
+[`pilot-field.md`](pilot-field.md). Debian/RPM targets and other architectures remain unmeasured.
 
 ---
 
@@ -40,10 +42,10 @@ pip install -e ".[dev]"
 ruff check src tests && ruff format --check src tests
 mypy --strict src
 bandit -c pyproject.toml -r src
-pytest -q                       # 321 passed
+pytest -q                       # 340 passed
 
 # Published artefact, in a separate venv so the editable install is not replaced:
-python -m venv /tmp/sbom-lite-pypi && /tmp/sbom-lite-pypi/bin/pip install sbom-lite==0.6.0
+python -m venv /tmp/sbom-lite-pypi && /tmp/sbom-lite-pypi/bin/pip install sbom-lite==0.7.0
 /tmp/sbom-lite-pypi/bin/sbom-lite scan tests/fixtures/linux/combined --out /tmp/bom.json --no-timestamps
 sbom-lite review /tmp/bom.json
 ```
@@ -57,22 +59,26 @@ Expected: every command exits `0`, the SBOM contains `sbom-lite:scan:complete=tr
 
 - **Collectors:** dpkg, rpm, apk, Homebrew Cellar receipts, Nix store paths, pip (`*.dist-info`),
   npm, gem, cargo, Go modules, pre-unpacked container layers with last-layer-wins precedence.
-- **Identification:** SHA-256 lookup against a bundled **synthetic** index, binary string and
-  manifest heuristics, every inferred result below confidence `1.0` with an evidence pointer.
-  Inference skips symlinks (their targets are already walked) and ignores ELF symbol versions and
-  all-caps protocol tokens, so the review queue is not flooded with duplicates and false leads.
+- **Identification:** SHA-256 lookup against a bundled **synthetic** index, Go build info from
+  ELF `.go.buildinfo`, binary string and manifest heuristics, every inferred result below
+  confidence `1.0` with an evidence pointer. Inference skips symlinks (their targets are already
+  walked) and ignores ELF symbol versions and all-caps protocol tokens, so the review queue is not
+  flooded with duplicates and false leads. Files above the 8 MiB cap can still be read for the
+  bounded `.go.buildinfo` section (ADR 0006), which covers large Go application binaries.
 - **Export:** deterministic CycloneDX 1.5 and SPDX 2.3 JSON, `--no-timestamps`, completeness
   metadata in both formats, and validation against the official vendored schemas in CI.
 - **Commands:** `scan`, `layers`, `review`, `diff`, `index build`.
 - **Safety:** read-only guard fixture covering `pathlib`, `os` (including `dir_fd`), `shutil`,
   `tempfile`, and process execution; 8 MiB per-file cap, 100,000-file cap, 600 s default time
   budget on `scan`, `layers`, and `index build`, exit code `4` for incomplete work,
-  credential-shaped strings redacted.
+  credential-shaped strings redacted. The Go build-info reader enforces its own bounds on ELF
+  headers, the section table, the string table, and the section body.
 - **Example output:** a checked-in CycloneDX scan of the repository at v0.5.0 and of the Gitea
-  28.4.0 image, with their caveats, in [`examples/`](examples/README.md).
+  28.4.0 image at v0.7.0, with their caveats, in [`examples/`](examples/README.md).
 - **Field pilot:** Gitea and Miniflux images, exact package-database inventory, and an audit of the
   inferred layer in [`pilot-field.md`](pilot-field.md). The audit drove T-22, which removed 85 of
-  Gitea's 151 inferred entries without touching the 87 confirmed packages.
+  Gitea's 151 inferred entries without touching the 87 confirmed packages, and T-23, which added
+  the application module graphs without growing the review queue.
 - **Assurance:** end-to-end determinism guards (byte-identical output, timestamps the only
   permitted difference), a 30 s ceiling on the 20-app pilot scan, and Hypothesis fuzzing for
   every parser and container-layer precedence.
@@ -85,17 +91,16 @@ Full detail: [`TASKS.md`](../TASKS.md), [`CHANGELOG.md`](../CHANGELOG.md), [`ARC
 
 ## 4. Release and next steps
 
-Every M0–M6 card and the field-driven **T-22** are `[done]`, and **`v0.6.0`** is released following
-[`docs/release-process.md`](release-process.md).
+Every M0–M6 card plus the field-driven **T-22** and **T-23** are `[done]`, and **`v0.7.0`** is
+released following [`docs/release-process.md`](release-process.md).
 
 Next:
 
-- **Extend the field pilot** to a dpkg or rpm target, a non-amd64 image, and an application whose
-  main binary is under the 8 MiB cap, so the application layer is measured rather than skipped.
-- **Decide how to cover large application binaries.** Gitea's 115 MB and Miniflux's 26 MB binaries
-  are the biggest measured gap; options include a streamed hash/string pass or targeted Go
-  buildinfo/ELF metadata, with an explicit new resource bound.
+- **Extend the field pilot** to a dpkg or rpm target, a non-amd64 image, and a Go application binary
+  under the 8 MiB cap, so the small-file build-info path is measured on a real tree as well.
 - **Open an RFC for M7** rather than adding cards to M6.
+- **Pick the next gap from the pilot:** skip accounting still double-counts paths across the
+  language and identifier walks, and non-Go large binaries remain skipped.
 - Keep `docs/handoff.md`, the wiki, and `TASKS.md` in sync as part of each change.
 
 ---
@@ -106,8 +111,6 @@ Next:
   RFC in `docs/rfcs/` first, then an ADR in `docs/adr/`.
 - **Ecosystem priority.** Homebrew/Nix are done; Snap/Flatpak/JAR/Electron should be re-ranked by
   actual user requests rather than guesswork.
-- **Large-binary coverage.** Raising or bypassing the 8 MiB read cap changes the resource contract
-  and needs a design decision, not an ad-hoc collector change.
 - **PyPI release gate.** The `pypi` environment requires explicit approval by design; do not remove
   that protection.
 
@@ -123,8 +126,8 @@ Next:
 4. **Synthetic bundled index.** Never bundle real component hashes; real indexes are built locally
    and passed with `--index` (ADR 0005).
 5. **No network by default.** Network enrichment only behind an explicit opt-in flag.
-6. **Bounded resources.** Per-file 8 MiB, 100,000 files, 600 s default; overruns mark the scan
-   incomplete and exit `4`.
+6. **Bounded resources.** Per-file 8 MiB, 100,000 files, 600 s default; the only exception is the
+   bounded Go `.go.buildinfo` section (ADR 0006). Overruns mark the scan incomplete and exit `4`.
 7. **No secrets in output.** Credential-shaped strings are redacted before storage.
 
 ---
@@ -140,6 +143,8 @@ Next:
 - A timed-out scan is intentionally not byte-reproducible; it is marked incomplete instead.
 - Homebrew receipts are unsigned, so they cap at confidence `0.9`; a missing receipt falls
   back to the Cellar directory name at `0.8`.
+- Go build info is linker-written and unsigned. Pre-1.18 pointer layouts, binaries whose section
+  headers were removed, and modules replaced by a local directory are not covered.
 - Nix store paths are names, not a database; outputs and unversioned paths are skipped.
 - Snap, Flatpak, JAR, and Electron metadata are not collected yet.
 - Schema validation covers CycloneDX 1.5 and SPDX 2.3 only, because those are the only formats
