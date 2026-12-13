@@ -4,7 +4,7 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project aims to follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.6.0] - 2026-12-13
 
 ### Added
 
@@ -139,7 +139,8 @@ All notable changes to this project are documented here. The format follows
 - `docs/safety-review.md` and `docs/limitations.md` describing the safety model and the honest
   limits of the output.
 
-[Unreleased]: https://github.com/nigamelastic/sbom-lite/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/nigamelastic/sbom-lite/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/nigamelastic/sbom-lite/releases/tag/v0.6.0
 [0.5.0]: https://github.com/nigamelastic/sbom-lite/releases/tag/v0.5.0
 [0.4.0]: https://github.com/nigamelastic/sbom-lite/releases/tag/v0.4.0
 [0.3.0]: https://github.com/nigamelastic/sbom-lite/releases/tag/v0.3.0
