@@ -15,14 +15,16 @@ prove it, and what to pick up next, so no conversation history is required.
 | Version | `0.5.0` in `pyproject.toml` and `src/sbom_lite/__init__.py` |
 | Release | [v0.5.0](https://github.com/nigamelastic/sbom-lite/releases/tag/v0.5.0) (commit `3e3427b`), published to [PyPI](https://pypi.org/project/sbom-lite/0.5.0/) via trusted publishing |
 | Branch | `main` only; no feature branches, no open pull requests, no open issues |
-| Tests | 317 passing in under two seconds; read-only guard active |
+| Tests | 318 passing in under two seconds; read-only guard active |
 | CI | `main` green: lint, types, tests (3.12–3.14), read-only guarantee, dependency audit, dependency review, CodeQL |
 | Milestones | M0–M6 released; M7 to be defined by RFC, in [`ROADMAP.md`](../ROADMAP.md) |
 | Tasks | T-01–T-21 done in [`TASKS.md`](../TASKS.md) |
 | Wiki | Synced from `docs/wiki/`; run `./tools/sync_wiki.sh` after editing those pages |
 
-**Hard blocker for deeper validation:** there is no sanitized real target tree, so the field pilot
-is still unrun. Everything below except that is unblocked.
+**Field validation:** Gitea 28.4.0 and Miniflux 2.3.6 container images were scanned offline. The
+APK inventory matched 87/87 and 18/18 packages; the inferred layer is audited entry by entry in
+[`pilot-field.md`](pilot-field.md). Debian/RPM targets, other architectures, and the application
+binaries that exceed the 8 MiB read cap remain unmeasured.
 
 ---
 
@@ -37,7 +39,7 @@ pip install -e ".[dev]"
 ruff check src tests && ruff format --check src tests
 mypy --strict src
 bandit -c pyproject.toml -r src
-pytest -q                       # 317 passed
+pytest -q                       # 318 passed
 
 # Published artefact, in a separate venv so the editable install is not replaced:
 python -m venv /tmp/sbom-lite-pypi && /tmp/sbom-lite-pypi/bin/pip install sbom-lite==0.5.0
@@ -63,8 +65,10 @@ Expected: every command exits `0`, the SBOM contains `sbom-lite:scan:complete=tr
   `tempfile`, and process execution; 8 MiB per-file cap, 100,000-file cap, 600 s default time
   budget on `scan`, `layers`, and `index build`, exit code `4` for incomplete work,
   credential-shaped strings redacted.
-- **Example output:** a checked-in CycloneDX scan of the repository at v0.5.0, with its caveats,
-  in [`examples/`](examples/README.md).
+- **Example output:** a checked-in CycloneDX scan of the repository at v0.5.0 and of the Gitea
+  28.4.0 image, with their caveats, in [`examples/`](examples/README.md).
+- **Field pilot:** Gitea and Miniflux images, exact package-database inventory, and an audit of the
+  inferred layer in [`pilot-field.md`](pilot-field.md).
 - **Assurance:** end-to-end determinism guards (byte-identical output, timestamps the only
   permitted difference), a 30 s ceiling on the 20-app pilot scan, and Hypothesis fuzzing for
   every parser and container-layer precedence.

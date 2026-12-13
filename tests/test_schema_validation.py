@@ -115,9 +115,16 @@ def test_spdx_validation_rejects_an_invalid_checksum_algorithm(
         assert_valid_spdx(payload)
 
 
-def test_checked_in_example_scan_stays_valid_and_path_free(repo_root: Path) -> None:
-    """The README example is committed output; keep it schema-valid and free of host paths."""
-    document = repo_root / "docs" / "examples" / "repo-scan.cdx.json"
+@pytest.mark.parametrize(
+    "name",
+    ["repo-scan.cdx.json", "gitea-28.4.0.cdx.json"],
+)
+def test_checked_in_example_scans_stay_valid_and_path_free(
+    repo_root: Path,
+    name: str,
+) -> None:
+    """Committed examples are real output; keep them schema-valid, path-free, and timestamp-free."""
+    document = repo_root / "docs" / "examples" / name
     payload: dict[str, Any] = json.loads(document.read_text(encoding="utf-8"))
 
     assert_valid_cyclonedx(payload)
@@ -125,5 +132,6 @@ def test_checked_in_example_scan_stays_valid_and_path_free(repo_root: Path) -> N
     text = json.dumps(payload)
     assert "/tmp/" not in text
     assert "/home/" not in text
+    assert "timestamp" not in payload["metadata"]
     properties = {item["name"]: item["value"] for item in payload["metadata"]["properties"]}
     assert properties["sbom-lite:scan:complete"] == "true"

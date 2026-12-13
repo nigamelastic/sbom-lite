@@ -18,6 +18,8 @@ No milestone is marked done until every card in it reaches `[done]` in `TASKS.md
 
 **Latest release:** `v0.5.0` (GitHub and PyPI). **Unreleased on `main`:** nothing. **Next
 milestone:** M7, to be defined by RFC.
+**Field validation:** Gitea 28.4.0 and Miniflux 2.3.6 images scanned; package-database inventory
+exact, inferred layer audited entry by entry in [`docs/pilot-field.md`](docs/pilot-field.md).
 Cold-start brief: [`docs/handoff.md`](docs/handoff.md).
 
 ---

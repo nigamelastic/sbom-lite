@@ -299,6 +299,9 @@ def render_report(
     lines = [
         "# Pilot: synthetic corpus",
         "",
+        "This page covers the generated regression corpus. A field pilot on two real container",
+        "images is in [`pilot-field.md`](pilot-field.md).",
+        "",
         f"- Tool version: `{version}`",
         f"- Commit: `{commit}`",
         f"- Apps: {report.app_count}",
