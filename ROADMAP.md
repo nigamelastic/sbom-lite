@@ -16,10 +16,12 @@ The read-only guarantee is a gate for **every** milestone.
 
 No milestone is marked done until every card in it reaches `[done]` in `TASKS.md`.
 
-**Latest release:** `v0.5.0` (GitHub and PyPI). **Unreleased on `main`:** nothing. **Next
-milestone:** M7, to be defined by RFC.
+**Latest release:** `v0.5.0` (GitHub and PyPI). **Unreleased on `main`:** T-22 inference
+de-noising, the field pilot, and the Gitea example. **Next milestone:** M7, to be defined by RFC.
 **Field validation:** Gitea 28.4.0 and Miniflux 2.3.6 images scanned; package-database inventory
-exact, inferred layer audited entry by entry in [`docs/pilot-field.md`](docs/pilot-field.md).
+exact. The generated audit in [`docs/pilot-field.md`](docs/pilot-field.md) drove T-22, which reduced
+inferred entries from 151 to 66 (Gitea) and 6 to 5 (Miniflux) and cut Gitea scan time from 11.8 s
+to 1.35 s.
 Cold-start brief: [`docs/handoff.md`](docs/handoff.md).
 
 ---
@@ -115,5 +117,5 @@ M0 ──► M1 ──┐
 M0 ──► M2 ──┘
 ```
 
-M6 work is independent of the field pilot. The pilot needs a sanitized real tree and is tracked
-outside the milestone table.
+M6 work is independent of the field pilot. The pilot ran after M6 on public container images and is
+tracked outside the milestone table; it produced T-22, the post-M6 inference de-noising change.
