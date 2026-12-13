@@ -537,7 +537,7 @@ All CLI commands, the pilot corpus, and precision/recall measurement are impleme
 
 ---
 
-## T-28 — Read the sqlite rpm database `[review]`
+## T-28 — Read the sqlite rpm database `[done]`
 
 **Steps**
 1. Read `var/lib/rpm/rpmdb.sqlite` (and the `/usr/lib/sysimage/rpm` location) with SQLite
