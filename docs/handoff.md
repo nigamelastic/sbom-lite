@@ -3,9 +3,8 @@
 This page is the cold-start brief for a new contributor or agent. It records what is done, how to
 prove it, and what to pick up next, so no conversation history is required.
 
-**Last updated:** 2026-12-13 · **Latest release:** `v0.5.0` (commit `3e3427b`, GitHub and PyPI)
-· **Unreleased on `main`:** T-22 inference de-noising, the field pilot, and the Gitea example.
-**Next milestone:** M7, to be defined by RFC.
+**Last updated:** 2026-12-13 · **Latest release:** `v0.6.0` (GitHub and PyPI)
+· **Unreleased on `main`:** nothing. **Next milestone:** M7, to be defined by RFC.
 
 ---
 
@@ -13,8 +12,8 @@ prove it, and what to pick up next, so no conversation history is required.
 
 | Item | State |
 |---|---|
-| Version | `0.5.0` in `pyproject.toml` and `src/sbom_lite/__init__.py` |
-| Release | [v0.5.0](https://github.com/nigamelastic/sbom-lite/releases/tag/v0.5.0) (commit `3e3427b`), published to [PyPI](https://pypi.org/project/sbom-lite/0.5.0/) via trusted publishing |
+| Version | `0.6.0` in `pyproject.toml` and `src/sbom_lite/__init__.py` |
+| Release | [v0.6.0](https://github.com/nigamelastic/sbom-lite/releases/tag/v0.6.0), published to [PyPI](https://pypi.org/project/sbom-lite/0.6.0/) via trusted publishing |
 | Branch | `main` only; no feature branches, no open pull requests, no open issues |
 | Tests | 321 passing in under two seconds; read-only guard active |
 | CI | `main` green: lint, types, tests (3.12–3.14), read-only guarantee, dependency audit, dependency review, CodeQL |
@@ -44,7 +43,7 @@ bandit -c pyproject.toml -r src
 pytest -q                       # 321 passed
 
 # Published artefact, in a separate venv so the editable install is not replaced:
-python -m venv /tmp/sbom-lite-pypi && /tmp/sbom-lite-pypi/bin/pip install sbom-lite==0.5.0
+python -m venv /tmp/sbom-lite-pypi && /tmp/sbom-lite-pypi/bin/pip install sbom-lite==0.6.0
 /tmp/sbom-lite-pypi/bin/sbom-lite scan tests/fixtures/linux/combined --out /tmp/bom.json --no-timestamps
 sbom-lite review /tmp/bom.json
 ```
@@ -86,14 +85,11 @@ Full detail: [`TASKS.md`](../TASKS.md), [`CHANGELOG.md`](../CHANGELOG.md), [`ARC
 
 ## 4. Release and next steps
 
-Every M0–M6 card is `[done]`, and the field-driven **T-22** is merged. There is no open milestone
-gate; `v0.6.0` can ship T-22 plus the field-pilot material at any time, following
+Every M0–M6 card and the field-driven **T-22** are `[done]`, and **`v0.6.0`** is released following
 [`docs/release-process.md`](release-process.md).
 
 Next:
 
-- **Cut `v0.6.0`** when the de-noising change should reach PyPI users; it is behaviourally visible
-  because the inferred list shrinks.
 - **Extend the field pilot** to a dpkg or rpm target, a non-amd64 image, and an application whose
   main binary is under the 8 MiB cap, so the application layer is measured rather than skipped.
 - **Decide how to cover large application binaries.** Gitea's 115 MB and Miniflux's 26 MB binaries
