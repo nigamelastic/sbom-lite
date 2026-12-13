@@ -4,7 +4,7 @@ This page is the cold-start brief for a new contributor or agent. It records wha
 prove it, and what to pick up next, so no conversation history is required.
 
 **Last updated:** 2026-12-14 · **Latest release:** `v0.7.1` (commit `591bbf5`, GitHub and PyPI)
-· **Unreleased on `main`:** nothing. **Next milestone:** M7, to be defined by RFC.
+· **Unreleased on `main`:** T-27 package build check. **Next milestone:** M7, to be defined by RFC.
 
 ---
 
@@ -18,7 +18,7 @@ prove it, and what to pick up next, so no conversation history is required.
 | Tests | 351 passing in under three seconds; read-only, secret-hygiene, and artifact guards active |
 | CI | `main` green: lint, types, tests (3.12–3.14), read-only guarantee, dependency audit, dependency review, CodeQL, secret scan, package build |
 | Milestones | M0–M6 released; M7 to be defined by RFC, in [`ROADMAP.md`](../ROADMAP.md) |
-| Tasks | T-01–T-26 done in [`TASKS.md`](../TASKS.md) |
+| Tasks | T-01–T-27 done in [`TASKS.md`](../TASKS.md) |
 | Wiki | Synced from `docs/wiki/`; run `./tools/sync_wiki.sh` after editing those pages |
 
 **Field validation:** Gitea 28.4.0 and Miniflux 2.3.6 container images were scanned offline. The
@@ -82,6 +82,9 @@ Expected: every command exits `0`, the SBOM contains `sbom-lite:scan:complete=tr
   history in CI; `tests/test_secret_hygiene.py` guards token formats and personal paths in every
   test job. The only history allowlist is the synthetic Postgres URI in the redaction tests; see
   [`secret-hygiene.md`](secret-hygiene.md).
+- **Build artefacts:** a required `package build` job builds the wheel and sdist, runs
+  `twine check`, inspects them for caches, virtualenvs, environment files, keys, and scan outputs,
+  and installs the wheel in a clean venv for a fixture scan.
 - **Example output:** a checked-in CycloneDX scan of the repository at v0.5.0 and of the Gitea
   28.4.0 image at v0.7.1, with their caveats, in [`examples/`](examples/README.md).
 - **Field pilots:** Gitea and Miniflux images, exact APK inventory, and an audit of the inferred
@@ -101,8 +104,9 @@ Full detail: [`TASKS.md`](../TASKS.md), [`CHANGELOG.md`](../CHANGELOG.md), [`ARC
 
 ## 4. Release and next steps
 
-Every M0–M6 card plus the field-driven **T-22**, **T-23**, **T-24**, **T-25**, and **T-26** are
-`[done]`, and **`v0.7.1`** is released following [`docs/release-process.md`](release-process.md).
+Every M0–M6 card plus the field-driven **T-22**, **T-23**, **T-24**, **T-25**, **T-26**, and
+**T-27** are `[done]`, and **`v0.7.1`** is released following
+[`docs/release-process.md`](release-process.md). T-27 is unreleased on `main`.
 
 Next:
 
