@@ -10,6 +10,7 @@ are immutable once accepted; a later ADR may supersede an earlier one.
 | [0003](0003-dev-branch-and-release-flow.md) | Use `dev` as the integration branch and PR-only releases | Superseded by 0004 |
 | [0004](0004-main-only-trunk.md) | Return to a `main`-only trunk with PR-only changes | Accepted |
 | [0005](0005-synthetic-index-policy.md) | Keep the bundled index synthetic; use local indexes for real data | Accepted |
+| [0006](0006-targeted-metadata-reads.md) | Read bounded ELF metadata from files above the 8 MiB cap | Accepted |
 
 Template: copy the structure from any ADR below. Keep it to one page.
 

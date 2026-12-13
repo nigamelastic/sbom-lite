@@ -20,6 +20,11 @@ from sbom_lite.collectors.base import CollectorResult
 from sbom_lite.collectors.container import collect_container
 from sbom_lite.collectors.languages import collect_languages
 from sbom_lite.collectors.linux import collect_apk, collect_dpkg, collect_rpm
+from sbom_lite.identifiers.buildinfo import (
+    find_buildinfo,
+    parse_go_buildinfo,
+    read_elf_buildinfo,
+)
 from sbom_lite.safefs import MAX_FILE_BYTES
 
 TEXT = st.text(max_size=4096)
@@ -112,6 +117,26 @@ def test_go_mod_parser_survives_arbitrary_text(
     _write(root, "go.mod", payload)
 
     _assert_clean_result(collect_languages(root))
+
+
+@given(payload=BINARY)
+def test_go_buildinfo_parser_survives_arbitrary_bytes(payload: bytes) -> None:
+    parse_go_buildinfo(payload)
+
+
+@given(payload=BINARY)
+def test_go_buildinfo_finder_survives_arbitrary_bytes(payload: bytes) -> None:
+    find_buildinfo(payload)
+
+
+@given(payload=BINARY)
+def test_elf_buildinfo_reader_survives_arbitrary_bytes(
+    tmp_path_factory: pytest.TempPathFactory, payload: bytes
+) -> None:
+    path = _fresh_case(tmp_path_factory) / "binary"
+    path.write_bytes(payload)
+
+    read_elf_buildinfo(path)
 
 
 def _status(version: str) -> str:

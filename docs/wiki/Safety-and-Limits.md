@@ -5,7 +5,9 @@ sbom-lite is read-only:
 - No writes, deletes, renames, chmod, or chown on the target.
 - No subprocesses, package-manager execution, or container tools.
 - No network in the default path and no telemetry.
-- 8 MiB per file, 100,000 files, and 10 minutes per scan; skips and timeouts are reported.
+- 8 MiB per file, 100,000 files, and 10 minutes per scan; skips and timeouts are reported. The one
+  targeted exception is a Go ELF binary's small `.go.buildinfo` section, read through bounded ELF
+  headers so application binaries above the cap can still contribute their module graph.
 - `--max-seconds N` lowers the time budget; a timed-out or file-capped scan exits with code `4`.
   The SBOM records `sbom-lite:scan:complete=false` (CycloneDX) or an `INCOMPLETE` note (SPDX).
 - `index build` has the same budget. On expiry it exits `4` and writes no index, so a partial index

@@ -4,9 +4,10 @@ The [synthetic pilot](pilot.md) measures regression against generated fixtures. 
 the tool on two real container images, where the only component source is the filesystem itself:
 no source tree, no build file, and no SBOM.
 
-> **Version note:** the numbers in the main tables describe `v0.5.0`. T-22, released in `v0.6.0`,
-> reduces the inferred queue and scan time; see [Effect of T-22](#effect-of-t-22-v060). The
-> checked-in Gitea document is still the `v0.5.0` output.
+> **Version note:** the numbers in the main tables describe `v0.5.0`. T-22 (`v0.6.0`) removes
+> symlink and symbol-shaped noise, and T-23 (`v0.7.0`) adds the Go module graph from the application
+> binaries; see [Effect of T-22](#effect-of-t-22-v060) and
+> [Effect of T-23](#effect-of-t-23-v070). The checked-in Gitea document is still the `v0.5.0` output.
 
 ## Targets
 
@@ -77,14 +78,16 @@ identifier collector each walk the tree and record the same broken symlinks.
 | Gitea | 240 | 121 | 119 dangling certificate symlinks, 2 files over 8 MiB |
 | Miniflux | 239 | 120 | 119 dangling certificate symlinks, 1 file over 8 MiB |
 
-The oversized files are the application binaries themselves:
+The oversized files are:
 
 - `/app/gitea/gitea` — 115 MB
 - `/usr/bin/xgettext` — 9.7 MB
 - `/usr/bin/miniflux` — 26 MB
 
-They are skipped by the 8 MiB per-file cap, so the SBOM covers the operating-system layer but not
-the main application binary. That is the largest coverage gap in this pilot.
+T-23 reads the `.go.buildinfo` section of the two Go binaries and leaves the rest of each file
+unread, so those paths remain in the skip report with a reason that says the build-info section was
+read. `xgettext` is still skipped entirely. Before T-23 the SBOM covered only the operating-system
+layer; now the two applications contribute their module graphs as well.
 
 ## What the inferred layer looks like
 
@@ -146,6 +149,46 @@ The remaining Gitea queue is 66 entries, mostly one identity per shared library
 (`brotlicommon`, `xml2`, `sqlite3`, and so on). `Sfx 5.3`, a historical banner inside BusyBox,
 still survives; it is exactly the kind of low-confidence lead the review queue is for.
 
+### Effect of T-23 (v0.7.0)
+
+The pilot also exposed the largest coverage gap: the 115 MB Gitea binary and the 26 MB Miniflux
+binary are the most important artifacts in each image, and both were absent. Raising the 8 MiB
+per-file cap was not acceptable, so T-23 reads only the small `.go.buildinfo` section through the
+ELF section headers:
+
+| Metric | Gitea before | Gitea after | Miniflux before | Miniflux after |
+|---|---:|---:|---:|---:|
+| Confirmed packages | 87 | 87 | 18 | 18 |
+| Go modules | 0 | 217 | 0 | 34 |
+| Main module + Go standard library | 0 | 2 | 0 | 2 |
+| Inferred entries (all) | 66 | 285 | 5 | 41 |
+| Components total | 153 | 372 | 23 | 59 |
+| Review queue (`needs_review`) | 66 | 66 | 5 | 5 |
+| Scan time (best of three) | 1.35 s | 1.50 s | 0.49 s | 0.54 s |
+| SBOM size | 120 KiB | 314 KiB | 18 KiB | 50 KiB |
+
+The section is 20,352 bytes in Gitea and 3,584 bytes in Miniflux. The rest of each file is still
+never read, so the read cap is intact and the skip report keeps the file with a reason that says
+the section was read.
+
+The module list matches `go version -m` exactly for both binaries: 217/217 and 34/34 `(path,
+version)` pairs, with no extras. Each module, the main module, and the Go standard-library version
+becomes a `golang` component at confidence `0.8`, `method="inferred"`, with a note that the
+metadata is unsigned and a byte offset inside the binary as evidence. `0.8` is above the `0.7`
+review threshold, so the review queue does not grow: it stays at 66 and 5 low-confidence entries
+while 219 and 36 high-confidence leads are added.
+
+Limits of the reader, also recorded in [`limitations.md`](limitations.md):
+
+- Only Go 1.18+ inline build info is parsed. Pre-1.18 binaries store pointers instead and are
+  skipped.
+- A binary whose section headers were removed or rewritten no longer advertises
+  `.go.buildinfo`; the normal skip applies.
+- A module replaced by a local directory is dropped, because the version that was built is
+  unknown and reporting the original version would be wrong.
+- The metadata is linker-written and unsigned. Anyone who can replace the binary can change it,
+  which is why these components never reach confidence `1.0`.
+
 ## Findings
 
 1. **Package-database inventory is exact on real images.** Both collectors reproduced every
@@ -154,9 +197,11 @@ still survives; it is exactly the kind of low-confidence lead the review queue i
    package name and version exactly; 82 point at symlink paths (so the same library is often
    reported twice) and 30 have no package-level match. `0.4`–`0.5` is the right confidence band,
    but the review queue needed de-noising; T-22 removes both sources (see the table above).
-3. **The application binary is invisible.** The main Gitea and Miniflux executables exceed the
-   8 MiB cap and are skipped. Neither binary is covered by a package database either, so the most
-   important artifact in the image is absent from the SBOM.
+3. **Large application binaries need a targeted reader, not a bigger cap.** Before T-23, the main
+   Gitea and Miniflux executables exceeded the 8 MiB cap and were skipped, so the most important
+   artifact in each image was absent. T-23 reads only their `.go.buildinfo` section, keeps the
+   resource contract, and reproduces `go version -m` exactly. The same approach can later cover
+   other formats with small metadata sections.
 4. **Skip accounting double-counts.** Two independent walks record the same dangling symlinks.
    The unique count is 121 and 120, not 240 and 239.
 5. **Throughput is adequate but not free.** 11.8 s for a 180 MB root filesystem is far below the

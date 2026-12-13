@@ -4,7 +4,9 @@ Collectors confirm what a package database or manifest says. This module handles
 
 * an exact SHA-256 match against the bundled index (``method="hash_index"``, 0.95);
 * a shared-library or archive filename that carries a version (``inferred``, 0.5);
-* a printable ``name-version`` string embedded in a binary (``inferred``, 0.4).
+* a printable ``name-version`` string embedded in a binary (``inferred``, 0.4);
+* the Go module graph embedded in a Go ELF binary (``inferred``, 0.8). For files above the 8 MiB
+  read cap only the small ``.go.buildinfo`` section is read, never the whole binary.
 
 Symlink paths are not inferred from: the target is walked under its real path, so using the link
 too would report the same library twice with its SONAME as a second version. Binary strings whose
@@ -22,6 +24,11 @@ import re
 from pathlib import Path
 
 from sbom_lite.collectors.base import CollectorResult, dedupe_components
+from sbom_lite.identifiers.buildinfo import (
+    buildinfo_components,
+    find_buildinfo,
+    read_elf_buildinfo,
+)
 from sbom_lite.indexer import ComponentIndex, IndexEntry, IndexFormatError, load_index
 from sbom_lite.models import KNOWN_PURL_TYPES, Component, Evidence, Method
 from sbom_lite.safefs import (
@@ -306,9 +313,14 @@ def collect_identifiers(
             result.skipped.append(SkippedFile(shown, f"stat failed: {exc.strerror or exc}"))
             continue
         if size > MAX_FILE_BYTES:
-            result.skipped.append(
-                SkippedFile(shown, f"larger than the {MAX_FILE_BYTES} byte read cap")
-            )
+            detected = read_elf_buildinfo(path)
+            reason = f"larger than the {MAX_FILE_BYTES} byte read cap"
+            if detected is not None:
+                info, offset = detected
+                for component in buildinfo_components(resolved, path, info, offset):
+                    add_inferred(component)
+                reason += "; Go build info was read from its ELF section"
+            result.skipped.append(SkippedFile(shown, reason))
             continue
         try:
             data = path.read_bytes()
@@ -317,6 +329,12 @@ def collect_identifiers(
             continue
         if not data:
             continue
+
+        magic = find_buildinfo(data)
+        if magic is not None:
+            parsed, magic_offset = magic
+            for component in buildinfo_components(resolved, path, parsed, magic_offset):
+                add_inferred(component)
 
         if active_index is not None:
             digest = hashlib.sha256(data).hexdigest()
