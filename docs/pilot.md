@@ -1,11 +1,11 @@
 # Pilot: synthetic corpus
 
-- Tool version: `0.4.0`
-- Commit: `e30d06a`
+- Tool version: `0.5.0`
+- Commit: `19c528e`
 - Apps: 20
 - Expected components: 220
 - Predicted component identities: 220
-- Scan time: 0.068 s (ceiling 30 s)
+- Scan time: 0.088 s (ceiling 30 s)
 
 ## Results
 

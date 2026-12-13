@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-13
+
 ### Added
 
 - Exporter output is validated against the official, vendored CycloneDX 1.5 and SPDX 2.3
@@ -121,7 +123,8 @@ All notable changes to this project are documented here. The format follows
 - `docs/safety-review.md` and `docs/limitations.md` describing the safety model and the honest
   limits of the output.
 
-[Unreleased]: https://github.com/nigamelastic/sbom-lite/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/nigamelastic/sbom-lite/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/nigamelastic/sbom-lite/releases/tag/v0.5.0
 [0.4.0]: https://github.com/nigamelastic/sbom-lite/releases/tag/v0.4.0
 [0.3.0]: https://github.com/nigamelastic/sbom-lite/releases/tag/v0.3.0
 [0.2.1]: https://github.com/nigamelastic/sbom-lite/releases/tag/v0.2.1

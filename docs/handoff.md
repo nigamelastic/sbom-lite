@@ -3,10 +3,8 @@
 This page is the cold-start brief for a new contributor or agent. It records what is done, how to
 prove it, and what to pick up next, so no conversation history is required.
 
-**Last updated:** 2026-12-11 · **Latest release:** `v0.4.0` (commit `63b1a85`, GitHub and PyPI)
-· **Unreleased on `main`:** T-16 Homebrew and Nix collectors, T-17 published-schema validation,
-T-18 bounded `index build`, T-19 determinism and performance guards, T-20 extended read-only guard,
-T-21 parser fuzzing.
+**Last updated:** 2026-12-13 · **Latest release:** `v0.5.0` (GitHub and PyPI)
+· **Unreleased on `main`:** nothing. **Next milestone:** M7, to be defined by RFC.
 
 ---
 
@@ -14,12 +12,12 @@ T-21 parser fuzzing.
 
 | Item | State |
 |---|---|
-| Version | `0.4.0` in `pyproject.toml` and `src/sbom_lite/__init__.py` |
-| Release | [v0.4.0](https://github.com/nigamelastic/sbom-lite/releases/tag/v0.4.0), published to [PyPI](https://pypi.org/project/sbom-lite/0.4.0/) via trusted publishing |
+| Version | `0.5.0` in `pyproject.toml` and `src/sbom_lite/__init__.py` |
+| Release | [v0.5.0](https://github.com/nigamelastic/sbom-lite/releases/tag/v0.5.0), published to [PyPI](https://pypi.org/project/sbom-lite/0.5.0/) via trusted publishing |
 | Branch | `main` only; no feature branches, no open pull requests, no open issues |
 | Tests | 316 passing in under two seconds; read-only guard active |
 | CI | `main` green: lint, types, tests (3.12–3.14), read-only guarantee, dependency audit, dependency review, CodeQL |
-| Milestones | M0–M5 released; M6 cards done, `v0.5.0` release pending, in [`ROADMAP.md`](../ROADMAP.md) |
+| Milestones | M0–M6 released; M7 to be defined by RFC, in [`ROADMAP.md`](../ROADMAP.md) |
 | Tasks | T-01–T-21 done in [`TASKS.md`](../TASKS.md) |
 | Wiki | Synced from `docs/wiki/`; run `./tools/sync_wiki.sh` after editing those pages |
 
@@ -42,7 +40,7 @@ bandit -c pyproject.toml -r src
 pytest -q                       # 316 passed
 
 # Published artefact, in a separate venv so the editable install is not replaced:
-python -m venv /tmp/sbom-lite-pypi && /tmp/sbom-lite-pypi/bin/pip install sbom-lite==0.4.0
+python -m venv /tmp/sbom-lite-pypi && /tmp/sbom-lite-pypi/bin/pip install sbom-lite==0.5.0
 /tmp/sbom-lite-pypi/bin/sbom-lite scan tests/fixtures/linux/combined --out /tmp/bom.json --no-timestamps
 sbom-lite review /tmp/bom.json
 ```
