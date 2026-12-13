@@ -71,7 +71,7 @@ def package_db_component(
     package_type: str,
     root: Path,
     path: Path,
-    line: int,
+    line: int | None,
     signed: bool,
     license: str | None = None,
 ) -> Component:

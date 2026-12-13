@@ -62,6 +62,10 @@ always restores the original functions. Only paths explicitly allowlisted may be
 is allowlisted, the scan root is protected. Tests that must write fixtures while a guard is active
 pass `tmp_path` through `allowed_writes`.
 
+One read path bypasses the Python wrappers: the sqlite rpmdb is opened by the SQLite C library.
+The collector therefore uses `mode=ro&immutable=1`, and its tests compare the database directory
+before and after to prove that no WAL, SHM, journal, or mtime change is produced.
+
 ### Layer 3 — Tests
 
 Every collector test runs under the `assert_read_only` fixture. Any write or subprocess attempt
@@ -90,6 +94,7 @@ URI used by the redaction tests. Scope, results, and the allowlist policy are in
 | Scan duration | 10 minutes, enforced by `--max-seconds` | Bounds total work on huge trees |
 | Binary string scan | first 8 MiB, enforced | Deterministic and cheap |
 | ELF metadata scan | section table ≤ 256 KiB, string table ≤ 64 KiB, build info ≤ 4 MiB | Covers large Go binaries without reading them |
+| sqlite rpmdb | read-only + immutable, 64 KiB header prefix per package, 10,000 packages | Covers RPM 4.16+ without reading whole headers |
 | Skip list | sockets, devices, FIFOs, symlinks escaping the root, enforced | Avoid blocking reads and escapes |
 
 Truncated reads, skipped files, and budget expiry are counted and reported in the scan summary.

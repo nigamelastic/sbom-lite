@@ -7,7 +7,8 @@
 4. Open a pull request into `main`.
 
 Required checks: `pr-title`, ruff/format/mypy/bandit plus tests on 3.12–3.14, the read-only
-guarantee job, the dependency audit, and dependency review.
+guarantee job, the dependency audit, dependency review, CodeQL, the secret scan, and the package
+build.
 
 AI-assisted contributions are allowed with disclosure; you remain responsible for the result.
 Never paste real scan data, credentials, or proprietary code into a prompt or issue.

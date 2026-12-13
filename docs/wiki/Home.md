@@ -9,6 +9,7 @@ binaries, and pre-unpacked container layers, then exports CycloneDX 1.5 or SPDX 
 - [Repository](https://github.com/nigamelastic/sbom-lite)
 - [README](https://github.com/nigamelastic/sbom-lite/blob/main/README.md)
 - [Architecture](Architecture)
+- [Field pilots](Field-Pilots)
 - [Component index](Index)
 - [Safety and limits](Safety-and-Limits)
 - [Contributing](Contributing)
@@ -19,8 +20,23 @@ binaries, and pre-unpacked container layers, then exports CycloneDX 1.5 or SPDX 
 
 Current release: **v0.7.1**. M0–M6 are released, along with the field-driven T-22 inference
 de-noising, T-23 Go build-info coverage, T-24 per-path skip counts, T-25 Debian dpkg validation,
-and T-26 repository secret scanning; the next milestone is to be defined by RFC. See the
+and T-26 repository secret scanning. T-27 release-artifact checks and T-28 sqlite rpmdb support are
+on `main` and unreleased; the next milestone is to be defined by RFC. See the
 [handoff brief](https://github.com/nigamelastic/sbom-lite/blob/main/docs/handoff.md) for state and next tasks.
+
+## Recent changes
+
+- **T-28 — sqlite rpmdb.** RPM 4.16+ `rpmdb.sqlite` is read read-only and immutable, with bounded
+  headers. Rocky Linux 9 reports 147/147 packages against `rpm -qa`. See
+  [Field pilots](Field-Pilots).
+- **T-27 — release-artifact checks.** Every pull request builds the wheel and sdist, runs
+  `twine check`, inspects the contents, and smoke-scans from a clean wheel install.
+- **T-26 — secret scanning.** TruffleHog scans the current tree and full git history offline;
+  a pytest guard covers token formats and personal paths. See
+  [Safety and limits](Safety-and-Limits).
+- **T-25 — Debian field pilot.** amd64 and arm64 root filesystems, 88/88 dpkg packages on both.
+- **T-24 — per-path skip counts.** Gitea 240 → 121 and Miniflux 239 → 120, with no component
+  changes.
 
 ## Install
 

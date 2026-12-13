@@ -137,7 +137,8 @@ The tarball checksums are in the target table. Nothing in either rootfs is modif
   build are outside the measurement.
 - Ground truth is the image's own dpkg database. The scan checks that sbom-lite reads it completely;
   it does not prove that the packages are trustworthy or correctly signed.
-- RPM is still unmeasured. The text-export collector has synthetic coverage only.
+- Debian dpkg is measured here; RPM is measured separately on Rocky Linux 9 in
+  [`pilot-rpm.md`](pilot-rpm.md).
 - The arm64 tree is scanned on an x86_64 host. That is representative for file parsing, but it is
   not a test on arm64 hardware.
 - Absolute symlinks inside the rootfs are skipped conservatively, as described above.

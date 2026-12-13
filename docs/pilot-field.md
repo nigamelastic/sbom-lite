@@ -232,7 +232,8 @@ after the run; nothing in it is modified.
 ## Limitations
 
 - **Both images are Alpine-based (`apk`).** Debian dpkg is measured separately on amd64 and arm64
-  root filesystems in [`pilot-dpkg.md`](pilot-dpkg.md); RPM remains unmeasured.
+  root filesystems in [`pilot-dpkg.md`](pilot-dpkg.md), and RPM on Rocky Linux 9 in
+  [`pilot-rpm.md`](pilot-rpm.md).
 - Only `linux/amd64` was tested, and only the tags above. Different tags, architectures, or build
   dates can contain different packages.
 - The ground truth is the image's own package database. The pilot checks that sbom-lite reads it

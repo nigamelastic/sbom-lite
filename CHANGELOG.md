@@ -8,6 +8,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- RPM 4.16+ sqlite rpmdb support. `var/lib/rpm/rpmdb.sqlite` (and the `/usr/lib/sysimage/rpm`
+  location) is read read-only and immutable, with a bounded header prefix per package. The Rocky
+  Linux 9 field target reports 147/147 packages matching `rpm -qa`, with 144 licence expressions
+  and three over-length expressions omitted with a warning. See [`docs/pilot-rpm.md`](docs/pilot-rpm.md).
 - A `package build` CI job builds the sdist and wheel on every pull request, checks metadata with
   `twine`, inspects the contents for caches, virtualenvs, environment files, keys, and scan outputs,
   and smoke-tests the wheel in a clean environment. The checker is in [`tools/check_dist.py`](tools/check_dist.py).
