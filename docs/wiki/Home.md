@@ -17,8 +17,9 @@ binaries, and pre-unpacked container layers, then exports CycloneDX 1.5 or SPDX 
 - [Roadmap](Roadmap)
 - [Support](Support)
 
-Current release: **v0.7.0**. M0–M6 are released, along with the field-driven T-22 inference
-de-noising and T-23 Go build-info coverage; the next milestone is to be defined by RFC. See the
+Current release: **v0.7.1**. M0–M6 are released, along with the field-driven T-22 inference
+de-noising, T-23 Go build-info coverage, T-24 per-path skip counts, T-25 Debian dpkg validation,
+and T-26 repository secret scanning; the next milestone is to be defined by RFC. See the
 [handoff brief](https://github.com/nigamelastic/sbom-lite/blob/main/docs/handoff.md) for state and next tasks.
 
 ## Install

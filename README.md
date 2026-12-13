@@ -17,13 +17,16 @@ own.
 
 *Animated demo: inventory, identify, and review. Click it for the interactive architecture diagram.*
 
-> **Status: alpha.** [v0.7.0](https://github.com/nigamelastic/sbom-lite/releases/tag/v0.7.0) reads
-> the Go module graph from application binaries even when they exceed the 8 MiB read cap. It builds
-> on the v0.6.0 inference de-noising and field pilot on real Gitea and Miniflux images, alongside
-> Homebrew/Nix collection, published-schema validation, a bounded `index build`, determinism
+> **Status: alpha.** [v0.7.1](https://github.com/nigamelastic/sbom-lite/releases/tag/v0.7.1) fixes
+> per-path skip counts, adds a Debian amd64/arm64 field pilot, and adds repository secret scanning.
+> It builds on v0.7.0, which reads
+> the Go module graph from application binaries even when they exceed the 8 MiB read cap, and on
+> the v0.6.0 inference de-noising and field pilot on real Gitea and Miniflux images. Also included
+> are Homebrew/Nix collection, published-schema validation, a bounded `index build`, determinism
 > guards, an extended read-only guard, parser fuzzing, package and language collectors, container
-> layers, hash matching, CycloneDX/SPDX export, diff, review, local index building, and a synthetic
-> pilot corpus. M0–M6 are released and the field-driven T-22 and T-23 are in. The bundled hash index is
+> layers, hash matching, CycloneDX/SPDX export, diff, review, local index building, a synthetic
+> pilot corpus, and repository secret scanning. M0–M6 are released and the field-driven T-22, T-23,
+> T-24, T-25, and T-26 are in. The bundled hash index is
 > **synthetic** and identifies nothing real; build a local index with `index build --manifest` and
 > pass it with `scan --index`. New contributors: start with
 > [`docs/handoff.md`](docs/handoff.md).
@@ -54,6 +57,7 @@ and emits standard [CycloneDX](https://cyclonedx.org/) and [SPDX](https://spdx.d
 | Output | CycloneDX 1.5 JSON, SPDX 2.3 JSON |
 | Confidence | Every component carries `confidence`, `method`, and an evidence pointer |
 | Review | `sbom-lite review` explains low-confidence guesses in plain language |
+| Repository hygiene | TruffleHog full-history scan and an offline pytest guard; see [`docs/secret-hygiene.md`](docs/secret-hygiene.md) |
 | Change tracking | `sbom-lite diff` reports added, removed, and changed components |
 | Local index | Filename or manifest-driven `index build`, usable with `scan --index`; see [`docs/index.md`](docs/index.md) |
 | Evaluation | 20-app synthetic corpus plus Gitea/Miniflux and Debian amd64/arm64 field pilots; see [`docs/pilot.md`](docs/pilot.md), [`docs/pilot-field.md`](docs/pilot-field.md), and [`docs/pilot-dpkg.md`](docs/pilot-dpkg.md) |
@@ -238,8 +242,9 @@ The read-only guarantee is a gate for every milestone. Full detail lives in [`RO
 | **M5** CLI and pilot | Full CLI, docs, sample tree, pilot notes | Done; v0.4.0 released |
 | **M6** Coverage and assurance | Homebrew/Nix, schema checks, bounded `index build`, determinism, fuzzing | Done; v0.5.0 released |
 
-Post-M6 field hardening — T-22 inference de-noising (v0.6.0) and T-23 Go build-info coverage
-(v0.7.0), both driven by the Gitea/Miniflux pilot — is released.
+Post-M6 field hardening — T-22 inference de-noising (v0.6.0), T-23 Go build-info coverage (v0.7.0),
+and T-24/T-25 skip accounting plus Debian dpkg validation, with T-26 repository secret scanning
+(v0.7.1) — is released.
 
 Task-level status is tracked in [`TASKS.md`](TASKS.md). Current state and the next queue are in
 [`docs/handoff.md`](docs/handoff.md). Pilot numbers and their caveats are in
