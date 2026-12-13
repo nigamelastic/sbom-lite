@@ -113,3 +113,17 @@ def test_spdx_validation_rejects_an_invalid_checksum_algorithm(
 
     with pytest.raises(AssertionError, match="published schema"):
         assert_valid_spdx(payload)
+
+
+def test_checked_in_example_scan_stays_valid_and_path_free(repo_root: Path) -> None:
+    """The README example is committed output; keep it schema-valid and free of host paths."""
+    document = repo_root / "docs" / "examples" / "repo-scan.cdx.json"
+    payload: dict[str, Any] = json.loads(document.read_text(encoding="utf-8"))
+
+    assert_valid_cyclonedx(payload)
+
+    text = json.dumps(payload)
+    assert "/tmp/" not in text
+    assert "/home/" not in text
+    properties = {item["name"]: item["value"] for item in payload["metadata"]["properties"]}
+    assert properties["sbom-lite:scan:complete"] == "true"
