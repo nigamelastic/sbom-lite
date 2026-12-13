@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- A Debian 12.15 slim field pilot on amd64 and arm64 root filesystems: 88/88 dpkg packages on both
+  architectures, with pinned artifact commits, checksums, deterministic scans, and the absolute
+  symlink limitation recorded. See [`docs/pilot-dpkg.md`](docs/pilot-dpkg.md).
+
 ### Fixed
 
 - `sbom-lite:scan:skipped` and the stderr note count each skipped path once, not once per collector

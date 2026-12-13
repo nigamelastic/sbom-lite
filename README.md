@@ -56,7 +56,7 @@ and emits standard [CycloneDX](https://cyclonedx.org/) and [SPDX](https://spdx.d
 | Review | `sbom-lite review` explains low-confidence guesses in plain language |
 | Change tracking | `sbom-lite diff` reports added, removed, and changed components |
 | Local index | Filename or manifest-driven `index build`, usable with `scan --index`; see [`docs/index.md`](docs/index.md) |
-| Evaluation | 20-app synthetic corpus with recorded precision/recall in [`docs/pilot.md`](docs/pilot.md) |
+| Evaluation | 20-app synthetic corpus plus Gitea/Miniflux and Debian amd64/arm64 field pilots; see [`docs/pilot.md`](docs/pilot.md), [`docs/pilot-field.md`](docs/pilot-field.md), and [`docs/pilot-dpkg.md`](docs/pilot-dpkg.md) |
 | Reproducibility | `--no-timestamps` produces byte-identical output for the same tree |
 
 ### Design principles
@@ -189,7 +189,9 @@ broken fixtures. See [`docs/examples/README.md`](docs/examples/README.md) for th
 A field pilot on two real self-hosted images — Gitea 28.4.0 and Miniflux 2.3.6 — reports exact APK
 inventory (87/87 and 18/18 packages) and audits the inferred entries one by one. It is in
 [`docs/pilot-field.md`](docs/pilot-field.md), with the Gitea document checked in beside the
-repository scan.
+repository scan. A second pilot covers Debian 12.15 slim root filesystems on amd64 and arm64:
+88/88 dpkg packages on both, with pinned artifacts and checksums in
+[`docs/pilot-dpkg.md`](docs/pilot-dpkg.md).
 
 ---
 

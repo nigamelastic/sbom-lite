@@ -28,8 +28,9 @@ then added the Go module graph read from the two application binaries: 217 and 3
 main module and standard library, matching `go version -m` exactly. Resulting totals are 372 and
 59 components, with the review queue unchanged at 66 and 5. T-24 fixed skip accounting, so the
 status now reports the 121 and 120 unique skipped paths instead of walk events. The entry-by-entry
-audit is in [`pilot-field.md`](pilot-field.md). Debian/RPM targets and other architectures remain
-unmeasured.
+audit is in [`pilot-field.md`](pilot-field.md). The Debian 12.15 amd64 and arm64 pilot reports
+88/88 dpkg packages on both, with deterministic scans; see [`pilot-dpkg.md`](pilot-dpkg.md). RPM
+remains unmeasured.
 
 ---
 
@@ -78,10 +79,11 @@ Expected: every command exits `0`, the SBOM contains `sbom-lite:scan:complete=tr
   headers, the section table, the string table, and the section body.
 - **Example output:** a checked-in CycloneDX scan of the repository at v0.5.0 and of the Gitea
   28.4.0 image at v0.7.0, with their caveats, in [`examples/`](examples/README.md).
-- **Field pilot:** Gitea and Miniflux images, exact package-database inventory, and an audit of the
-  inferred layer in [`pilot-field.md`](pilot-field.md). The audit drove T-22, which removed 85 of
-  Gitea's 151 inferred entries without touching the 87 confirmed packages, and T-23, which added
-  the application module graphs without growing the review queue.
+- **Field pilots:** Gitea and Miniflux images, exact APK inventory, and an audit of the inferred
+  layer in [`pilot-field.md`](pilot-field.md); Debian 12.15 amd64/arm64 rootfs, exact dpkg
+  inventory, in [`pilot-dpkg.md`](pilot-dpkg.md). The Gitea audit drove T-22, which removed 85 of
+  its 151 inferred entries without touching the 87 confirmed packages, and T-23, which added the
+  application module graphs without growing the review queue.
 - **Assurance:** end-to-end determinism guards (byte-identical output, timestamps the only
   permitted difference), a 30 s ceiling on the 20-app pilot scan, and Hypothesis fuzzing for
   every parser and container-layer precedence.
@@ -100,11 +102,12 @@ unreleased on `main`.
 
 Next:
 
-- **Extend the field pilot** to a dpkg or rpm target, a non-amd64 image, and a Go application binary
-  under the 8 MiB cap, so the small-file build-info path is measured on a real tree as well.
+- **Extend the field pilot** to an RPM target and a Go application binary under the 8 MiB cap, so
+  the small-file build-info path is measured on a real tree as well. Debian dpkg on amd64 and arm64
+  is now covered in [`pilot-dpkg.md`](pilot-dpkg.md).
 - **Open an RFC for M7** rather than adding cards to M6.
-- **Pick the next gap from the pilot:** non-Go large binaries remain skipped, and the dpkg/rpm and
-  non-amd64 targets are still unmeasured.
+- **Pick the next gap from the pilot:** non-Go large binaries remain skipped, RPM remains
+  unmeasured, and absolute symlinks inside a scanned rootfs are still treated as escapes.
 - Keep `docs/handoff.md`, the wiki, and `TASKS.md` in sync as part of each change.
 
 ---

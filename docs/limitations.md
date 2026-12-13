@@ -41,7 +41,9 @@ vulnerability-free.
 - **Renamed or vendored code** loses its provenance.
 - **Symlinks are not used for inference.** The target is read under its real path, so a version
   that exists only in a symlink's name is not reported. Symlinks that escape the scan root are
-  skipped entirely.
+  skipped entirely. In a container or rootfs tree, an absolute link such as
+  `/etc/alternatives/awk -> /usr/bin/mawk` is treated as escaping because the host would resolve it
+  outside the tree; the target is still walked, but the link name is not used as evidence.
 - **Binary-string inference ignores some names.** All-caps candidates and names containing
   underscores are rejected as likely ELF symbol versions or protocol tokens, so an all-caps
   product banner can be missed along with the false positives it avoids.
