@@ -18,8 +18,8 @@ PyPI with trusted publishing.
 1. Create `release/vX.Y.Z` from an up-to-date `main`.
 2. Bump the version and changelog, then open `release: vX.Y.Z` against `main`.
 3. Confirm required CI checks are green:
-   `pr-title`, the Python 3.12–3.14 matrix, `read-only guarantee`, `dependency audit`, and
-   `dependency-review`.
+   `pr-title`, the Python 3.12–3.14 matrix, `read-only guarantee`, `dependency audit`,
+   `dependency-review`, `CodeQL`, and `secret scan`.
 4. Squash-merge.
 5. Merge any follow-up documentation fix through a normal pull request; never push to `main`.
 

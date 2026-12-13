@@ -16,7 +16,7 @@ prove it, and what to pick up next, so no conversation history is required.
 | Release | [v0.7.1](https://github.com/nigamelastic/sbom-lite/releases/tag/v0.7.1) (commit `591bbf5`), published to [PyPI](https://pypi.org/project/sbom-lite/0.7.1/) via trusted publishing |
 | Branch | `main` only; no feature branches, no open pull requests, no open issues |
 | Tests | 347 passing in under three seconds; read-only guard and secret-hygiene guard active |
-| CI | `main` green: lint, types, tests (3.12–3.14), read-only guarantee, dependency audit, dependency review, CodeQL |
+| CI | `main` green: lint, types, tests (3.12–3.14), read-only guarantee, dependency audit, dependency review, CodeQL, secret scan |
 | Milestones | M0–M6 released; M7 to be defined by RFC, in [`ROADMAP.md`](../ROADMAP.md) |
 | Tasks | T-01–T-26 done in [`TASKS.md`](../TASKS.md) |
 | Wiki | Synced from `docs/wiki/`; run `./tools/sync_wiki.sh` after editing those pages |
