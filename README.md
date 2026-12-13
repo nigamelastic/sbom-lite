@@ -57,7 +57,7 @@ and emits standard [CycloneDX](https://cyclonedx.org/) and [SPDX](https://spdx.d
 | Output | CycloneDX 1.5 JSON, SPDX 2.3 JSON |
 | Confidence | Every component carries `confidence`, `method`, and an evidence pointer |
 | Review | `sbom-lite review` explains low-confidence guesses in plain language |
-| Repository hygiene | TruffleHog full-history scan and an offline pytest guard; see [`docs/secret-hygiene.md`](docs/secret-hygiene.md) |
+| Repository hygiene | TruffleHog full-history scan, an offline pytest guard, and a package build job that inspects wheel/sdist contents; see [`docs/secret-hygiene.md`](docs/secret-hygiene.md) |
 | Change tracking | `sbom-lite diff` reports added, removed, and changed components |
 | Local index | Filename or manifest-driven `index build`, usable with `scan --index`; see [`docs/index.md`](docs/index.md) |
 | Evaluation | 20-app synthetic corpus plus Gitea/Miniflux and Debian amd64/arm64 field pilots; see [`docs/pilot.md`](docs/pilot.md), [`docs/pilot-field.md`](docs/pilot-field.md), and [`docs/pilot-dpkg.md`](docs/pilot-dpkg.md) |

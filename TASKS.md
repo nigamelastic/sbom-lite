@@ -513,3 +513,24 @@ All CLI commands, the pilot corpus, and precision/recall measurement are impleme
 
 **Files:** `tests/test_secret_hygiene.py`, `.github/workflows/ci.yml`, `docs/secret-hygiene.md`.
 **Estimate:** 2 h. **Depends on:** T-01, T-17.
+
+---
+
+## T-27 — Verify release artifacts in CI `[review]`
+
+**Steps**
+1. Add `tools/check_dist.py` to inspect a built wheel and sdist for caches, virtualenvs, `.env`
+   files, keys, scan outputs, and unexpected wheel members.
+2. Add a `package build` CI job that builds the sdist and wheel, runs `twine check`, inspects the
+   contents, installs the wheel in a clean venv, and smoke-scans the committed fixture tree.
+3. Make the job a required check alongside the existing CI jobs.
+4. Record the build checks in the release process and secret-hygiene notes.
+
+**Acceptance criteria**
+- A wheel containing a file outside `sbom_lite/` or its `dist-info` fails the check.
+- An sdist containing a cache, virtualenv, `.env`, key, or scan output fails the check.
+- The wheel installs in a clean venv and produces a complete 8-component fixture scan.
+- The release process lists the new required check.
+
+**Files:** `tools/check_dist.py`, `.github/workflows/ci.yml`, docs. **Estimate:** 1 h.
+**Depends on:** T-01, T-17.

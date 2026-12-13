@@ -127,6 +127,7 @@ sbom-lite --help
 | T-24 | Count each skipped path once | `collectors/base.py`, `cli.py`, tests, docs |
 | T-25 | Debian dpkg field validation (amd64, arm64) | `docs/pilot-dpkg.md`, README, pilot docs, handoff |
 | T-26 | Secret scanning in CI and tests | `tests/test_secret_hygiene.py`, `.github/workflows/ci.yml`, `docs/secret-hygiene.md` |
+| T-27 | Verify release artifacts in CI | `tools/check_dist.py`, `.github/workflows/ci.yml`, docs |
 
 ---
 

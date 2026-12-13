@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project aims to follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- A `package build` CI job builds the sdist and wheel on every pull request, checks metadata with
+  `twine`, inspects the contents for caches, virtualenvs, environment files, keys, and scan outputs,
+  and smoke-tests the wheel in a clean environment. The checker is in [`tools/check_dist.py`](tools/check_dist.py).
+
 ## [0.7.1] - 2026-12-14
 
 ### Added

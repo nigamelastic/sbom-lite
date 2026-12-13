@@ -11,8 +11,8 @@ tree, commits, and release artefacts.
 - **The checked-out tree** with TruffleHog on every CI run.
 - **The full git history** with TruffleHog on every CI run, so a secret that was committed and then
   removed is still caught.
-- **The built wheel and sdist** are checked by the release workflow's build; the packaging check is
-  that no local caches, virtualenvs, `.env` files, or scan outputs are included.
+- **The built wheel and sdist** are inspected by the `package build` CI job; the packaging check
+  is that no local caches, virtualenvs, `.env` files, keys, or scan outputs are included.
 
 Exclusions are limited to VCS, build, virtualenv, and cache directories
 (`.github/trufflehog-exclude.txt`). Source files, tests, fixtures, documentation, and workflows are
@@ -55,6 +55,10 @@ Scanning the compressed sdist directly reports the same synthetic fixture becaus
 opaque to the line-level `trufflehog:ignore` tag. Extracting it and scanning the files reports zero
 findings.
 
+The `package build` CI job repeats this on every pull request: it builds the artefacts, runs
+`twine check`, inspects them with `tools/check_dist.py`, and installs the wheel in a clean venv for
+a fixture scan. The job is a required check, so a packaging regression cannot be merged unnoticed.
+
 The single history finding is the fake credential
 `postgres://app:s3cr3t@db.example/db` used to prove that `sbom_lite.redact` removes passwords from <!-- trufflehog:ignore synthetic example -->
 evidence and errors. It has been present since the first redaction test. The current source line
@@ -94,6 +98,10 @@ trufflehog filesystem . --no-update --no-verification --fail \
   --exclude-paths .github/trufflehog-exclude.txt
 python tools/trufflehog_gate.py
 pytest -q tests/test_secret_hygiene.py
+
+python -m build
+python tools/check_dist.py dist
+
 ```
 
 ## Limitations

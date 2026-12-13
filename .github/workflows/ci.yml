@@ -138,3 +138,48 @@ jobs:
 
       - name: Audit full git history
         run: python tools/trufflehog_gate.py
+
+  package-build:
+    name: package build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Install build tools
+        run: python -m pip install --upgrade build twine
+
+      - name: Build sdist and wheel
+        run: python -m build
+
+      - name: Check package metadata
+        run: twine check dist/*
+
+      - name: Inspect artifact contents
+        run: python tools/check_dist.py dist
+
+      - name: Smoke-test the wheel in a clean venv
+        run: |
+          python -m venv /tmp/wheel-venv
+          /tmp/wheel-venv/bin/pip install --quiet dist/*.whl
+          /tmp/wheel-venv/bin/sbom-lite --version
+          /tmp/wheel-venv/bin/sbom-lite scan tests/fixtures/linux/combined \
+            --no-timestamps --out /tmp/wheel-bom.json
+          /tmp/wheel-venv/bin/python - <<'PY'
+          import json
+
+          document = json.load(open("/tmp/wheel-bom.json"))
+          properties = {item["name"]: item["value"] for item in document["metadata"]["properties"]}
+          assert properties["sbom-lite:scan:complete"] == "true"
+          assert len(document["components"]) == 8
+          print("wheel smoke scan: 8 components, complete")
+          PY
