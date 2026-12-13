@@ -401,7 +401,7 @@ All CLI commands, the pilot corpus, and precision/recall measurement are impleme
 
 ---
 
-## T-22 — De-noise inferred results `[review]`
+## T-22 — De-noise inferred results `[done]`
 
 **Steps**
 1. Do not infer from symlink paths; the target is already walked under its real path, so a
@@ -411,7 +411,7 @@ All CLI commands, the pilot corpus, and precision/recall measurement are impleme
    tokens (`TLS`), not component names.
 3. Keep filename inference for legitimate names that contain underscores
    (`libgdbm_compat.so.4.0.0`).
-4. Add synthetic fixtures for symlinks, symbol-version strings, and mixed-case banners, then
+4. Add synthetic tests for symlinks, symbol-version strings, and mixed-case banners, then
    re-run the field pilot to record the change.
 
 **Acceptance criteria**
