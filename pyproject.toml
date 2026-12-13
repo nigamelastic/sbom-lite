@@ -77,6 +77,7 @@ include = [
 minversion = "8.0"
 addopts = "-ra --strict-markers --strict-config"
 testpaths = ["tests"]
+pythonpath = ["."]
 markers = [
   "read_only: test asserts the read-only guarantee while it runs",
 ]
