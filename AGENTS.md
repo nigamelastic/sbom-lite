@@ -125,6 +125,7 @@ sbom-lite --help
 | T-22 | De-noise inferred results | `identifiers/heuristics.py`, tests, docs |
 | T-23 | Go build info in large binaries | `identifiers/buildinfo.py`, `identifiers/heuristics.py`, tests, docs |
 | T-24 | Count each skipped path once | `collectors/base.py`, `cli.py`, tests, docs |
+| T-25 | Debian dpkg field validation (amd64, arm64) | `docs/pilot-dpkg.md`, README, pilot docs, handoff |
 
 ---
 

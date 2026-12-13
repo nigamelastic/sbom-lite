@@ -468,3 +468,25 @@ All CLI commands, the pilot corpus, and precision/recall measurement are impleme
 
 **Files:** `collectors/base.py`, `cli.py`, `tests/test_cli.py`, docs.
 **Estimate:** 1 h. **Depends on:** T-01, T-22, T-23.
+
+---
+
+## T-25 — Validate dpkg on Debian amd64 and arm64 `[review]`
+
+**Steps**
+1. Pull the pinned Debian 12.15 slim rootfs artefacts for amd64 and arm64 from the official
+   debuerreotype artifacts, and record the branch commit and tarball SHA-256.
+2. Scan both offline with `main` (v0.7.0 plus T-24) and compare every `(name, version)` pair with
+   `/var/lib/dpkg/status`.
+3. Record the inferred layer, skips, determinism, and scan time in `docs/pilot-dpkg.md`.
+4. Update the pilot limitations, README evaluation row, and handoff with the dpkg and non-amd64
+   evidence.
+
+**Acceptance criteria**
+- 88/88 exact packages on both architectures; no missing, extra, or version-mismatched entries.
+- Scans are complete, offline, deterministic, and finish well inside the time budget.
+- The report records artifact provenance and states what remains unmeasured: RPM, running-system
+  state, and absolute internal symlinks.
+
+**Files:** `docs/pilot-dpkg.md`, README, pilot docs, handoff. **Estimate:** 2 h.
+**Depends on:** T-04, T-24.
