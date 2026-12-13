@@ -183,6 +183,11 @@ eight inferred entries at 0.4–0.6. Every name is synthetic; it demonstrates th
 the honest confidence labels, not sbom-lite's own dependencies. The two warnings are deliberately
 broken fixtures. See [`docs/examples/README.md`](docs/examples/README.md) for the breakdown.
 
+A field pilot on two real self-hosted images — Gitea 28.4.0 and Miniflux 2.3.6 — reports exact APK
+inventory (87/87 and 18/18 packages) and audits the inferred entries one by one. It is in
+[`docs/pilot-field.md`](docs/pilot-field.md), with the Gitea document checked in beside the
+repository scan.
+
 ---
 
 ## Safety model

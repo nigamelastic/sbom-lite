@@ -1,5 +1,8 @@
 # Pilot: synthetic corpus
 
+This page covers the generated regression corpus. A field pilot on two real container
+images is in [`pilot-field.md`](pilot-field.md).
+
 - Tool version: `0.5.0`
 - Commit: `19c528e`
 - Apps: 20

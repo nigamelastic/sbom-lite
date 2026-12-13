@@ -11,6 +11,9 @@ All notable changes to this project are documented here. The format follows
 - A checked-in CycloneDX example produced by scanning this repository at `v0.5.0`, with a
   breakdown in [`docs/examples/README.md`](docs/examples/README.md) and a schema test that keeps
   it valid and free of host paths.
+- A field pilot on the official Gitea 28.4.0 and Miniflux 2.3.6 container images: exact APK
+  inventory (87/87 and 18/18 packages), an audit of every inferred entry, and a checked-in Gitea
+  CycloneDX document. See [`docs/pilot-field.md`](docs/pilot-field.md).
 
 ## [0.5.0] - 2026-12-13
 
