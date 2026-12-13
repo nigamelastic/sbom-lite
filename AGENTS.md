@@ -122,6 +122,7 @@ sbom-lite --help
 | T-19 | Determinism and performance guards | `tests/`, `tools/run_pilot.py`, `docs/pilot.md` |
 | T-20 | Extended read-only guard | `tests/conftest.py`, `tests/test_read_only.py` |
 | T-21 | Parser fuzzing | `tests/`, `collectors/`, `identifiers/`, `pyproject.toml` |
+| T-22 | De-noise inferred results | `identifiers/heuristics.py`, tests, docs |
 
 ---
 

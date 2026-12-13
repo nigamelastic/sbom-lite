@@ -6,6 +6,11 @@ Collectors confirm what a package database or manifest says. This module handles
 * a shared-library or archive filename that carries a version (``inferred``, 0.5);
 * a printable ``name-version`` string embedded in a binary (``inferred``, 0.4).
 
+Symlink paths are not inferred from: the target is walked under its real path, so using the link
+too would report the same library twice with its SONAME as a second version. Binary strings whose
+candidate name looks like an ELF symbol version or a protocol token are ignored; see
+:func:`_plausible_binary_name`.
+
 Nothing here claims certainty. Inferred results carry an evidence offset and a note explaining how
 to verify them, and the component model keeps them below confidence 1.0.
 """
@@ -96,6 +101,16 @@ def _clean_name(value: str, *, strip_library_prefix: bool = False) -> str | None
     return name if len(name) >= 3 else None
 
 
+def _plausible_binary_name(name: str) -> bool:
+    """Reject symbol-version and protocol-shaped strings that are not component names.
+
+    ELF symbol versions such as ``LIBXML2_2.4.30`` and protocol banners such as ``TLS 1.3`` match
+    the loose ``name version`` patterns but are not components. Requiring at least one lowercase
+    letter and no underscore keeps mixed-case product names while dropping those shapes.
+    """
+    return not name.isupper() and "_" not in name
+
+
 def identity_from_filename(path: Path) -> tuple[str, str, str] | None:
     """Return ``(name, version, package_type)`` from a versioned filename, if any.
 
@@ -167,7 +182,11 @@ def _binary_components(root: Path, path: Path, data: bytes) -> list[Component]:
                     strip_library_prefix=suffix.startswith((b".so", b".dylib", b".dll")),
                 )
                 version = match.group(2).decode("ascii", errors="replace")
-                if name is None or (name.casefold(), version) in seen:
+                if (
+                    name is None
+                    or not _plausible_binary_name(name)
+                    or (name.casefold(), version) in seen
+                ):
                     continue
                 seen.add((name.casefold(), version))
                 components.append(
@@ -276,6 +295,10 @@ def collect_identifiers(
         if deadline is not None and deadline.expired():
             result.mark_incomplete(deadline.reason)
             break
+        if path.is_symlink():
+            # The target is walked under its real path. Reading both would report the same
+            # library twice, once with the symlink's SONAME as its version.
+            continue
         shown = relative_posix(resolved, path)
         try:
             size = path.stat().st_size

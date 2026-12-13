@@ -15,6 +15,13 @@ All notable changes to this project are documented here. The format follows
   inventory (87/87 and 18/18 packages), an audit of every inferred entry, and a checked-in Gitea
   CycloneDX document. See [`docs/pilot-field.md`](docs/pilot-field.md).
 
+### Changed
+
+- Inferred results are quieter and faster: symlinks are no longer inferred separately from their
+  targets, and binary strings that look like ELF symbol versions or all-caps protocol tokens are
+  ignored. On the Gitea 28.4.0 field target this removed 85 of 151 inferred entries and cut scan
+  time from 11.8 s to 1.35 s without changing the 87 confirmed packages.
+
 ## [0.5.0] - 2026-12-13
 
 ### Added

@@ -163,6 +163,48 @@ def test_missing_index_degrades_to_heuristics(
     assert "libsynthetic-alpha" not in names
 
 
+def test_symlinks_are_not_inferred_twice(tmp_path: Path) -> None:
+    library = tmp_path / "libsynthetic-alpha.so.0.1.0"
+    library.write_bytes(b"\x00payload")
+    (tmp_path / "libsynthetic-alpha.so.0").symlink_to(library.name)
+
+    with ReadOnlyGuard():
+        result = collect_identifiers(tmp_path, index=empty_index())
+
+    assert [(component.name, component.version) for component in result.components] == [
+        ("synthetic-alpha", "0.1.0")
+    ]
+    assert result.components[0].evidence[0].path == "libsynthetic-alpha.so.0.1.0"
+
+
+def test_symbol_versions_and_protocol_strings_are_ignored(tmp_path: Path) -> None:
+    binary = tmp_path / "app.bin"
+    binary.write_bytes(
+        b"\x00LIBXML2_2.4.30\x00"
+        b"LIBPAM_EXTENSION_1.1.1\x00"
+        b"TLS version 1.3\x00"
+        b"GDBM version 1.26\x00"
+        b"Bash version 5.3.9\x00"
+        b"libsynthetic-embedded-2.3.4.so\x00"
+    )
+
+    with ReadOnlyGuard():
+        result = collect_identifiers(tmp_path, index=empty_index())
+
+    assert {component.name for component in result.components} == {"Bash", "synthetic-embedded"}
+
+
+def test_filename_identities_keep_underscores(tmp_path: Path) -> None:
+    (tmp_path / "libgdbm_compat.so.4.0.0").write_bytes(b"\x00")
+
+    with ReadOnlyGuard():
+        result = collect_identifiers(tmp_path, index=empty_index())
+
+    assert [(component.name, component.version) for component in result.components] == [
+        ("gdbm_compat", "4.0.0")
+    ]
+
+
 def test_output_is_deterministic(assert_read_only: ReadOnlyGuard) -> None:
     first = collect_identifiers(FIXTURES)
     second = collect_identifiers(FIXTURES)

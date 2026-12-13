@@ -34,6 +34,9 @@ vulnerability-free.
 - **Stripped binaries** may contain no usable strings.
 - **Minified or bundled JavaScript** rarely preserves package names and versions.
 - **Renamed or vendored code** loses its provenance.
+- **Symlinks are not used for inference.** The target is read under its real path, so a version
+  that exists only in a symlink's name is not reported. Symlinks that escape the scan root are
+  skipped entirely.
 - **Binary package databases.** A binary `rpmdb` is not parsed; supply a text export instead.
   A binary file is detected and reported as skipped, never decoded as text.
 - **Homebrew receipts are unsigned.** A readable `INSTALL_RECEIPT.json` gives confidence `0.9`,
