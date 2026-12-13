@@ -516,7 +516,7 @@ All CLI commands, the pilot corpus, and precision/recall measurement are impleme
 
 ---
 
-## T-27 — Verify release artifacts in CI `[review]`
+## T-27 — Verify release artifacts in CI `[done]`
 
 **Steps**
 1. Add `tools/check_dist.py` to inspect a built wheel and sdist for caches, virtualenvs, `.env`
