@@ -15,7 +15,7 @@ prove it, and what to pick up next, so no conversation history is required.
 | Version | `0.5.0` in `pyproject.toml` and `src/sbom_lite/__init__.py` |
 | Release | [v0.5.0](https://github.com/nigamelastic/sbom-lite/releases/tag/v0.5.0) (commit `3e3427b`), published to [PyPI](https://pypi.org/project/sbom-lite/0.5.0/) via trusted publishing |
 | Branch | `main` only; no feature branches, no open pull requests, no open issues |
-| Tests | 316 passing in under two seconds; read-only guard active |
+| Tests | 317 passing in under two seconds; read-only guard active |
 | CI | `main` green: lint, types, tests (3.12–3.14), read-only guarantee, dependency audit, dependency review, CodeQL |
 | Milestones | M0–M6 released; M7 to be defined by RFC, in [`ROADMAP.md`](../ROADMAP.md) |
 | Tasks | T-01–T-21 done in [`TASKS.md`](../TASKS.md) |
@@ -37,7 +37,7 @@ pip install -e ".[dev]"
 ruff check src tests && ruff format --check src tests
 mypy --strict src
 bandit -c pyproject.toml -r src
-pytest -q                       # 316 passed
+pytest -q                       # 317 passed
 
 # Published artefact, in a separate venv so the editable install is not replaced:
 python -m venv /tmp/sbom-lite-pypi && /tmp/sbom-lite-pypi/bin/pip install sbom-lite==0.5.0
