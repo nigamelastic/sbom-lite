@@ -4,9 +4,9 @@ The [synthetic pilot](pilot.md) measures regression against generated fixtures. 
 the tool on two real container images, where the only component source is the filesystem itself:
 no source tree, no build file, and no SBOM.
 
-> **Version note:** the numbers in the main tables describe `v0.5.0`. T-22 (unreleased) reduces the
-> inferred queue and scan time; see [Effect of T-22](#effect-of-t-22-unreleased). The checked-in
-> Gitea document is still the `v0.5.0` output.
+> **Version note:** the numbers in the main tables describe `v0.5.0`. T-22, released in `v0.6.0`,
+> reduces the inferred queue and scan time; see [Effect of T-22](#effect-of-t-22-v060). The
+> checked-in Gitea document is still the `v0.5.0` output.
 
 ## Targets
 
@@ -120,7 +120,7 @@ the inferred layer is a lead queue. On a real 87-package image, that queue has 1
 too large to review comfortably without collapsing symlink duplicates and rejecting obvious
 symbol or protocol strings.
 
-### Effect of T-22 (unreleased)
+### Effect of T-22 (v0.6.0)
 
 The pilot drove T-22. Re-running the same trees with that change leaves the confirmed layer
 untouched and shrinks the inferred one:
