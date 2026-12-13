@@ -4,7 +4,7 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project aims to follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.7.0] - 2026-12-13
 
 ### Added
 
@@ -14,6 +14,12 @@ All notable changes to this project are documented here. The format follows
   evidence. Only the small section and bounded ELF headers are read; the rest of the file stays
   skipped. On the Gitea 28.4.0 and Miniflux 2.3.6 field targets the module list matches
   `go version -m` exactly (217/217 and 34/34), without the confirmed package counts changing.
+
+### Changed
+
+- The checked-in Gitea example is regenerated with `v0.7.0`. It now contains the 219 Go
+  components read from the application binary and the de-noised inferred layer, for 372
+  components in total.
 
 ## [0.6.0] - 2026-12-13
 
@@ -150,7 +156,8 @@ All notable changes to this project are documented here. The format follows
 - `docs/safety-review.md` and `docs/limitations.md` describing the safety model and the honest
   limits of the output.
 
-[Unreleased]: https://github.com/nigamelastic/sbom-lite/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/nigamelastic/sbom-lite/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/nigamelastic/sbom-lite/releases/tag/v0.7.0
 [0.6.0]: https://github.com/nigamelastic/sbom-lite/releases/tag/v0.6.0
 [0.5.0]: https://github.com/nigamelastic/sbom-lite/releases/tag/v0.5.0
 [0.4.0]: https://github.com/nigamelastic/sbom-lite/releases/tag/v0.4.0

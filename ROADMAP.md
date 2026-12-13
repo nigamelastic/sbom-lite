@@ -13,16 +13,17 @@ The read-only guarantee is a gate for **every** milestone.
 | M4 Exporters & diff | Done — CycloneDX 1.5, SPDX 2.3, and diff released |
 | M5 CLI & pilot | Done — CLI, pilot corpus, release workflow, and v0.4.0 |
 | M6 Coverage & assurance | Done — released in v0.5.0 |
-| Post-M6 field hardening | Done — T-22 inference de-noising released in v0.6.0 |
+| Post-M6 field hardening | Done — T-22 inference de-noising (v0.6.0) and T-23 Go build info from large binaries (v0.7.0) |
 
 No milestone is marked done until every card in it reaches `[done]` in `TASKS.md`.
 
-**Latest release:** `v0.6.0` (GitHub and PyPI). **Unreleased on `main`:** nothing. **Next
+**Latest release:** `v0.7.0` (GitHub and PyPI). **Unreleased on `main`:** nothing. **Next
 milestone:** M7, to be defined by RFC.
 **Field validation:** Gitea 28.4.0 and Miniflux 2.3.6 images scanned; package-database inventory
 exact. The generated audit in [`docs/pilot-field.md`](docs/pilot-field.md) drove T-22, which reduced
 inferred entries from 151 to 66 (Gitea) and 6 to 5 (Miniflux) and cut Gitea scan time from 11.8 s
-to 1.35 s.
+to 1.35 s. T-23 then read the Go module graph of both application binaries (217 and 34 modules,
+matching `go version -m`) without raising the 8 MiB cap.
 Cold-start brief: [`docs/handoff.md`](docs/handoff.md).
 
 ---
@@ -119,5 +120,5 @@ M0 ──► M2 ──┘
 ```
 
 M6 work is independent of the field pilot. The pilot ran after M6 on public container images and is
-tracked outside the milestone table; it produced T-22, the post-M6 inference de-noising change
-released in v0.6.0.
+tracked outside the milestone table; it produced T-22 (inference de-noising, v0.6.0) and T-23 (Go
+build info from large binaries, v0.7.0).

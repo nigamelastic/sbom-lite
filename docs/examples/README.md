@@ -6,11 +6,12 @@ evidence pointers can be read without running a scan first.
 | File | Source | Components | Confirmed | Inferred |
 |---|---|---:|---:|---:|
 | `repo-scan.cdx.json` | This repository at `v0.5.0` | 19 | 11 | 8 |
-| `gitea-28.4.0.cdx.json` | `gitea/gitea:28.4.0`, `linux/amd64` | 238 | 87 | 151 |
+| `gitea-28.4.0.cdx.json` | `gitea/gitea:28.4.0`, `linux/amd64` | 372 | 87 | 285 |
 
 Both were produced with `--no-timestamps` and are byte-identical when regenerated from the same
-source and tool version. They are historical `v0.5.0` outputs; later versions change the counts,
-as noted in [`../pilot-field.md`](../pilot-field.md).
+source and tool version. `repo-scan.cdx.json` is the historical `v0.5.0` output.
+`gitea-28.4.0.cdx.json` was regenerated with `v0.7.0` and includes the Go module graph read from
+the application binary; see [`../pilot-field.md`](../pilot-field.md) for the before/after audit.
 
 ## Repository scan
 
@@ -50,15 +51,15 @@ mkdir -p /tmp/gitea-rootfs && tar -xf /tmp/gitea-rootfs.tar -C /tmp/gitea-rootfs
 sbom-lite scan /tmp/gitea-rootfs --no-timestamps --out gitea-28.4.0.cdx.json
 ```
 
-The 87 APK packages are confirmed from `/lib/apk/db/installed` at confidence 0.90. The 151 inferred
-entries are the review queue: shared-library filenames, bytes inside real binaries, and some noise
-such as `TLS 1.3` and `LIBPAM_EXTENSION 1.1.1`. They are leads, not inventory. Because the document
-predates T-22 and T-23, it still contains that noise and does not include the Go module graph of
-the 115 MB application binary.
+The 87 APK packages are confirmed from `/lib/apk/db/installed` at confidence 0.90. The 285 inferred
+entries are `golang` components from the binary's `.go.buildinfo` plus the older filename and
+binary-string leads, including some noise such as `TLS 1.3` and `LIBPAM_EXTENSION 1.1.1`. They are
+leads, not inventory.
 
-Current scans of the same tree report 372 components: 87 confirmed packages, 66 filename or string
-leads, and 219 Go components read from the binary's `.go.buildinfo` section. The rest of the binary
-is still skipped by the 8 MiB per-file cap; see [`../pilot-field.md`](../pilot-field.md).
+Of the 285 inferred entries, 219 are the main module (1), the Go standard library (1), and its 217
+module dependencies, all read from the 115 MB application binary at confidence 0.8. The remaining
+66 are filename or string leads at 0.4–0.5. The rest of the binary is still skipped by the 8 MiB
+per-file cap; see [`../pilot-field.md`](../pilot-field.md).
 
 Both documents contain no host paths and no timestamps.
 

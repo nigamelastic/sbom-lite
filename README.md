@@ -17,12 +17,13 @@ own.
 
 *Animated demo: inventory, identify, and review. Click it for the interactive architecture diagram.*
 
-> **Status: alpha.** [v0.6.0](https://github.com/nigamelastic/sbom-lite/releases/tag/v0.6.0)
-> de-noises inferred results and records a field pilot on real Gitea and Miniflux images, alongside
+> **Status: alpha.** [v0.7.0](https://github.com/nigamelastic/sbom-lite/releases/tag/v0.7.0) reads
+> the Go module graph from application binaries even when they exceed the 8 MiB read cap. It builds
+> on the v0.6.0 inference de-noising and field pilot on real Gitea and Miniflux images, alongside
 > Homebrew/Nix collection, published-schema validation, a bounded `index build`, determinism
 > guards, an extended read-only guard, parser fuzzing, package and language collectors, container
 > layers, hash matching, CycloneDX/SPDX export, diff, review, local index building, and a synthetic
-> pilot corpus. M0–M6 are released and the field-driven T-22 is in. The bundled hash index is
+> pilot corpus. M0–M6 are released and the field-driven T-22 and T-23 are in. The bundled hash index is
 > **synthetic** and identifies nothing real; build a local index with `index build --manifest` and
 > pass it with `scan --index`. New contributors: start with
 > [`docs/handoff.md`](docs/handoff.md).
@@ -235,8 +236,8 @@ The read-only guarantee is a gate for every milestone. Full detail lives in [`RO
 | **M5** CLI and pilot | Full CLI, docs, sample tree, pilot notes | Done; v0.4.0 released |
 | **M6** Coverage and assurance | Homebrew/Nix, schema checks, bounded `index build`, determinism, fuzzing | Done; v0.5.0 released |
 
-Post-M6 field hardening — T-22 inference de-noising, driven by the Gitea/Miniflux pilot — shipped in
-v0.6.0.
+Post-M6 field hardening — T-22 inference de-noising (v0.6.0) and T-23 Go build-info coverage
+(v0.7.0), both driven by the Gitea/Miniflux pilot — is released.
 
 Task-level status is tracked in [`TASKS.md`](TASKS.md). Current state and the next queue are in
 [`docs/handoff.md`](docs/handoff.md). Pilot numbers and their caveats are in

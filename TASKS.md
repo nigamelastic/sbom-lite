@@ -425,7 +425,7 @@ All CLI commands, the pilot corpus, and precision/recall measurement are impleme
 
 ---
 
-## T-23 — Read Go build info from large binaries `[review]`
+## T-23 — Read Go build info from large binaries `[done]`
 
 **Steps**
 1. Parse the Go build-info blob: inline strings, module lines, replacements, and the Go
