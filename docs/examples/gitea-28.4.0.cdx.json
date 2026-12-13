@@ -7,7 +7,7 @@
       {
         "vendor": "sbom-lite",
         "name": "sbom-lite",
-        "version": "0.7.0"
+        "version": "0.7.1"
       }
     ],
     "properties": [
@@ -17,7 +17,7 @@
       },
       {
         "name": "sbom-lite:scan:skipped",
-        "value": "240"
+        "value": "121"
       },
       {
         "name": "sbom-lite:scan:truncated",

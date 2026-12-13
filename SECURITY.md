@@ -52,7 +52,7 @@ issue that says only "security report pending, please contact the maintainers pr
   fixture is enough.
 
 Redact before you paste. If a credential is required to demonstrate the bug, use an obviously
-fake value such as `AKIAIOSFODNN7EXAMPLE`.
+fake value such as `AKIAIOSFODNN7EXAMPLE`. <!-- trufflehog:ignore synthetic example -->
 
 ## What to expect
 

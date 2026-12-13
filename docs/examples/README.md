@@ -10,7 +10,7 @@ evidence pointers can be read without running a scan first.
 
 Both were produced with `--no-timestamps` and are byte-identical when regenerated from the same
 source and tool version. `repo-scan.cdx.json` is the historical `v0.5.0` output.
-`gitea-28.4.0.cdx.json` was regenerated with `v0.7.0` and includes the Go module graph read from
+`gitea-28.4.0.cdx.json` was regenerated with `v0.7.1` and includes the Go module graph read from
 the application binary; see [`../pilot-field.md`](../pilot-field.md) for the before/after audit.
 
 ## Repository scan

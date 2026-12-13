@@ -1,0 +1,12 @@
+# Paths excluded from the repository secret scan. Source files, tests, fixtures, docs, and CI
+# workflows are deliberately not excluded.
+\.git/
+\.venv/
+(^|/)dist/
+(^|/)build/
+(^|/).*\.egg-info/
+(^|/)\.pytest_cache/
+(^|/)__pycache__/
+(^|/)\.mypy_cache/
+(^|/)\.ruff_cache/
+(^|/)\.hypothesis/

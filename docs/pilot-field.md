@@ -7,7 +7,7 @@ no source tree, no build file, and no SBOM.
 > **Version note:** the numbers in the main tables describe `v0.5.0`. T-22 (`v0.6.0`) removes
 > symlink and symbol-shaped noise, and T-23 (`v0.7.0`) adds the Go module graph from the application
 > binaries; see [Effect of T-22](#effect-of-t-22-v060) and
-> [Effect of T-23](#effect-of-t-23-v070). The checked-in Gitea document is the `v0.7.0` output.
+> [Effect of T-23](#effect-of-t-23-v070). The checked-in Gitea document is the `v0.7.1` output.
 
 ## Targets
 
@@ -66,7 +66,7 @@ completeness and correctness against the database the image ships; it is not sig
 verification, and all entries remain at confidence `0.90`.
 
 The current checked-in Gitea document is
-[`examples/gitea-28.4.0.cdx.json`](examples/gitea-28.4.0.cdx.json); it now holds the `v0.7.0`
+[`examples/gitea-28.4.0.cdx.json`](examples/gitea-28.4.0.cdx.json); it now holds the `v0.7.1`
 output (372 components), while the table above records the historical `v0.5.0` result.
 
 ### Skips

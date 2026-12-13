@@ -71,6 +71,14 @@ fails the test even if the production path forgot to install the guard. A separa
 A deliberately write-attempting collector is part of the test suite: if the guard stops working,
 that test fails.
 
+### Repository hygiene
+
+The source tree is scanned for leaked secrets on every CI run. TruffleHog runs offline over the
+checked-out tree and the full git history, and `tests/test_secret_hygiene.py` provides an offline
+guard for token formats and personal paths. The only history allowlist is the synthetic Postgres
+URI used by the redaction tests. Scope, results, and the allowlist policy are in
+[`secret-hygiene.md`](secret-hygiene.md).
+
 ---
 
 ## 3. Resource safety

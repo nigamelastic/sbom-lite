@@ -4,10 +4,13 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project aims to follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.7.1] - 2026-12-14
 
 ### Added
 
+- Repository secret scanning: TruffleHog 3.100.1 runs offline over the checked-out tree and full git
+  history in CI, and `tests/test_secret_hygiene.py` guards token formats and personal paths in
+  every test job. See [`docs/secret-hygiene.md`](docs/secret-hygiene.md).
 - A Debian 12.15 slim field pilot on amd64 and arm64 root filesystems: 88/88 dpkg packages on both
   architectures, with pinned artifact commits, checksums, deterministic scans, and the absolute
   symlink limitation recorded. See [`docs/pilot-dpkg.md`](docs/pilot-dpkg.md).
@@ -170,7 +173,8 @@ All notable changes to this project are documented here. The format follows
 - `docs/safety-review.md` and `docs/limitations.md` describing the safety model and the honest
   limits of the output.
 
-[Unreleased]: https://github.com/nigamelastic/sbom-lite/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/nigamelastic/sbom-lite/compare/v0.7.1...HEAD
+[0.7.1]: https://github.com/nigamelastic/sbom-lite/releases/tag/v0.7.1
 [0.7.0]: https://github.com/nigamelastic/sbom-lite/releases/tag/v0.7.0
 [0.6.0]: https://github.com/nigamelastic/sbom-lite/releases/tag/v0.6.0
 [0.5.0]: https://github.com/nigamelastic/sbom-lite/releases/tag/v0.5.0

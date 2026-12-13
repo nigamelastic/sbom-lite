@@ -471,7 +471,7 @@ All CLI commands, the pilot corpus, and precision/recall measurement are impleme
 
 ---
 
-## T-25 — Validate dpkg on Debian amd64 and arm64 `[review]`
+## T-25 — Validate dpkg on Debian amd64 and arm64 `[done]`
 
 **Steps**
 1. Pull the pinned Debian 12.15 slim rootfs artefacts for amd64 and arm64 from the official
@@ -490,3 +490,26 @@ All CLI commands, the pilot corpus, and precision/recall measurement are impleme
 
 **Files:** `docs/pilot-dpkg.md`, README, pilot docs, handoff. **Estimate:** 2 h.
 **Depends on:** T-04, T-24.
+
+---
+
+## T-26 — Secret scanning in CI and tests `[done]`
+
+**Steps**
+1. Scan the working tree and full git history with TruffleHog 3.100.1 (pinned checksum), offline and
+   without sending any candidate credential to a third-party verifier.
+2. Add a pytest hygiene guard over tracked files for high-confidence token formats and personal
+   absolute paths, with synthetic redaction fixtures explicitly allowlisted.
+3. Add a CI job that runs TruffleHog over full history on pushes, pull requests, and a weekly
+   schedule.
+4. Record scope, findings, and the allowlist policy in `docs/secret-hygiene.md`; remove unrelated
+   third-party PII found in generated documentation.
+
+**Acceptance criteria**
+- TruffleHog full history reports zero findings except the explicitly ignored synthetic redaction
+  fixture.
+- The pytest guard fails on a synthetic AWS key and passes the repository.
+- CI runs both checks; no broad file exclusion hides source files.
+
+**Files:** `tests/test_secret_hygiene.py`, `.github/workflows/ci.yml`, `docs/secret-hygiene.md`.
+**Estimate:** 2 h. **Depends on:** T-01, T-17.

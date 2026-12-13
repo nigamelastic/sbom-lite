@@ -10,9 +10,15 @@ from sbom_lite.redact import contains_credential, redact
 @pytest.mark.parametrize(
     ("text", "secret"),
     [
-        ("key AKIAIOSFODNN7EXAMPLE here", "AKIAIOSFODNN7EXAMPLE"),
+        (
+            "key AKIAIOSFODNN7EXAMPLE here",
+            "AKIAIOSFODNN7EXAMPLE",
+        ),  # trufflehog:ignore synthetic fixture
         ("token ghp_" + "a" * 36, "ghp_" + "a" * 36),
-        ("slack xoxb-1234567890-abcdef", "xoxb-1234567890-abcdef"),
+        (
+            "slack xoxb-1234567890-abcdef",
+            "xoxb-1234567890-abcdef",
+        ),  # trufflehog:ignore synthetic fixture
         (
             "jwt eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0."
             "dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U",
@@ -23,9 +29,11 @@ from sbom_lite.redact import contains_credential, redact
         ("client_secret=verysecretvalue", "verysecretvalue"),
         ("Bearer abcdefghijklmnopqrstuvwxyz", "abcdefghijklmnopqrstuvwxyz"),
         ("Authorization: Basic dXNlcjpwYXNz", "dXNlcjpwYXNz"),
-        ("postgres://app:s3cr3t@db.example/db", "s3cr3t"),
+        ("postgres://app:s3cr3t@db.example/db", "s3cr3t"),  # trufflehog:ignore synthetic fixture
         (
-            "-----BEGIN RSA PRIVATE KEY-----\nMIIBfakefakefake\n-----END RSA PRIVATE KEY-----",
+            "-----BEGIN RSA PRIVATE KEY-----\n"
+            "MIIBfakefakefake\n"
+            "-----END RSA PRIVATE KEY-----",  # trufflehog:ignore synthetic fixture
             "MIIBfakefakefake",
         ),
     ],
@@ -63,7 +71,7 @@ def test_contains_credential_detects() -> None:
 
 
 def test_unterminated_private_key_is_redacted_to_end() -> None:
-    text = "prefix -----BEGIN PRIVATE KEY-----\nMIIBfakefake\nsuffix"
+    text = "prefix -----BEGIN PRIVATE KEY-----\nMIIBfakefake\nsuffix"  # trufflehog:ignore
     redacted = redact(text)
     assert "MIIBfakefake" not in redacted
     assert "suffix" not in redacted

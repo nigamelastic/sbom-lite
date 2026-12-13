@@ -95,7 +95,7 @@ def test_fake_secret_never_reaches_output(assert_read_only: ReadOnlyGuard) -> No
     rendered = render_cyclonedx(result.components)
 
     assert "hunter2" not in rendered
-    assert "AKIAIOSFODNN7EXAMPLE" not in rendered
+    assert "AKIAIOSFODNN7EXAMPLE" not in rendered  # trufflehog:ignore synthetic fixture
     assert "password=" not in rendered
 
 
