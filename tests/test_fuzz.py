@@ -19,7 +19,7 @@ from hypothesis import strategies as st
 from sbom_lite.collectors.base import CollectorResult
 from sbom_lite.collectors.container import collect_container
 from sbom_lite.collectors.languages import collect_languages
-from sbom_lite.collectors.linux import collect_apk, collect_dpkg, collect_rpm
+from sbom_lite.collectors.linux import _parse_rpm_header, collect_apk, collect_dpkg, collect_rpm
 from sbom_lite.identifiers.buildinfo import (
     find_buildinfo,
     parse_go_buildinfo,
@@ -137,6 +137,11 @@ def test_elf_buildinfo_reader_survives_arbitrary_bytes(
     path.write_bytes(payload)
 
     read_elf_buildinfo(path)
+
+
+@given(payload=BINARY)
+def test_rpm_header_parser_survives_arbitrary_bytes(payload: bytes) -> None:
+    _parse_rpm_header(payload)
 
 
 def _status(version: str) -> str:

@@ -4,8 +4,10 @@ Every collector is read-only and file-format based. No package manager is execut
 binary database is decoded:
 
 * dpkg: ``/var/lib/dpkg/status`` (deb822 format).
-* rpm: ``/var/lib/rpm/Packages`` only when it is a *text export* (one ``name-version-release``
-  per line). A binary rpmdb is detected, reported, and skipped — it is never parsed as text.
+* rpm: ``/var/lib/rpm/Packages`` when it is a *text export* (one ``name-version-release`` per
+  line), or ``/var/lib/rpm/rpmdb.sqlite`` from RPM 4.16+. The sqlite database is opened
+  read-only and immutable; only a bounded prefix of each header is read. Berkeley DB and NDB
+  databases are detected, reported, and skipped, never decoded.
 * apk: ``/lib/apk/db/installed`` (single-letter field stanzas).
 
 Licences are reported only when the database contains them. A missing licence means "not found",
@@ -15,18 +17,28 @@ never "no licence".
 from __future__ import annotations
 
 import re
+import sqlite3
+import struct
 from collections.abc import Iterator
 from pathlib import Path
+from typing import NamedTuple
 
 from sbom_lite.collectors.base import (
     CollectorResult,
     dedupe_components,
     package_db_component,
 )
-from sbom_lite.safefs import Deadline, read_text_bounded, safe_path
+from sbom_lite.safefs import Deadline, read_text_bounded, relative_posix, safe_path
 
 _DPKG_STATUS = ("var", "lib", "dpkg", "status")
-_RPM_PACKAGES = ("var", "lib", "rpm", "Packages")
+_RPM_EXPORT_CANDIDATES = (
+    ("var", "lib", "rpm", "Packages"),
+    ("usr", "lib", "sysimage", "rpm", "Packages"),
+)
+_RPM_SQLITE_CANDIDATES = (
+    ("var", "lib", "rpm", "rpmdb.sqlite"),
+    ("usr", "lib", "sysimage", "rpm", "rpmdb.sqlite"),
+)
 _APK_INSTALLED = ("lib", "apk", "db", "installed")
 
 _RPM_LINE = re.compile(
@@ -34,6 +46,18 @@ _RPM_LINE = re.compile(
     r"(?P<version>[^-]+)-(?P<release>[^-]+?)"
     r"(?:\.(?P<arch>[A-Za-z0-9_]+))?$"
 )
+
+#: RPM header prefix read from each sqlite row. Required tags live near the start; the rest of the
+#: blob (file lists) is irrelevant and is never read into Python.
+_RPM_HEADER_BYTES = 64 * 1024
+_RPM_HEADER_INDEX_LIMIT = 4096
+_RPM_MAX_PACKAGES = 10_000
+
+_RPM_TAG_STRING = 6
+_RPM_TAG_NAME = 1000
+_RPM_TAG_VERSION = 1001
+_RPM_TAG_RELEASE = 1002
+_RPM_TAG_LICENSE = 1014
 
 
 def _iter_deb822(text: str) -> Iterator[tuple[int, dict[str, str]]]:
@@ -125,30 +149,79 @@ def collect_dpkg(root: Path, *, signed: bool = False) -> CollectorResult:
     return result
 
 
-def collect_rpm(root: Path, *, signed: bool = False) -> CollectorResult:
-    """Collect RPM packages from a text export at ``var/lib/rpm/Packages``.
+class _RpmHeader(NamedTuple):
+    """The RPM header fields sbom-lite reports."""
 
-    A binary rpmdb cannot be parsed safely without its own libraries, so it is reported as
-    skipped instead of being misread as text.
-    """
-    result = CollectorResult(source="rpm")
-    root = root.resolve(strict=False)
-    path = safe_path(root, *_RPM_PACKAGES)
-    if path is None or not path.is_file():
-        return result
+    name: str
+    version: str
+    release: str
+    license: str | None
 
-    if _is_binary(path):
-        result.warnings.append(
-            "var/lib/rpm/Packages is a binary rpm database and was skipped; "
-            "supply a text export of 'rpm -qa' instead"
-        )
-        return result
 
+def _clean_rpm_field(value: bytes, *, max_length: int = 512) -> str | None:
+    """Decode one header string, rejecting empty or over-long values."""
+    text = value.decode("utf-8", errors="replace").strip()
+    if not text or len(text) > max_length:
+        return None
+    if any(character in text for character in "\x00\n\r\t"):
+        return None
+    return text
+
+
+def _parse_rpm_header(blob: bytes) -> _RpmHeader | None:
+    """Parse the fixed prefix of an RPM header blob from the sqlite rpmdb."""
+    if len(blob) < 8:
+        return None
+    index_count, _data_length = struct.unpack(">II", blob[:8])
+    if index_count == 0 or index_count > _RPM_HEADER_INDEX_LIMIT:
+        return None
+    data_start = 8 + index_count * 16
+    if data_start > len(blob):
+        return None
+
+    tags: dict[int, tuple[int, int]] = {}
+    for index in range(index_count):
+        tag, kind, offset, _count = struct.unpack_from(">IIII", blob, 8 + index * 16)
+        tags.setdefault(tag, (kind, offset))
+
+    def string(tag: int) -> str | None:
+        entry = tags.get(tag)
+        if entry is None or entry[0] != _RPM_TAG_STRING:
+            return None
+        start = data_start + entry[1]
+        if start >= len(blob):
+            return None
+        end = blob.find(b"\x00", start)
+        if end < 0:
+            return None
+        max_length = 2048 if tag == _RPM_TAG_LICENSE else 512
+        return _clean_rpm_field(blob[start:end], max_length=max_length)
+
+    name = string(_RPM_TAG_NAME)
+    version = string(_RPM_TAG_VERSION)
+    release = string(_RPM_TAG_RELEASE)
+    if name is None or version is None or release is None:
+        return None
+    return _RpmHeader(name, version, release, string(_RPM_TAG_LICENSE))
+
+
+def _is_sqlite(path: Path) -> bool:
+    """Check the SQLite file header without reading more than 16 bytes."""
+    try:
+        with path.open("rb") as handle:
+            return handle.read(16) == b"SQLite format 3\x00"
+    except OSError:
+        return False
+
+
+def _collect_rpm_export(root: Path, path: Path, result: CollectorResult, *, signed: bool) -> None:
+    """Parse a text export of ``rpm -qa`` at *path*."""
     read = read_text_bounded(path)
+    shown = relative_posix(root, path)
     if read.truncated:
-        result.truncated.append("var/lib/rpm/Packages")
+        result.truncated.append(shown)
         result.warnings.append(
-            "rpm package export exceeded the 8 MiB read limit; the package list is incomplete"
+            f"{shown} exceeded the 8 MiB read limit; the package list is incomplete"
         )
 
     for number, raw in enumerate(read.text.splitlines(), start=1):
@@ -169,6 +242,129 @@ def collect_rpm(root: Path, *, signed: bool = False) -> CollectorResult:
                 line=number,
                 signed=signed,
             )
+        )
+
+
+def _collect_rpm_sqlite(
+    root: Path,
+    path: Path,
+    result: CollectorResult,
+    *,
+    signed: bool,
+    deadline: Deadline | None,
+) -> bool:
+    """Read *path* as an sqlite rpmdb and return whether it was readable."""
+    shown = relative_posix(root, path)
+    wal = path.with_name(path.name + "-wal")
+    try:
+        if wal.is_file() and wal.stat().st_size:
+            result.warnings.append(
+                f"{shown} has a non-empty -wal file; immutable mode may miss recent transactions"
+            )
+    except OSError:
+        pass
+
+    try:
+        connection = sqlite3.connect(f"{path.as_uri()}?mode=ro&immutable=1", uri=True)
+    except (sqlite3.Error, ValueError) as exc:
+        result.warnings.append(f"could not open {shown}: {exc}")
+        return False
+
+    try:
+        cursor = connection.execute(
+            "SELECT hnum, substr(blob, 1, ?) FROM Packages ORDER BY hnum LIMIT ?",
+            (_RPM_HEADER_BYTES, _RPM_MAX_PACKAGES + 1),
+        )
+        seen = 0
+        for hnum, blob in cursor:
+            if seen >= _RPM_MAX_PACKAGES:
+                result.truncated.append(shown)
+                result.warnings.append(
+                    f"{shown} has more than {_RPM_MAX_PACKAGES} packages; the list is incomplete"
+                )
+                break
+            seen += 1
+            if deadline is not None and deadline.expired():
+                result.mark_incomplete(deadline.reason)
+                return True
+            if not isinstance(blob, bytes) or not blob:
+                result.warnings.append(f"{shown} record {hnum} has no header data")
+                continue
+            header = _parse_rpm_header(blob)
+            if header is None:
+                result.warnings.append(
+                    f"{shown} record {hnum} could not be parsed within the "
+                    f"{_RPM_HEADER_BYTES}-byte header bound"
+                )
+                continue
+            license_text = header.license
+            if license_text is not None and len(license_text) > 256:
+                result.warnings.append(
+                    f"{shown} record {hnum} ({header.name}) has a license expression longer "
+                    "than 256 characters; it was omitted"
+                )
+                license_text = None
+            result.components.append(
+                package_db_component(
+                    name=header.name,
+                    version=f"{header.version}-{header.release}",
+                    package_type="rpm",
+                    root=root,
+                    path=path,
+                    line=None,
+                    signed=signed,
+                    license=license_text,
+                )
+            )
+        return True
+    except sqlite3.Error as exc:
+        result.warnings.append(f"could not read {shown}: {exc}")
+        return False
+    finally:
+        connection.close()
+
+
+def collect_rpm(
+    root: Path,
+    *,
+    signed: bool = False,
+    deadline: Deadline | None = None,
+) -> CollectorResult:
+    """Collect RPM packages from a text export or an sqlite rpmdb.
+
+    Text exports (``rpm -qa`` output) at ``var/lib/rpm/Packages`` are still supported. RPM 4.16+
+    stores its database in ``rpmdb.sqlite``; it is opened read-only and immutable, and only a
+    bounded prefix of each package header is read. Berkeley DB and NDB databases are not decoded;
+    they are reported as skipped with a request for a text export.
+    """
+    result = CollectorResult(source="rpm")
+    root = root.resolve(strict=False)
+    binary_exports: list[str] = []
+
+    for parts in _RPM_EXPORT_CANDIDATES:
+        path = safe_path(root, *parts)
+        if path is None or not path.is_file():
+            continue
+        if _is_binary(path):
+            binary_exports.append(relative_posix(root, path))
+            continue
+        _collect_rpm_export(root, path, result, signed=signed)
+
+    sqlite_found = False
+    for parts in _RPM_SQLITE_CANDIDATES:
+        path = safe_path(root, *parts)
+        if path is None or not path.is_file() or not _is_sqlite(path):
+            continue
+        sqlite_found = (
+            _collect_rpm_sqlite(root, path, result, signed=signed, deadline=deadline)
+            or sqlite_found
+        )
+        break
+
+    if binary_exports and not sqlite_found:
+        result.warnings.append(
+            f"{', '.join(binary_exports)} is a binary rpm database and was skipped; "
+            "supply a text export of 'rpm -qa' or an sqlite rpmdb"
         )
 
     result.components = dedupe_components(result.components)
@@ -253,6 +449,9 @@ def collect_linux(
         if deadline is not None and deadline.expired():
             merged.mark_incomplete(deadline.reason)
             break
-        merged.extend(collector(root, signed=signed))
+        if collector is collect_rpm:
+            merged.extend(collector(root, signed=signed, deadline=deadline))
+        else:
+            merged.extend(collector(root, signed=signed))
     merged.components = dedupe_components(merged.components)
     return merged

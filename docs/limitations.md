@@ -47,8 +47,10 @@ vulnerability-free.
 - **Binary-string inference ignores some names.** All-caps candidates and names containing
   underscores are rejected as likely ELF symbol versions or protocol tokens, so an all-caps
   product banner can be missed along with the false positives it avoids.
-- **Binary package databases.** A binary `rpmdb` is not parsed; supply a text export instead.
-  A binary file is detected and reported as skipped, never decoded as text.
+- **Binary package databases.** The sqlite rpmdb (`var/lib/rpm/rpmdb.sqlite`, RPM 4.16+) is read
+  read-only and immutable, with at most 64 KiB of each package header and 10,000 packages per scan.
+  Berkeley DB (`Packages`) and NDB (`Packages.db`) formats are not decoded; supply a text export
+  instead. A binary file is never misread as text.
 - **Homebrew receipts are unsigned.** A readable `INSTALL_RECEIPT.json` gives confidence `0.9`,
   not `1.0`. A missing or malformed receipt falls back to the Cellar directory name at
   confidence `0.8` and is marked `inferred`.
@@ -61,9 +63,10 @@ vulnerability-free.
   present on disk.
 - **Container images** are read only after the user has unpacked the layers. sbom-lite does not
   pull images and does not call Docker, Podman, `crane`, or `skopeo`.
-- **Licences** are reported only when the package metadata contains them. Debian, for example,
-  keeps licence text in `/usr/share/doc/<pkg>/copyright`, which is not parsed yet. Missing licence
-  means "not found", not "no licence".
+- **Licences** are reported only when the package metadata contains them. RPM headers carry a
+  `LICENSE` tag, which is used when the expression fits the 256-character component field. Debian,
+  for example, keeps licence text in `/usr/share/doc/<pkg>/copyright`, which is not parsed yet.
+  Missing licence means "not found", not "no licence".
 
 ---
 
@@ -72,6 +75,8 @@ vulnerability-free.
 - Files larger than 8 MiB are read only up to the cap, except for the bounded `.go.buildinfo`
   section of a Go ELF binary. Evidence elsewhere in a large file is missed, and the file is
   reported as skipped with a reason that records whether the build-info section was read.
+- The sqlite rpmdb is opened with `mode=ro&immutable=1`. A non-empty `-wal` file is reported as a
+  warning because immutable mode may not see recent transactions.
 - Scans stop at 100,000 files by default and at 10 minutes by default. A scan that hits either
   limit is incomplete and says so. Lower the time budget with `--max-seconds N`; a timed-out
   scan writes partial output, records `sbom-lite:scan:complete=false`, and exits with code `4`.

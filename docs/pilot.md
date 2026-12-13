@@ -4,11 +4,11 @@ This page covers the generated regression corpus. A field pilot on two real cont
 images is in [`pilot-field.md`](pilot-field.md).
 
 - Tool version: `0.7.1`
-- Commit: `fc308c7`
+- Commit: `bfb706b`
 - Apps: 20
 - Expected components: 220
 - Predicted component identities: 220
-- Scan time: 0.062 s (ceiling 30 s)
+- Scan time: 0.069 s (ceiling 30 s)
 
 ## Results
 

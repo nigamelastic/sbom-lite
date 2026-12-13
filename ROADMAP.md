@@ -2,7 +2,7 @@
 
 The read-only guarantee is a gate for **every** milestone.
 
-## Current state (2026-12-13)
+## Current state (2026-12-14)
 
 | Milestone | State |
 |---|---|
@@ -13,19 +13,20 @@ The read-only guarantee is a gate for **every** milestone.
 | M4 Exporters & diff | Done — CycloneDX 1.5, SPDX 2.3, and diff released |
 | M5 CLI & pilot | Done — CLI, pilot corpus, release workflow, and v0.4.0 |
 | M6 Coverage & assurance | Done — released in v0.5.0 |
-| Post-M6 field hardening | Done — T-22 (v0.6.0), T-23 (v0.7.0), T-24/T-25 (v0.7.1), T-26 repository secret scanning (v0.7.1) |
+| Post-M6 field hardening | Done — T-22 (v0.6.0), T-23 (v0.7.0), T-24/T-25/T-26 (v0.7.1), T-27 artifact checks and T-28 sqlite rpmdb (unreleased) |
 
 No milestone is marked done until every card in it reaches `[done]` in `TASKS.md`.
 
-**Latest release:** `v0.7.1` (GitHub and PyPI). **Unreleased on `main`:** nothing. **Next
-milestone:** M7, to be defined by RFC.
+**Latest release:** `v0.7.1` (GitHub and PyPI). **Unreleased on `main`:** T-27 package build check
+and T-28 sqlite rpmdb. **Next milestone:** M7, to be defined by RFC.
 **Field validation:** Gitea 28.4.0 and Miniflux 2.3.6 images scanned; package-database inventory
 exact. The generated audit in [`docs/pilot-field.md`](docs/pilot-field.md) drove T-22, which reduced
 inferred entries from 151 to 66 (Gitea) and 6 to 5 (Miniflux) and cut Gitea scan time from 11.8 s
 to 1.35 s. T-23 then read the Go module graph of both application binaries (217 and 34 modules,
 matching `go version -m`) without raising the 8 MiB cap. T-24 corrected skip counts to unique paths,
-and T-25 measured Debian 12.15 amd64/arm64 rootfs at 88/88 dpkg packages; see
-[`docs/pilot-dpkg.md`](docs/pilot-dpkg.md).
+T-25 measured Debian 12.15 amd64/arm64 rootfs at 88/88 dpkg packages; see
+[`docs/pilot-dpkg.md`](docs/pilot-dpkg.md). T-28 measured Rocky Linux 9 at 147/147 rpm packages
+from the sqlite rpmdb; see [`docs/pilot-rpm.md`](docs/pilot-rpm.md).
 Cold-start brief: [`docs/handoff.md`](docs/handoff.md).
 
 ---
@@ -124,4 +125,5 @@ M0 ──► M2 ──┘
 M6 work is independent of the field pilot. The pilot ran after M6 on public container images and is
 tracked outside the milestone table; it produced T-22 (inference de-noising, v0.6.0), T-23 (Go
 build info from large binaries, v0.7.0), and T-24 (per-path skip counts), T-25 (Debian dpkg
-validation on amd64/arm64), and T-26 (repository secret scanning), all in v0.7.1.
+validation on amd64/arm64), and T-26 (repository secret scanning), all in v0.7.1; T-27
+(release-artifact checks) and T-28 (sqlite rpmdb) are unreleased on `main`.

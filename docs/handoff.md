@@ -4,7 +4,8 @@ This page is the cold-start brief for a new contributor or agent. It records wha
 prove it, and what to pick up next, so no conversation history is required.
 
 **Last updated:** 2026-12-14 · **Latest release:** `v0.7.1` (commit `591bbf5`, GitHub and PyPI)
-· **Unreleased on `main`:** T-27 package build check. **Next milestone:** M7, to be defined by RFC.
+· **Unreleased on `main`:** T-27 package build check and T-28 sqlite rpmdb. **Next milestone:** M7,
+  to be defined by RFC.
 
 ---
 
@@ -15,10 +16,10 @@ prove it, and what to pick up next, so no conversation history is required.
 | Version | `0.7.1` in `pyproject.toml` and `src/sbom_lite/__init__.py` |
 | Release | [v0.7.1](https://github.com/nigamelastic/sbom-lite/releases/tag/v0.7.1) (commit `591bbf5`), published to [PyPI](https://pypi.org/project/sbom-lite/0.7.1/) via trusted publishing |
 | Branch | `main` only; no feature branches, no open pull requests, no open issues |
-| Tests | 351 passing in under three seconds; read-only, secret-hygiene, and artifact guards active |
+| Tests | 359 passing in under three seconds; read-only, secret-hygiene, and artifact guards active |
 | CI | `main` green: lint, types, tests (3.12–3.14), read-only guarantee, dependency audit, dependency review, CodeQL, secret scan, package build |
 | Milestones | M0–M6 released; M7 to be defined by RFC, in [`ROADMAP.md`](../ROADMAP.md) |
-| Tasks | T-01–T-27 done in [`TASKS.md`](../TASKS.md) |
+| Tasks | T-01–T-28 done in [`TASKS.md`](../TASKS.md) |
 | Wiki | Synced from `docs/wiki/`; run `./tools/sync_wiki.sh` after editing those pages |
 
 **Field validation:** Gitea 28.4.0 and Miniflux 2.3.6 container images were scanned offline. The
@@ -29,8 +30,9 @@ main module and standard library, matching `go version -m` exactly. Resulting to
 59 components, with the review queue unchanged at 66 and 5. T-24 fixed skip accounting, so the
 status now reports the 121 and 120 unique skipped paths instead of walk events. The entry-by-entry
 audit is in [`pilot-field.md`](pilot-field.md). The Debian 12.15 amd64 and arm64 pilot reports
-88/88 dpkg packages on both, with deterministic scans; see [`pilot-dpkg.md`](pilot-dpkg.md). RPM
-remains unmeasured.
+88/88 dpkg packages on both, with deterministic scans; see [`pilot-dpkg.md`](pilot-dpkg.md). The
+Rocky Linux 9 pilot reads the sqlite rpmdb and reports 147/147 packages matching `rpm -qa`, with
+144 licence expressions; see [`pilot-rpm.md`](pilot-rpm.md).
 
 ---
 
@@ -45,7 +47,7 @@ pip install -e ".[dev]"
 ruff check src tests && ruff format --check src tests
 mypy --strict src
 bandit -c pyproject.toml -r src
-pytest -q                       # 351 passed
+pytest -q                       # 359 passed
 
 # Published artefact, in a separate venv so the editable install is not replaced:
 python -m venv /tmp/sbom-lite-pypi && /tmp/sbom-lite-pypi/bin/pip install sbom-lite==0.7.1
@@ -60,8 +62,9 @@ Expected: every command exits `0`, the SBOM contains `sbom-lite:scan:complete=tr
 
 ## 3. What is done
 
-- **Collectors:** dpkg, rpm, apk, Homebrew Cellar receipts, Nix store paths, pip (`*.dist-info`),
-  npm, gem, cargo, Go modules, pre-unpacked container layers with last-layer-wins precedence.
+- **Collectors:** dpkg, rpm (text export or sqlite rpmdb), apk, Homebrew Cellar receipts, Nix store
+  paths, pip (`*.dist-info`), npm, gem, cargo, Go modules, pre-unpacked container layers with
+  last-layer-wins precedence.
 - **Identification:** SHA-256 lookup against a bundled **synthetic** index, Go build info from
   ELF `.go.buildinfo`, binary string and manifest heuristics, every inferred result below
   confidence `1.0` with an evidence pointer. Inference skips symlinks (their targets are already
@@ -76,8 +79,10 @@ Expected: every command exits `0`, the SBOM contains `sbom-lite:scan:complete=tr
   `tempfile`, and process execution; 8 MiB per-file cap, 100,000-file cap, 600 s default time
   budget on `scan`, `layers`, and `index build`, exit code `4` for incomplete work,
   credential-shaped strings redacted. The Go build-info reader enforces its own bounds on ELF
-  headers, the section table, the string table, and the section body. TruffleHog and an offline
-  pytest guard scan the repository and full git history for leaked secrets.
+  headers, the section table, the string table, and the section body. The sqlite rpmdb reader uses
+  read-only immutable access, a 64 KiB header prefix per package, and a 10,000-package cap.
+  TruffleHog and an offline pytest guard scan the repository and full git history for leaked
+  secrets.
 - **Repository hygiene:** TruffleHog 3.100.1 runs offline over the checked-out tree and full git
   history in CI; `tests/test_secret_hygiene.py` guards token formats and personal paths in every
   test job. The only history allowlist is the synthetic Postgres URI in the redaction tests; see
@@ -89,9 +94,10 @@ Expected: every command exits `0`, the SBOM contains `sbom-lite:scan:complete=tr
   28.4.0 image at v0.7.1, with their caveats, in [`examples/`](examples/README.md).
 - **Field pilots:** Gitea and Miniflux images, exact APK inventory, and an audit of the inferred
   layer in [`pilot-field.md`](pilot-field.md); Debian 12.15 amd64/arm64 rootfs, exact dpkg
-  inventory, in [`pilot-dpkg.md`](pilot-dpkg.md). The Gitea audit drove T-22, which removed 85 of
-  its 151 inferred entries without touching the 87 confirmed packages, and T-23, which added the
-  application module graphs without growing the review queue.
+  inventory, in [`pilot-dpkg.md`](pilot-dpkg.md); Rocky Linux 9 sqlite rpmdb, 147/147 packages
+  against `rpm -qa`, in [`pilot-rpm.md`](pilot-rpm.md). The Gitea audit drove T-22, which removed
+  85 of its 151 inferred entries without touching the 87 confirmed packages, and T-23, which added
+  the application module graphs without growing the review queue.
 - **Assurance:** end-to-end determinism guards (byte-identical output, timestamps the only
   permitted difference), a 30 s ceiling on the 20-app pilot scan, and Hypothesis fuzzing for
   every parser and container-layer precedence.
@@ -104,18 +110,18 @@ Full detail: [`TASKS.md`](../TASKS.md), [`CHANGELOG.md`](../CHANGELOG.md), [`ARC
 
 ## 4. Release and next steps
 
-Every M0–M6 card plus the field-driven **T-22**, **T-23**, **T-24**, **T-25**, **T-26**, and
-**T-27** are `[done]`, and **`v0.7.1`** is released following
-[`docs/release-process.md`](release-process.md). T-27 is unreleased on `main`.
+Every M0–M6 card plus the field-driven **T-22** through **T-28** are `[done]`, and **`v0.7.1`** is
+released following [`docs/release-process.md`](release-process.md). T-27 and T-28 are unreleased
+on `main`.
 
 Next:
 
-- **Extend the field pilot** to an RPM target and a Go application binary under the 8 MiB cap, so
-  the small-file build-info path is measured on a real tree as well. Debian dpkg on amd64 and arm64
-  is now covered in [`pilot-dpkg.md`](pilot-dpkg.md).
+- **Extend the field pilot** to a Go application binary under the 8 MiB cap, so the small-file
+  build-info path is measured on a real tree as well. Debian dpkg is covered in
+  [`pilot-dpkg.md`](pilot-dpkg.md) and RPM in [`pilot-rpm.md`](pilot-rpm.md).
 - **Open an RFC for M7** rather than adding cards to M6.
-- **Pick the next gap from the pilot:** non-Go large binaries remain skipped, RPM remains
-  unmeasured, and absolute symlinks inside a scanned rootfs are still treated as escapes.
+- **Pick the next gap from the pilot:** non-Go large binaries remain skipped, and absolute
+  symlinks inside a scanned rootfs are still treated as escapes.
 - Keep `docs/handoff.md`, the wiki, and `TASKS.md` in sync as part of each change.
 
 ---
@@ -160,6 +166,10 @@ Next:
   back to the Cellar directory name at `0.8`.
 - Go build info is linker-written and unsigned. Pre-1.18 pointer layouts, binaries whose section
   headers were removed, and modules replaced by a local directory are not covered.
+- The sqlite rpmdb is read immutable, so a non-empty `-wal` file is warned about and its recent
+  transactions may be missing. Berkeley DB and NDB rpmdb formats are not decoded.
+- RPM licence expressions longer than 256 characters are omitted with a warning because they do
+  not fit the component field.
 - Nix store paths are names, not a database; outputs and unversioned paths are skipped.
 - Snap, Flatpak, JAR, and Electron metadata are not collected yet.
 - Schema validation covers CycloneDX 1.5 and SPDX 2.3 only, because those are the only formats

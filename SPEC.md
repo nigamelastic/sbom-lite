@@ -36,7 +36,7 @@ No modifying the target, no patching, no exploitation, no network scanning, no u
 ```
 target tree / package DBs / image layers
         │
-   [collectors/]  dpkg, rpm, apk, pip, npm, gem, cargo, go, container
+   [collectors/]  dpkg, rpm (text export or sqlite), apk, pip, npm, gem, cargo, go, container
         │
    [identifiers/] hash index lookup → Go build info → binary strings → manifest heuristics
         │

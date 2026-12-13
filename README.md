@@ -26,7 +26,8 @@ own.
 > guards, an extended read-only guard, parser fuzzing, package and language collectors, container
 > layers, hash matching, CycloneDX/SPDX export, diff, review, local index building, a synthetic
 > pilot corpus, and repository secret scanning. M0–M6 are released and the field-driven T-22, T-23,
-> T-24, T-25, and T-26 are in. The bundled hash index is
+> T-24, T-25, and T-26 are in. T-27 (release-artifact checks) and T-28 (sqlite rpmdb support) are on
+> `main` for the next minor release. The bundled hash index is
 > **synthetic** and identifies nothing real; build a local index with `index build --manifest` and
 > pass it with `scan --index`. New contributors: start with
 > [`docs/handoff.md`](docs/handoff.md).
@@ -50,7 +51,7 @@ and emits standard [CycloneDX](https://cyclonedx.org/) and [SPDX](https://spdx.d
 
 | Capability | Detail |
 |---|---|
-| System packages | dpkg (`var/lib/dpkg/status`), apk (`lib/apk/db/installed`), RPM text exports, Homebrew Cellar receipts, Nix store paths |
+| System packages | dpkg (`var/lib/dpkg/status`), apk (`lib/apk/db/installed`), RPM text exports and the sqlite `rpmdb.sqlite`, Homebrew Cellar receipts, Nix store paths |
 | Language packages | pip, npm (including scoped), Ruby gemspecs, `Cargo.lock`, `go.mod`, Go module cache |
 | Containers | `layers` command over pre-unpacked OCI layers, later-layer precedence, whiteouts |
 | Identification | SHA-256 hash index (bundled index is synthetic), bounded binary-string heuristics, Go build info from ELF `.go.buildinfo` even above the read cap |
@@ -60,7 +61,7 @@ and emits standard [CycloneDX](https://cyclonedx.org/) and [SPDX](https://spdx.d
 | Repository hygiene | TruffleHog full-history scan, an offline pytest guard, and a package build job that inspects wheel/sdist contents; see [`docs/secret-hygiene.md`](docs/secret-hygiene.md) |
 | Change tracking | `sbom-lite diff` reports added, removed, and changed components |
 | Local index | Filename or manifest-driven `index build`, usable with `scan --index`; see [`docs/index.md`](docs/index.md) |
-| Evaluation | 20-app synthetic corpus plus Gitea/Miniflux and Debian amd64/arm64 field pilots; see [`docs/pilot.md`](docs/pilot.md), [`docs/pilot-field.md`](docs/pilot-field.md), and [`docs/pilot-dpkg.md`](docs/pilot-dpkg.md) |
+| Evaluation | 20-app synthetic corpus plus Gitea/Miniflux, Debian amd64/arm64, and Rocky Linux 9 field pilots; see [`docs/pilot.md`](docs/pilot.md), [`docs/pilot-field.md`](docs/pilot-field.md), [`docs/pilot-dpkg.md`](docs/pilot-dpkg.md), and [`docs/pilot-rpm.md`](docs/pilot-rpm.md) |
 | Reproducibility | `--no-timestamps` produces byte-identical output for the same tree |
 
 ### Design principles
@@ -193,9 +194,9 @@ broken fixtures. See [`docs/examples/README.md`](docs/examples/README.md) for th
 A field pilot on two real self-hosted images — Gitea 28.4.0 and Miniflux 2.3.6 — reports exact APK
 inventory (87/87 and 18/18 packages) and audits the inferred entries one by one. It is in
 [`docs/pilot-field.md`](docs/pilot-field.md), with the Gitea document checked in beside the
-repository scan. A second pilot covers Debian 12.15 slim root filesystems on amd64 and arm64:
-88/88 dpkg packages on both, with pinned artifacts and checksums in
-[`docs/pilot-dpkg.md`](docs/pilot-dpkg.md).
+repository scan. Two more pilots cover Debian 12.15 slim root filesystems on amd64 and arm64
+(88/88 dpkg packages) and Rocky Linux 9 (147/147 rpm packages from the sqlite rpmdb). See
+[`docs/pilot-dpkg.md`](docs/pilot-dpkg.md) and [`docs/pilot-rpm.md`](docs/pilot-rpm.md).
 
 ---
 

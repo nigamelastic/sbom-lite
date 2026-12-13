@@ -4,7 +4,7 @@
 
 - Feature, docs, fix, and chore branches are short-lived and open a pull request into `main`.
 - Required checks: `pr-title`, the Python 3.12–3.14 CI matrix, `read-only guarantee`,
-  `dependency audit`, and `dependency-review`.
+  `dependency audit`, `dependency-review`, `CodeQL`, `secret scan`, and `package build`.
 - Force pushes and branch deletion on `main` are blocked.
 - Releases are version-bump pull requests followed by a `vX.Y.Z` tag on `main`.
 

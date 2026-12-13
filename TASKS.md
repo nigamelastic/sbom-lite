@@ -534,3 +534,26 @@ All CLI commands, the pilot corpus, and precision/recall measurement are impleme
 
 **Files:** `tools/check_dist.py`, `.github/workflows/ci.yml`, docs. **Estimate:** 1 h.
 **Depends on:** T-01, T-17.
+
+---
+
+## T-28 — Read the sqlite rpm database `[review]`
+
+**Steps**
+1. Read `var/lib/rpm/rpmdb.sqlite` (and the `/usr/lib/sysimage/rpm` location) with SQLite
+   `mode=ro&immutable=1`; never execute `rpm`, never write to the target.
+2. Parse the bounded RPM header prefix for `NAME`, `VERSION`, `RELEASE`, and `LICENSE`, keep the
+   existing text-export path, and report Berkeley DB/NDB formats as unsupported.
+3. Add synthetic sqlite fixtures, read-only and no-write assertions, package/header caps, deadline
+   handling, and fuzz coverage.
+4. Validate against a Rocky 9 container rootfs with the rootfs `rpm -qa` as independent ground
+   truth; record the result in `docs/pilot-rpm.md`.
+
+**Acceptance criteria**
+- A sqlite rpmdb yields the same `(name, version-release)` pairs as `rpm -qa` on the field rootfs.
+- SQLite is opened read-only and immutable; no `-wal`/`-shm` side files are created by the scan.
+- Text exports and the existing binary-database warning keep working.
+- Header reads, package count, and scan time remain bounded and documented.
+
+**Files:** `collectors/linux.py`, `collectors/base.py`, tests, `docs/pilot-rpm.md`, docs.
+**Estimate:** 4 h. **Depends on:** T-02, T-04.
