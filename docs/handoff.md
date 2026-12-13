@@ -4,7 +4,7 @@ This page is the cold-start brief for a new contributor or agent. It records wha
 prove it, and what to pick up next, so no conversation history is required.
 
 **Last updated:** 2026-12-14 · **Latest release:** `v0.7.0` (commit `1fe0021`, GitHub and PyPI)
-· **Unreleased on `main`:** nothing. **Next milestone:** M7, to be defined by RFC.
+· **Unreleased on `main`:** T-24 skip-count fix. **Next milestone:** M7, to be defined by RFC.
 
 ---
 
@@ -15,10 +15,10 @@ prove it, and what to pick up next, so no conversation history is required.
 | Version | `0.7.0` in `pyproject.toml` and `src/sbom_lite/__init__.py` |
 | Release | [v0.7.0](https://github.com/nigamelastic/sbom-lite/releases/tag/v0.7.0) (commit `1fe0021`), published to [PyPI](https://pypi.org/project/sbom-lite/0.7.0/) via trusted publishing |
 | Branch | `main` only; no feature branches, no open pull requests, no open issues |
-| Tests | 340 passing in under three seconds; read-only guard active |
+| Tests | 341 passing in under three seconds; read-only guard active |
 | CI | `main` green: lint, types, tests (3.12–3.14), read-only guarantee, dependency audit, dependency review, CodeQL |
 | Milestones | M0–M6 released; M7 to be defined by RFC, in [`ROADMAP.md`](../ROADMAP.md) |
-| Tasks | T-01–T-23 done in [`TASKS.md`](../TASKS.md) |
+| Tasks | T-01–T-24 done in [`TASKS.md`](../TASKS.md) |
 | Wiki | Synced from `docs/wiki/`; run `./tools/sync_wiki.sh` after editing those pages |
 
 **Field validation:** Gitea 28.4.0 and Miniflux 2.3.6 container images were scanned offline. The
@@ -26,8 +26,10 @@ APK inventory matched 87/87 and 18/18 packages. T-22 cut the inferred queue from
 for Gitea and from 6 to 5 for Miniflux, and reduced Gitea scan time from 11.8 s to 1.35 s. T-23
 then added the Go module graph read from the two application binaries: 217 and 34 modules plus the
 main module and standard library, matching `go version -m` exactly. Resulting totals are 372 and
-59 components, with the review queue unchanged at 66 and 5. The entry-by-entry audit is in
-[`pilot-field.md`](pilot-field.md). Debian/RPM targets and other architectures remain unmeasured.
+59 components, with the review queue unchanged at 66 and 5. T-24 fixed skip accounting, so the
+status now reports the 121 and 120 unique skipped paths instead of walk events. The entry-by-entry
+audit is in [`pilot-field.md`](pilot-field.md). Debian/RPM targets and other architectures remain
+unmeasured.
 
 ---
 
@@ -42,7 +44,7 @@ pip install -e ".[dev]"
 ruff check src tests && ruff format --check src tests
 mypy --strict src
 bandit -c pyproject.toml -r src
-pytest -q                       # 340 passed
+pytest -q                       # 341 passed
 
 # Published artefact, in a separate venv so the editable install is not replaced:
 python -m venv /tmp/sbom-lite-pypi && /tmp/sbom-lite-pypi/bin/pip install sbom-lite==0.7.0
@@ -64,7 +66,8 @@ Expected: every command exits `0`, the SBOM contains `sbom-lite:scan:complete=tr
   confidence `1.0` with an evidence pointer. Inference skips symlinks (their targets are already
   walked) and ignores ELF symbol versions and all-caps protocol tokens, so the review queue is not
   flooded with duplicates and false leads. Files above the 8 MiB cap can still be read for the
-  bounded `.go.buildinfo` section (ADR 0006), which covers large Go application binaries.
+  bounded `.go.buildinfo` section (ADR 0006), which covers large Go application binaries. Skipped
+  paths are counted once per scan, not once per collector walk.
 - **Export:** deterministic CycloneDX 1.5 and SPDX 2.3 JSON, `--no-timestamps`, completeness
   metadata in both formats, and validation against the official vendored schemas in CI.
 - **Commands:** `scan`, `layers`, `review`, `diff`, `index build`.
@@ -91,16 +94,17 @@ Full detail: [`TASKS.md`](../TASKS.md), [`CHANGELOG.md`](../CHANGELOG.md), [`ARC
 
 ## 4. Release and next steps
 
-Every M0–M6 card plus the field-driven **T-22** and **T-23** are `[done]`, and **`v0.7.0`** is
-released following [`docs/release-process.md`](release-process.md).
+Every M0–M6 card plus the field-driven **T-22**, **T-23**, and **T-24** are `[done]`, and
+**`v0.7.0`** is released following [`docs/release-process.md`](release-process.md). T-24 is
+unreleased on `main`.
 
 Next:
 
 - **Extend the field pilot** to a dpkg or rpm target, a non-amd64 image, and a Go application binary
   under the 8 MiB cap, so the small-file build-info path is measured on a real tree as well.
 - **Open an RFC for M7** rather than adding cards to M6.
-- **Pick the next gap from the pilot:** skip accounting still double-counts paths across the
-  language and identifier walks, and non-Go large binaries remain skipped.
+- **Pick the next gap from the pilot:** non-Go large binaries remain skipped, and the dpkg/rpm and
+  non-amd64 targets are still unmeasured.
 - Keep `docs/handoff.md`, the wiki, and `TASKS.md` in sync as part of each change.
 
 ---
