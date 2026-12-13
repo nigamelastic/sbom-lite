@@ -1,7 +1,7 @@
 # Release process
 
-Releases are tagged from `main`. The release workflow builds the artefacts; it does not publish to
-PyPI yet.
+Releases are tagged from `main`. The release workflow builds the artefacts and publishes them to
+PyPI with trusted publishing.
 
 ## Before the release pull request
 

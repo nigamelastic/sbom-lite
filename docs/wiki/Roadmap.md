@@ -8,7 +8,7 @@
 | M3 Identification | Hash matching, heuristics, review | Done; synthetic corpus measured |
 | M4 Exporters | CycloneDX 1.5, SPDX 2.3, diff | Done |
 | M5 CLI and pilot | Full CLI, docs, pilot, release | Done; v0.4.0 released |
-| M6 Coverage and assurance | Homebrew/Nix, schema checks, bounded `index build`, determinism, fuzzing | Cards done; v0.5.0 pending |
+| M6 Coverage and assurance | Homebrew/Nix, schema checks, bounded `index build`, determinism, fuzzing | Done; v0.5.0 released |
 
 No milestone is marked done until every card in it reaches `[done]` in `TASKS.md`.
 

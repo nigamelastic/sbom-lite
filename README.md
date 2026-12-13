@@ -17,15 +17,14 @@ own.
 
 *Animated demo: inventory, identify, and review. Click it for the interactive architecture diagram.*
 
-> **Status: alpha.** [v0.4.0](https://github.com/nigamelastic/sbom-lite/releases/tag/v0.4.0)
-> records scan completeness in every SBOM, alongside package and language collectors,
-> container layers, hash matching, bounded heuristics, CycloneDX/SPDX export, diff, review,
-> local index building, and a synthetic pilot corpus. M0–M5 are released; M6 is complete apart
-> from its release gate: Homebrew/Nix collection, published-schema validation, a bounded
-> `index build`, determinism guards, an extended read-only guard, and parser fuzzing. `v0.5.0`
-> follows. A field pilot still needs a sanitized real tree. The bundled hash index is **synthetic** and identifies nothing real; build a local
-> index with `index build --manifest` and pass it with `scan --index`. New contributors: start
-> with [`docs/handoff.md`](docs/handoff.md).
+> **Status: alpha.** [v0.5.0](https://github.com/nigamelastic/sbom-lite/releases/tag/v0.5.0)
+> adds Homebrew/Nix collection, published-schema validation, a bounded `index build`, determinism
+> guards, an extended read-only guard, and parser fuzzing, alongside package and language
+> collectors, container layers, hash matching, bounded heuristics, CycloneDX/SPDX export, diff,
+> review, local index building, and a synthetic pilot corpus. M0–M6 are released. A field pilot
+> still needs a sanitized real tree. The bundled hash index is **synthetic** and identifies
+> nothing real; build a local index with `index build --manifest` and pass it with `scan --index`.
+> New contributors: start with [`docs/handoff.md`](docs/handoff.md).
 
 ---
 
@@ -209,7 +208,7 @@ The read-only guarantee is a gate for every milestone. Full detail lives in [`RO
 | **M3** Identification | Hash matching, binary/manifest heuristics, review queue | Done; synthetic corpus measured |
 | **M4** Exporters | CycloneDX 1.5, SPDX 2.3, diff | Done |
 | **M5** CLI and pilot | Full CLI, docs, sample tree, pilot notes | Done; v0.4.0 released |
-| **M6** Coverage and assurance | Homebrew/Nix, schema checks, bounded `index build`, determinism, fuzzing | Cards done; `v0.5.0` pending |
+| **M6** Coverage and assurance | Homebrew/Nix, schema checks, bounded `index build`, determinism, fuzzing | Done; v0.5.0 released |
 
 Task-level status is tracked in [`TASKS.md`](TASKS.md). Current state and the next queue are in
 [`docs/handoff.md`](docs/handoff.md). Pilot numbers and their caveats are in
