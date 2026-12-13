@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- A checked-in CycloneDX example produced by scanning this repository at `v0.5.0`, with a
+  breakdown in [`docs/examples/README.md`](docs/examples/README.md) and a schema test that keeps
+  it valid and free of host paths.
+
 ## [0.5.0] - 2026-12-13
 
 ### Added

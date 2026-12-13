@@ -3,7 +3,7 @@
 This page is the cold-start brief for a new contributor or agent. It records what is done, how to
 prove it, and what to pick up next, so no conversation history is required.
 
-**Last updated:** 2026-12-13 · **Latest release:** `v0.5.0` (GitHub and PyPI)
+**Last updated:** 2026-12-13 · **Latest release:** `v0.5.0` (commit `3e3427b`, GitHub and PyPI)
 · **Unreleased on `main`:** nothing. **Next milestone:** M7, to be defined by RFC.
 
 ---
@@ -13,7 +13,7 @@ prove it, and what to pick up next, so no conversation history is required.
 | Item | State |
 |---|---|
 | Version | `0.5.0` in `pyproject.toml` and `src/sbom_lite/__init__.py` |
-| Release | [v0.5.0](https://github.com/nigamelastic/sbom-lite/releases/tag/v0.5.0), published to [PyPI](https://pypi.org/project/sbom-lite/0.5.0/) via trusted publishing |
+| Release | [v0.5.0](https://github.com/nigamelastic/sbom-lite/releases/tag/v0.5.0) (commit `3e3427b`), published to [PyPI](https://pypi.org/project/sbom-lite/0.5.0/) via trusted publishing |
 | Branch | `main` only; no feature branches, no open pull requests, no open issues |
 | Tests | 316 passing in under two seconds; read-only guard active |
 | CI | `main` green: lint, types, tests (3.12–3.14), read-only guarantee, dependency audit, dependency review, CodeQL |
@@ -63,6 +63,8 @@ Expected: every command exits `0`, the SBOM contains `sbom-lite:scan:complete=tr
   `tempfile`, and process execution; 8 MiB per-file cap, 100,000-file cap, 600 s default time
   budget on `scan`, `layers`, and `index build`, exit code `4` for incomplete work,
   credential-shaped strings redacted.
+- **Example output:** a checked-in CycloneDX scan of the repository at v0.5.0, with its caveats,
+  in [`examples/`](examples/README.md).
 - **Assurance:** end-to-end determinism guards (byte-identical output, timestamps the only
   permitted difference), a 30 s ceiling on the 20-app pilot scan, and Hypothesis fuzzing for
   every parser and container-layer precedence.

@@ -1,0 +1,657 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "version": 1,
+  "metadata": {
+    "tools": [
+      {
+        "vendor": "sbom-lite",
+        "name": "sbom-lite",
+        "version": "0.5.0"
+      }
+    ],
+    "properties": [
+      {
+        "name": "sbom-lite:scan:complete",
+        "value": "true"
+      },
+      {
+        "name": "sbom-lite:scan:skipped",
+        "value": "0"
+      },
+      {
+        "name": "sbom-lite:scan:truncated",
+        "value": "0"
+      },
+      {
+        "name": "sbom-lite:scan:max_seconds",
+        "value": "600"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "@synthetic-scope/scoped",
+      "purl": "pkg:npm/%40synthetic-scope/scoped@0.3.1",
+      "properties": [
+        {
+          "name": "sbom-lite:confidence",
+          "value": "0.9"
+        },
+        {
+          "name": "sbom-lite:method",
+          "value": "package_db"
+        },
+        {
+          "name": "sbom-lite:needs_review",
+          "value": "false"
+        },
+        {
+          "name": "sbom-lite:signed",
+          "value": "false"
+        },
+        {
+          "name": "sbom-lite:evidence",
+          "value": "manifest:tests/fixtures/languages/npm/node_modules/@synthetic-scope/scoped/package.json"
+        }
+      ],
+      "version": "0.3.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "ISC"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "example.invalid/current-dependency",
+      "purl": "pkg:golang/example.invalid/current-dependency@v2.0.0",
+      "properties": [
+        {
+          "name": "sbom-lite:confidence",
+          "value": "0.9"
+        },
+        {
+          "name": "sbom-lite:method",
+          "value": "package_db"
+        },
+        {
+          "name": "sbom-lite:needs_review",
+          "value": "false"
+        },
+        {
+          "name": "sbom-lite:signed",
+          "value": "false"
+        },
+        {
+          "name": "sbom-lite:evidence",
+          "value": "file:tests/fixtures/container/layer2/app/current/go.mod:5"
+        }
+      ],
+      "version": "v2.0.0"
+    },
+    {
+      "type": "library",
+      "name": "example.invalid/old-dependency",
+      "purl": "pkg:golang/example.invalid/old-dependency@v1.0.0",
+      "properties": [
+        {
+          "name": "sbom-lite:confidence",
+          "value": "0.9"
+        },
+        {
+          "name": "sbom-lite:method",
+          "value": "package_db"
+        },
+        {
+          "name": "sbom-lite:needs_review",
+          "value": "false"
+        },
+        {
+          "name": "sbom-lite:signed",
+          "value": "false"
+        },
+        {
+          "name": "sbom-lite:evidence",
+          "value": "file:tests/fixtures/container/layer1/app/go.mod:5"
+        }
+      ],
+      "version": "v1.0.0"
+    },
+    {
+      "type": "library",
+      "name": "example.invalid/synthetic-block",
+      "purl": "pkg:golang/example.invalid/synthetic-block@v0.5.0",
+      "properties": [
+        {
+          "name": "sbom-lite:confidence",
+          "value": "0.9"
+        },
+        {
+          "name": "sbom-lite:method",
+          "value": "package_db"
+        },
+        {
+          "name": "sbom-lite:needs_review",
+          "value": "false"
+        },
+        {
+          "name": "sbom-lite:signed",
+          "value": "false"
+        },
+        {
+          "name": "sbom-lite:evidence",
+          "value": "file:tests/fixtures/languages/go/go.mod:8"
+        }
+      ],
+      "version": "v0.5.0"
+    },
+    {
+      "type": "library",
+      "name": "example.invalid/synthetic-indirect",
+      "purl": "pkg:golang/example.invalid/synthetic-indirect@v2.1.0",
+      "properties": [
+        {
+          "name": "sbom-lite:confidence",
+          "value": "0.9"
+        },
+        {
+          "name": "sbom-lite:method",
+          "value": "package_db"
+        },
+        {
+          "name": "sbom-lite:needs_review",
+          "value": "false"
+        },
+        {
+          "name": "sbom-lite:signed",
+          "value": "false"
+        },
+        {
+          "name": "sbom-lite:evidence",
+          "value": "file:tests/fixtures/languages/go/go.mod:9"
+        }
+      ],
+      "version": "v2.1.0"
+    },
+    {
+      "type": "library",
+      "name": "example.invalid/synthetic-single",
+      "purl": "pkg:golang/example.invalid/synthetic-single@v1.2.3",
+      "properties": [
+        {
+          "name": "sbom-lite:confidence",
+          "value": "0.9"
+        },
+        {
+          "name": "sbom-lite:method",
+          "value": "package_db"
+        },
+        {
+          "name": "sbom-lite:needs_review",
+          "value": "false"
+        },
+        {
+          "name": "sbom-lite:signed",
+          "value": "false"
+        },
+        {
+          "name": "sbom-lite:evidence",
+          "value": "file:tests/fixtures/languages/go/go.mod:5"
+        }
+      ],
+      "version": "v1.2.3"
+    },
+    {
+      "type": "library",
+      "name": "example.invalid/Synthetic/Module",
+      "purl": "pkg:golang/example.invalid/Synthetic/Module@v1.0.0",
+      "properties": [
+        {
+          "name": "sbom-lite:confidence",
+          "value": "0.6"
+        },
+        {
+          "name": "sbom-lite:method",
+          "value": "inferred"
+        },
+        {
+          "name": "sbom-lite:needs_review",
+          "value": "true"
+        },
+        {
+          "name": "sbom-lite:signed",
+          "value": "false"
+        },
+        {
+          "name": "sbom-lite:evidence",
+          "value": "manifest:tests/fixtures/languages/go/pkg/mod/example.invalid/!synthetic/!module@v1.0.0"
+        },
+        {
+          "name": "sbom-lite:notes",
+          "value": "module name and version were inferred from a directory in the Go module cache; no manifest was read"
+        }
+      ],
+      "version": "v1.0.0"
+    },
+    {
+      "type": "library",
+      "name": "example.invalid/synthetic/module",
+      "purl": "pkg:golang/example.invalid/synthetic/module@v2.0.0",
+      "properties": [
+        {
+          "name": "sbom-lite:confidence",
+          "value": "0.6"
+        },
+        {
+          "name": "sbom-lite:method",
+          "value": "inferred"
+        },
+        {
+          "name": "sbom-lite:needs_review",
+          "value": "true"
+        },
+        {
+          "name": "sbom-lite:signed",
+          "value": "false"
+        },
+        {
+          "name": "sbom-lite:evidence",
+          "value": "manifest:tests/fixtures/languages/go/pkg/mod/example.invalid/synthetic/module@v2.0.0"
+        },
+        {
+          "name": "sbom-lite:notes",
+          "value": "module name and version were inferred from a directory in the Go module cache; no manifest was read"
+        }
+      ],
+      "version": "v2.0.0"
+    },
+    {
+      "type": "library",
+      "name": "libsynthetic-alpha",
+      "purl": "pkg:generic/libsynthetic-alpha@0.1.0",
+      "properties": [
+        {
+          "name": "sbom-lite:confidence",
+          "value": "0.95"
+        },
+        {
+          "name": "sbom-lite:method",
+          "value": "hash_index"
+        },
+        {
+          "name": "sbom-lite:needs_review",
+          "value": "false"
+        },
+        {
+          "name": "sbom-lite:signed",
+          "value": "false"
+        },
+        {
+          "name": "sbom-lite:evidence",
+          "value": "hash:sha256:9406bee28a93653d32c43a563839022c5431d601922ffe66ce2efdf598afc733"
+        },
+        {
+          "name": "sbom-lite:evidence",
+          "value": "file:tests/fixtures/identifiers/opt/app/index-match-alpha.bin"
+        }
+      ],
+      "version": "0.1.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9406bee28a93653d32c43a563839022c5431d601922ffe66ce2efdf598afc733"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "stale",
+      "purl": "pkg:generic/stale@1.0.0",
+      "properties": [
+        {
+          "name": "sbom-lite:confidence",
+          "value": "0.5"
+        },
+        {
+          "name": "sbom-lite:method",
+          "value": "inferred"
+        },
+        {
+          "name": "sbom-lite:needs_review",
+          "value": "true"
+        },
+        {
+          "name": "sbom-lite:signed",
+          "value": "false"
+        },
+        {
+          "name": "sbom-lite:evidence",
+          "value": "file:tests/fixtures/container/layer1/opt/lib/libstale.so.1.0.0"
+        },
+        {
+          "name": "sbom-lite:notes",
+          "value": "name and version come from a shared-library filename; verify with the library package manager or the application's own version output"
+        }
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "type": "library",
+      "name": "synthetic-alpha",
+      "purl": "pkg:generic/synthetic-alpha@0.1.0",
+      "properties": [
+        {
+          "name": "sbom-lite:confidence",
+          "value": "0.5"
+        },
+        {
+          "name": "sbom-lite:method",
+          "value": "inferred"
+        },
+        {
+          "name": "sbom-lite:needs_review",
+          "value": "true"
+        },
+        {
+          "name": "sbom-lite:signed",
+          "value": "false"
+        },
+        {
+          "name": "sbom-lite:evidence",
+          "value": "file:tests/fixtures/identifiers/opt/lib/libsynthetic-alpha.so.0.1.0"
+        },
+        {
+          "name": "sbom-lite:notes",
+          "value": "name and version come from a shared-library filename; verify with the library package manager or the application's own version output"
+        }
+      ],
+      "version": "0.1.0"
+    },
+    {
+      "type": "library",
+      "name": "synthetic-cargo",
+      "purl": "pkg:cargo/synthetic-cargo@0.4.0",
+      "properties": [
+        {
+          "name": "sbom-lite:confidence",
+          "value": "0.9"
+        },
+        {
+          "name": "sbom-lite:method",
+          "value": "package_db"
+        },
+        {
+          "name": "sbom-lite:needs_review",
+          "value": "false"
+        },
+        {
+          "name": "sbom-lite:signed",
+          "value": "false"
+        },
+        {
+          "name": "sbom-lite:evidence",
+          "value": "manifest:tests/fixtures/languages/cargo/Cargo.lock"
+        }
+      ],
+      "version": "0.4.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "synthetic-cargo-dep",
+      "purl": "pkg:cargo/synthetic-cargo-dep@1.1.1",
+      "properties": [
+        {
+          "name": "sbom-lite:confidence",
+          "value": "0.9"
+        },
+        {
+          "name": "sbom-lite:method",
+          "value": "package_db"
+        },
+        {
+          "name": "sbom-lite:needs_review",
+          "value": "false"
+        },
+        {
+          "name": "sbom-lite:signed",
+          "value": "false"
+        },
+        {
+          "name": "sbom-lite:evidence",
+          "value": "manifest:tests/fixtures/languages/cargo/Cargo.lock"
+        }
+      ],
+      "version": "1.1.1"
+    },
+    {
+      "type": "library",
+      "name": "synthetic-embedded",
+      "purl": "pkg:generic/synthetic-embedded@2.3.4",
+      "properties": [
+        {
+          "name": "sbom-lite:confidence",
+          "value": "0.4"
+        },
+        {
+          "name": "sbom-lite:method",
+          "value": "inferred"
+        },
+        {
+          "name": "sbom-lite:needs_review",
+          "value": "true"
+        },
+        {
+          "name": "sbom-lite:signed",
+          "value": "false"
+        },
+        {
+          "name": "sbom-lite:evidence",
+          "value": "file:tests/fixtures/identifiers/opt/app/synthetic-binary.bin:@5"
+        },
+        {
+          "name": "sbom-lite:notes",
+          "value": "name and version appeared as a printable string in a binary; verify with the application's own version output or the supplier"
+        }
+      ],
+      "version": "2.3.4"
+    },
+    {
+      "type": "library",
+      "name": "synthetic-gem",
+      "purl": "pkg:gem/synthetic-gem@0.1.0",
+      "properties": [
+        {
+          "name": "sbom-lite:confidence",
+          "value": "0.6"
+        },
+        {
+          "name": "sbom-lite:method",
+          "value": "inferred"
+        },
+        {
+          "name": "sbom-lite:needs_review",
+          "value": "true"
+        },
+        {
+          "name": "sbom-lite:signed",
+          "value": "false"
+        },
+        {
+          "name": "sbom-lite:evidence",
+          "value": "manifest:tests/fixtures/languages/gem/specifications/synthetic-gem-0.1.0.gemspec"
+        },
+        {
+          "name": "sbom-lite:notes",
+          "value": "name and version were read textually from a Ruby gemspec; the file was not executed, so verify against 'gem list' if possible"
+        }
+      ],
+      "version": "0.1.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "synthetic-gem-weird",
+      "purl": "pkg:gem/synthetic-gem-weird@4.5.6",
+      "properties": [
+        {
+          "name": "sbom-lite:confidence",
+          "value": "0.6"
+        },
+        {
+          "name": "sbom-lite:method",
+          "value": "inferred"
+        },
+        {
+          "name": "sbom-lite:needs_review",
+          "value": "true"
+        },
+        {
+          "name": "sbom-lite:signed",
+          "value": "false"
+        },
+        {
+          "name": "sbom-lite:evidence",
+          "value": "manifest:tests/fixtures/languages/gem/specifications/synthetic-gem-weird.gemspec"
+        },
+        {
+          "name": "sbom-lite:notes",
+          "value": "name and version were read textually from a Ruby gemspec; the file was not executed, so verify against 'gem list' if possible"
+        }
+      ],
+      "version": "4.5.6",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "synthetic-manifest",
+      "purl": "pkg:generic/synthetic-manifest@3.2.1",
+      "properties": [
+        {
+          "name": "sbom-lite:confidence",
+          "value": "0.5"
+        },
+        {
+          "name": "sbom-lite:method",
+          "value": "inferred"
+        },
+        {
+          "name": "sbom-lite:needs_review",
+          "value": "true"
+        },
+        {
+          "name": "sbom-lite:signed",
+          "value": "false"
+        },
+        {
+          "name": "sbom-lite:evidence",
+          "value": "file:tests/fixtures/identifiers/opt/app/synthetic-manifest-3.2.1.jar"
+        },
+        {
+          "name": "sbom-lite:notes",
+          "value": "name and version come from an archive filename, not from inside the archive; verify by listing or extracting the archive"
+        }
+      ],
+      "version": "3.2.1"
+    },
+    {
+      "type": "library",
+      "name": "synthetic-npm",
+      "purl": "pkg:npm/synthetic-npm@2.0.0",
+      "properties": [
+        {
+          "name": "sbom-lite:confidence",
+          "value": "0.9"
+        },
+        {
+          "name": "sbom-lite:method",
+          "value": "package_db"
+        },
+        {
+          "name": "sbom-lite:needs_review",
+          "value": "false"
+        },
+        {
+          "name": "sbom-lite:signed",
+          "value": "false"
+        },
+        {
+          "name": "sbom-lite:evidence",
+          "value": "manifest:tests/fixtures/languages/npm/node_modules/synthetic-npm/package.json"
+        }
+      ],
+      "version": "2.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "synthetic-pip",
+      "purl": "pkg:pypi/synthetic-pip@1.2.3",
+      "properties": [
+        {
+          "name": "sbom-lite:confidence",
+          "value": "0.9"
+        },
+        {
+          "name": "sbom-lite:method",
+          "value": "package_db"
+        },
+        {
+          "name": "sbom-lite:needs_review",
+          "value": "false"
+        },
+        {
+          "name": "sbom-lite:signed",
+          "value": "false"
+        },
+        {
+          "name": "sbom-lite:evidence",
+          "value": "file:tests/fixtures/languages/pip/site-packages/synthetic_pip-1.2.3.dist-info/METADATA:2"
+        }
+      ],
+      "version": "1.2.3",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    }
+  ]
+}

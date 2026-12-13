@@ -167,6 +167,24 @@ Output shortened for readability; the note and evidence lines are reproduced exa
 
 ---
 
+## Example: scanning this repository
+
+The repo vendors realistic package databases and manifests under `tests/fixtures`, so a clean
+export is a compact end-to-end example:
+
+```bash
+git archive v0.5.0 | tar -x -C /tmp/sbom-lite-src
+sbom-lite scan /tmp/sbom-lite-src --no-timestamps --out repo-scan.cdx.json
+```
+
+The checked-in result is [`docs/examples/repo-scan.cdx.json`](docs/examples/repo-scan.cdx.json):
+19 components, 10 package-database entries at confidence 0.9, one hash-index match at 0.95, and
+eight inferred entries at 0.4–0.6. Every name is synthetic; it demonstrates the report shape and
+the honest confidence labels, not sbom-lite's own dependencies. The two warnings are deliberately
+broken fixtures. See [`docs/examples/README.md`](docs/examples/README.md) for the breakdown.
+
+---
+
 ## Safety model
 
 Three layers enforce the read-only guarantee:
@@ -233,7 +251,7 @@ src/sbom_lite/
 ├── exporters/          # CycloneDX, SPDX, diff
 └── data/               # synthetic, versioned component index
 tests/                  # unit, fixture, guard, exporter, CLI and E2E tests
-docs/                   # safety review, limitations, handoff, architecture diagram
+docs/                   # safety review, limitations, handoff, architecture diagram, example scan
 ```
 
 ---
