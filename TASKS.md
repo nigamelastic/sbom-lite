@@ -447,3 +447,24 @@ All CLI commands, the pilot corpus, and precision/recall measurement are impleme
 
 **Files:** `identifiers/buildinfo.py`, `identifiers/heuristics.py`, tests, docs.
 **Estimate:** 3 h. **Depends on:** T-06, T-22.
+
+---
+
+## T-24 — Count each skipped path once `[review]`
+
+**Steps**
+1. De-duplicate skip records by relative path when `scan` assembles collector results, keeping the
+   first recorded reason in deterministic walk order.
+2. Count unique paths in `sbom-lite:scan:skipped`, the stderr note, and SPDX rather than
+   per-walk events.
+3. Add a CLI regression test over a tree with a dangling symlink; both the language and identifier
+   walks see it, but the status must report one path.
+4. Refresh the field-pilot skip table and finding now that Gitea reports 121 and Miniflux 120.
+
+**Acceptance criteria**
+- A tree with one dangling symlink reports `sbom-lite:scan:skipped=1`, not 2.
+- Gitea and Miniflux skip counts drop from 240/239 to 121/120 with no other change.
+- Component counts and completeness are unchanged; all checks pass.
+
+**Files:** `collectors/base.py`, `cli.py`, `tests/test_cli.py`, docs.
+**Estimate:** 1 h. **Depends on:** T-01, T-22, T-23.

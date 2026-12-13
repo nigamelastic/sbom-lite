@@ -426,6 +426,25 @@ def test_scan_records_a_complete_status(tmp_path: Path) -> None:
     assert properties["sbom-lite:scan:max_seconds"] == "600"
 
 
+def test_scan_counts_a_skipped_path_once(tmp_path: Path) -> None:
+    target = tmp_path / "target"
+    target.mkdir()
+    (target / "regular.txt").write_text("synthetic\n", encoding="utf-8")
+    (target / "dangling").symlink_to(target / "missing")
+    output = tmp_path / "bom.json"
+
+    result = runner.invoke(
+        app,
+        ["scan", str(target), "--out", str(output), "--no-timestamps"],
+    )
+
+    assert result.exit_code == 0, result.output
+    payload = json.loads(output.read_text(encoding="utf-8"))
+    properties = {entry["name"]: entry["value"] for entry in payload["metadata"]["properties"]}
+    assert properties["sbom-lite:scan:skipped"] == "1"
+    assert "1 path(s) were skipped" in result.output
+
+
 def test_scan_records_a_file_limit_as_incomplete(tmp_path: Path, monkeypatch) -> None:
     output = tmp_path / "bom.json"
 

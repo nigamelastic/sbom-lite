@@ -124,6 +124,7 @@ sbom-lite --help
 | T-21 | Parser fuzzing | `tests/`, `collectors/`, `identifiers/`, `pyproject.toml` |
 | T-22 | De-noise inferred results | `identifiers/heuristics.py`, tests, docs |
 | T-23 | Go build info in large binaries | `identifiers/buildinfo.py`, `identifiers/heuristics.py`, tests, docs |
+| T-24 | Count each skipped path once | `collectors/base.py`, `cli.py`, tests, docs |
 
 ---
 
