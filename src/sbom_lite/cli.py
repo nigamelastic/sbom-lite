@@ -27,6 +27,7 @@ from sbom_lite.collectors import (
     collect_linux,
     collect_native,
     dedupe_components,
+    dedupe_skips,
 )
 from sbom_lite.exporters.cyclonedx import render_cyclonedx
 from sbom_lite.exporters.diff import SbomFormatError, diff_files, load_scan_status
@@ -86,6 +87,7 @@ def _collect(
             break
         merged.extend(phase())
     merged.components = dedupe_components(merged.components)
+    merged.skipped = dedupe_skips(merged.skipped)
     return merged
 
 

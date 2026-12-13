@@ -71,13 +71,17 @@ output (372 components), while the table above records the historical `v0.5.0` r
 
 ### Skips
 
-The scan records skipped paths honestly, but the count is inflated: the language collector and the
-identifier collector each walk the tree and record the same broken symlinks.
+The scan records skipped paths honestly. Before T-24, the language and identifier collectors each
+walked the tree and recorded the same broken symlinks, so the raw event count was inflated. T-24
+collapses repeated records by path when the scan is assembled:
 
-| Image | Skip events | Unique paths | Unique reasons |
-|---|---:|---:|---|
-| Gitea | 240 | 121 | 119 dangling certificate symlinks, 2 files over 8 MiB |
-| Miniflux | 239 | 120 | 119 dangling certificate symlinks, 1 file over 8 MiB |
+| Image | Reported skipped paths | Reasons |
+|---|---:|---|
+| Gitea | 121 | 119 dangling certificate symlinks, 2 files over 8 MiB |
+| Miniflux | 120 | 119 dangling certificate symlinks, 1 file over 8 MiB |
+
+The pre-T-24 event counts were 240 and 239. No path was ever hidden; the same path was counted once
+per walk.
 
 The oversized files are:
 
@@ -203,8 +207,9 @@ Limits of the reader, also recorded in [`limitations.md`](limitations.md):
    artifact in each image was absent. T-23 reads only their `.go.buildinfo` section, keeps the
    resource contract, and reproduces `go version -m` exactly. The same approach can later cover
    other formats with small metadata sections.
-4. **Skip accounting double-counts.** Two independent walks record the same dangling symlinks.
-   The unique count is 121 and 120, not 240 and 239.
+4. **Skip accounting is now per path.** T-24 collapses duplicate records from the two walks, so the
+   status reports 121 Gitea and 120 Miniflux skipped paths instead of 240 and 239 events. Component
+   counts and completeness are unchanged.
 5. **Throughput is adequate but not free.** 11.8 s for a 180 MB root filesystem is far below the
    600 s budget, but it is visible for an interactive scan.
 

@@ -2,7 +2,12 @@
 
 from __future__ import annotations
 
-from sbom_lite.collectors.base import CollectorResult, dedupe_components, file_evidence
+from sbom_lite.collectors.base import (
+    CollectorResult,
+    dedupe_components,
+    dedupe_skips,
+    file_evidence,
+)
 from sbom_lite.collectors.container import collect_container
 from sbom_lite.collectors.languages import collect_languages
 from sbom_lite.collectors.linux import collect_apk, collect_dpkg, collect_linux, collect_rpm
@@ -24,5 +29,6 @@ __all__ = [
     "collect_nix",
     "collect_rpm",
     "dedupe_components",
+    "dedupe_skips",
     "file_evidence",
 ]

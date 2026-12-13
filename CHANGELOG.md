@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project aims to follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- `sbom-lite:scan:skipped` and the stderr note count each skipped path once, not once per collector
+  walk. On the Gitea and Miniflux field images the counts drop from 240/239 to the true 121/120,
+  with no change to components or completeness.
+
 ## [0.7.0] - 2026-12-13
 
 ### Added

@@ -107,3 +107,19 @@ def dedupe_components(components: Iterable[Component]) -> list[Component]:
         ):
             best[key] = component
     return sort_components(best.values())
+
+
+def dedupe_skips(skipped: Iterable[SkippedFile]) -> list[SkippedFile]:
+    """Collapse repeated skip records for the same path, keeping the first reason.
+
+    ``scan`` runs several independent walks over the same tree. A dangling symlink is recorded by
+    each walk, but the scan status describes skipped paths, not walk events.
+    """
+    seen: set[str] = set()
+    unique: list[SkippedFile] = []
+    for item in skipped:
+        if item.path in seen:
+            continue
+        seen.add(item.path)
+        unique.append(item)
+    return unique
