@@ -450,7 +450,7 @@ All CLI commands, the pilot corpus, and precision/recall measurement are impleme
 
 ---
 
-## T-24 — Count each skipped path once `[review]`
+## T-24 — Count each skipped path once `[done]`
 
 **Steps**
 1. De-duplicate skip records by relative path when `scan` assembles collector results, keeping the
