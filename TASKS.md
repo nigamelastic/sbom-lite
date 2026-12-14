@@ -2,9 +2,9 @@
 
 Claim one card. **Read-only guarantee applies to every task.** Status: `[planned]` → `[in progress]` → `[review]` → `[done]`.
 
-**Current queue:** T-01–T-28 are `[done]`; there is no active card. The next step is the
-M7 RFC in `docs/rfcs/`, not a new implementation card. Do not add M7 cards until that RFC is
-accepted. See [`docs/handoff.md`](docs/handoff.md) section 4.
+**Current queue:** T-01–T-29 are `[done]`; there is no active implementation card. M7 draft
+RFC 0001 is open for review in PR #71; do not add M7 cards until that RFC is accepted. See
+[`docs/handoff.md`](docs/handoff.md) section 4.
 
 ---
 
@@ -561,3 +561,23 @@ All CLI commands, the pilot corpus, and precision/recall measurement are impleme
 
 **Files:** `collectors/linux.py`, `collectors/base.py`, tests, `docs/pilot-rpm.md`, docs.
 **Estimate:** 4 h. **Depends on:** T-02, T-04.
+
+---
+
+## T-29 — Field pilot: Go binary under 8 MiB `[done]`
+
+**Steps**
+1. Pick a public Go application release whose binary is below the 8 MiB read cap, pin the release
+   archive and binary by SHA-256, and record the `go version -m` ground truth.
+2. Scan the extracted binary offline and compare the main module, standard library, and every
+   dependency with `go version -m`; verify evidence offsets point at header lines.
+3. Record provenance, results, review queue, determinism, and limitations in
+   `docs/pilot-go-small.md`.
+4. Update README, handoff, roadmap, changelog, and the wiki Field-Pilots page.
+
+**Acceptance criteria**
+- The small-file build-info path is exercised (whole file under 8 MiB, no ELF-section read).
+- Module identities match `go version -m` exactly; all components remain `inferred` at 0.8.
+- Scan is complete, has no skipped paths, and is byte-identical on repeat.
+
+**Files:** `docs/pilot-go-small.md`, docs, wiki. **Estimate:** 1 h. **Depends on:** T-23.
