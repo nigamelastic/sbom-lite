@@ -11,6 +11,8 @@ All notable changes to this project are documented here. The format follows
 - A field pilot on a real Go binary under the 8 MiB cap: `fzf` 0.76.0 reports 9 `golang` components
   (main, stdlib, 7 modules) matching `go version -m`, with byte-offset evidence and no skipped
   paths. See [`docs/pilot-go-small.md`](docs/pilot-go-small.md).
+- Expanded the Rocky Linux 9 RPM field pilot to arm64: 147/147 packages match `rpm -qa`, with 144
+  licence expressions and deterministic scans; see [`docs/pilot-rpm.md`](docs/pilot-rpm.md).
 
 ## [0.8.0] - 2026-12-14
 

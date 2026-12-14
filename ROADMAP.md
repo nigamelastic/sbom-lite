@@ -13,12 +13,12 @@ The read-only guarantee is a gate for **every** milestone.
 | M4 Exporters & diff | Done — CycloneDX 1.5, SPDX 2.3, and diff released |
 | M5 CLI & pilot | Done — CLI, pilot corpus, release workflow, and v0.4.0 |
 | M6 Coverage & assurance | Done — released in v0.5.0 |
-| Post-M6 field hardening | Done — T-22 (v0.6.0), T-23 (v0.7.0), T-24/T-25/T-26 (v0.7.1), T-27 artifact checks and T-28 sqlite rpmdb (v0.8.0); T-29 small-Go field report (unreleased) |
+| Post-M6 field hardening | Done — T-22 (v0.6.0), T-23 (v0.7.0), T-24/T-25/T-26 (v0.7.1), T-27 artifact checks and T-28 sqlite rpmdb (v0.8.0); T-29 small-Go and T-30 arm64 RPM field reports (unreleased) |
 
 No milestone is marked done until every card in it reaches `[done]` in `TASKS.md`.
 
-**Latest release:** `v0.8.0` (GitHub and PyPI). **Unreleased on `main`:** T-29 small-Go field
-report (docs only). **Next milestone:** M7, RFC 0001 under review.
+**Latest release:** `v0.8.0` (GitHub and PyPI). **Unreleased on `main`:** T-29 small-Go and T-30 arm64 RPM field
+reports (docs only). **Next milestone:** M7, RFC 0001 under review.
 **Field validation:** Gitea 28.4.0 and Miniflux 2.3.6 images scanned; package-database inventory
 exact. The generated audit in [`docs/pilot-field.md`](docs/pilot-field.md) drove T-22, which reduced
 inferred entries from 151 to 66 (Gitea) and 6 to 5 (Miniflux) and cut Gitea scan time from 11.8 s
@@ -126,7 +126,7 @@ Candidate scope from the field pilots, to be narrowed by the RFC:
   root or keep the conservative host-containment policy. Security-sensitive; needs an ADR.
 - **Non-Go large binaries.** Targeted, bounded metadata readers for formats other than Go
   `.go.buildinfo`; no blanket increase of the 8 MiB cap.
-- **RPM coverage.** Berkeley DB/NDB databases and an arm64 field target.
+- **RPM coverage.** Berkeley DB/NDB databases (the arm64 target is now covered by T-30).
 - **Relationships and licences.** Dependency edges for CycloneDX/SPDX, and Debian copyright parsing
   with a clear SPDX-expression policy.
 - **Format direction.** CycloneDX 1.6 / SPDX 3.0 are product decisions and need their own RFC.

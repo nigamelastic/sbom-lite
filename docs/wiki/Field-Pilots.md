@@ -12,6 +12,7 @@ source code, build file, or existing SBOM. Every scan is offline, read-only, and
 | Debian | 12.15 slim, amd64 | 88/88 dpkg | 156 | 68 | 2.09 s | [pilot-dpkg.md](https://github.com/nigamelastic/sbom-lite/blob/main/docs/pilot-dpkg.md) |
 | Debian | 12.15 slim, arm64 | 88/88 dpkg | 155 | 67 | 2.30 s | [pilot-dpkg.md](https://github.com/nigamelastic/sbom-lite/blob/main/docs/pilot-dpkg.md) |
 | Rocky | Linux 9 container base | 147/147 rpm | 484 | 336 | 4.78 s | [pilot-rpm.md](https://github.com/nigamelastic/sbom-lite/blob/main/docs/pilot-rpm.md) |
+| Rocky arm64 | Linux 9 container base | 147/147 rpm | 482 | 334 | 5.36 s | [pilot-rpm.md](https://github.com/nigamelastic/sbom-lite/blob/main/docs/pilot-rpm.md) |
 | Go binary | fzf 0.76.0 (5.4 MiB) | 9/9 Go identities | 9 | 9 | 0.28 s | [pilot-go-small.md](https://github.com/nigamelastic/sbom-lite/blob/main/docs/pilot-go-small.md) |
 
 “Inferred” counts every `method="inferred"` component, including Go build-info modules at `0.8`.
@@ -38,16 +39,19 @@ signature verification.
   still walked.
 - The arm64 tree was scanned on an x86_64 host; no target binary was executed.
 
-## Rocky Linux 9 (sqlite rpmdb)
+## Rocky Linux 9 (sqlite rpmdb, amd64 and arm64)
 
-- 147 packages in `var/lib/rpm/rpmdb.sqlite`; independent ground truth from the rootfs `rpm -qa`.
-- 147/147 RPM identities, plus one Python `libcomps` egg-info from site-packages.
-- 144/147 RPM licence expressions stored; three glibc expressions exceed the 256-character field
-  and are omitted with a warning.
+- 147 packages in `var/lib/rpm/rpmdb.sqlite` on both architectures; independent ground truth from
+  the rootfs `rpm -qa`.
+- 147/147 RPM identities on each, plus one Python `libcomps` egg-info from site-packages.
+- 144/147 RPM licence expressions stored on each; three glibc expressions exceed the
+  256-character field and are omitted with a warning.
 - `mode=ro&immutable=1` left the database directory unchanged: no WAL, SHM, journal, or mtime
   changes.
-- 166 skipped paths: broken symlinks, internal absolute symlinks, permission-denied files, and one
-  9 MB cracklib dictionary above the read cap.
+- amd64: 484 components, 336 inferred, 166 skipped, 4.78 s. arm64: 482 components, 334 inferred,
+  88 skipped, 5.36 s (read as data on an x86_64 host; no arm64 binary executed).
+- Skips: broken symlinks, internal absolute symlinks, permission-denied files, and one 9 MB
+  cracklib dictionary above the read cap.
 
 ## fzf 0.76.0 (Go binary under the cap)
 
@@ -75,8 +79,8 @@ signature verification.
   that packages are trustworthy or correctly signed.
 - Images are public container bases, not running systems. Post-build changes are outside the
   measurement.
-- Alpine, Debian, Rocky, and one small Go binary are covered; other distributions, other Go
-  build modes, and arm64 RPM remain unmeasured.
+- Alpine, Debian, Rocky amd64/arm64, and one small Go binary are covered; other distributions and
+  other Go build modes remain unmeasured.
 - Absolute symlinks inside a scanned rootfs are still treated as host escapes; their targets are
   walked, but the link name is not used as evidence.
 - Non-Go large binaries remain skipped, and the RPM Berkeley DB/NDB formats are not decoded.

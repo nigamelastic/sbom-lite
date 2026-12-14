@@ -2,7 +2,7 @@
 
 Claim one card. **Read-only guarantee applies to every task.** Status: `[planned]` → `[in progress]` → `[review]` → `[done]`.
 
-**Current queue:** T-01–T-29 are `[done]`; there is no active implementation card. M7 draft
+**Current queue:** T-01–T-30 are `[done]`; there is no active implementation card. M7 draft
 RFC 0001 is open for review in PR #71; do not add M7 cards until that RFC is accepted. See
 [`docs/handoff.md`](docs/handoff.md) section 4.
 
@@ -581,3 +581,24 @@ All CLI commands, the pilot corpus, and precision/recall measurement are impleme
 - Scan is complete, has no skipped paths, and is byte-identical on repeat.
 
 **Files:** `docs/pilot-go-small.md`, docs, wiki. **Estimate:** 1 h. **Depends on:** T-23.
+
+---
+
+## T-30 — RPM field pilot on arm64 `[done]`
+
+**Steps**
+1. Pull the pinned Rocky Linux 9 aarch64 container base, record the artifact SHA-256, OCI manifest,
+   layer digest, and rootfs size.
+2. Scan offline with `sbom-lite` and compare every RPM `(name, version)` pair against `rpm -qa` run
+   by the x86_64 measurement helper against the arm64 rpmdb (the database format is
+   architecture-independent; no arm64 binary is executed).
+3. Extend `docs/pilot-rpm.md` with amd64/arm64 results, licences, skips, timing, determinism, and
+   limitations.
+4. Update README, handoff, roadmap, changelog, and the wiki Field-Pilots page.
+
+**Acceptance criteria**
+- 147/147 ARM64 rpmdb identities match `rpm -qa`; no missing, extra, or version mismatches.
+- Scan is complete, deterministic, and reports the same 144 licence expressions and 3 omissions.
+- The report states that the tree is read as data on an x86_64 host.
+
+**Files:** `docs/pilot-rpm.md`, docs, wiki. **Estimate:** 1 h. **Depends on:** T-28, T-29.
