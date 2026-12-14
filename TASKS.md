@@ -2,6 +2,10 @@
 
 Claim one card. **Read-only guarantee applies to every task.** Status: `[planned]` → `[in progress]` → `[review]` → `[done]`.
 
+**Current queue:** T-01–T-28 are `[done]`; there is no active card. The next step is the
+M7 RFC in `docs/rfcs/`, not a new implementation card. Do not add M7 cards until that RFC is
+accepted. See [`docs/handoff.md`](docs/handoff.md) section 4.
+
 ---
 
 ## T-01 — Bootstrap, read-only guard, CI `[done]`

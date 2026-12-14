@@ -114,6 +114,28 @@ determinism and performance guards, a wider read-only guard, and parser fuzzing.
 
 ---
 
+## M7 — Not yet defined
+
+No M7 implementation starts until an RFC in [`docs/rfcs/`](docs/rfcs/) is accepted. The first
+action is to write that RFC; do not add M7 cards to `TASKS.md` before acceptance.
+
+Candidate scope from the field pilots, to be narrowed by the RFC:
+
+- **Absolute symlinks inside a rootfs.** Decide whether to re-root absolute targets inside the scan
+  root or keep the conservative host-containment policy. Security-sensitive; needs an ADR.
+- **Non-Go large binaries.** Targeted, bounded metadata readers for formats other than Go
+  `.go.buildinfo`; no blanket increase of the 8 MiB cap.
+- **RPM coverage.** Berkeley DB/NDB databases and an arm64 field target.
+- **Relationships and licences.** Dependency edges for CycloneDX/SPDX, and Debian copyright parsing
+  with a clear SPDX-expression policy.
+- **Format direction.** CycloneDX 1.6 / SPDX 3.0 are product decisions and need their own RFC.
+
+**Exit gate (to be finalized by the accepted RFC):** read-only, bounded, no network by default,
+evidence and confidence rules preserved, synthetic tests plus a field target, all checks green,
+and a release note that states what remains unmeasured.
+
+---
+
 ## Dependency graph
 
 ```

@@ -13,9 +13,19 @@
 
 No milestone is marked done until every card in it reaches `[done]` in `TASKS.md`.
 
-**M7 is not yet proposed.** The next design step is an RFC covering the remaining field gaps:
-Berkeley DB/NDB rpmdb, non-Go large binaries, absolute symlinks inside a scanned rootfs, and
-dependency relationships. Until that RFC is accepted, `main` stays on post-M6 hardening.
+**M7 is not yet defined.** The first action is an RFC in `docs/rfcs/`; no M7 implementation card
+may be added before it is accepted. Candidate scope from the field pilots:
+
+- Absolute symlinks inside a rootfs: re-root targets inside the scan root or keep conservative
+  host containment. Security-sensitive; needs an ADR.
+- Non-Go large binaries: targeted, bounded metadata readers, not a larger blanket read cap.
+- RPM coverage: Berkeley DB/NDB databases and an arm64 target.
+- Relationships and licences: dependency edges plus Debian copyright parsing with an explicit
+  SPDX-expression policy.
+- Format direction: CycloneDX 1.6 / SPDX 3.0, as a separate product decision.
+
+The RFC must choose a bounded subset and define exit gates. Until then, `main` stays on post-M6
+hardening and small fixes.
 
 Task-level status: [TASKS.md](https://github.com/nigamelastic/sbom-lite/blob/main/TASKS.md).
 Current state and the next queue: [docs/handoff.md](https://github.com/nigamelastic/sbom-lite/blob/main/docs/handoff.md).
