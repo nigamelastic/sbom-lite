@@ -130,6 +130,10 @@ sbom-lite --help
 | T-27 | Verify release artifacts in CI | `tools/check_dist.py`, `.github/workflows/ci.yml`, docs |
 | T-28 | Read the sqlite rpm database | `collectors/linux.py`, `collectors/base.py`, tests, `docs/pilot-rpm.md` |
 
+**Current queue:** T-01–T-28 are done. There is no active card. The next step is the M7 RFC
+(`docs/rfcs/`); do not add M7 implementation cards until that RFC is accepted. See
+[`docs/handoff.md`](docs/handoff.md) section 4.
+
 ---
 
 ## 8. Stop conditions

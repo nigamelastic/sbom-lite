@@ -8,6 +8,21 @@ prove it, and what to pick up next, so no conversation history is required.
 
 ---
 
+## 0. Start here
+
+1. Read [`AGENTS.md`](../AGENTS.md) for the non-negotiable rules, then this page for state, then
+   [`ROADMAP.md`](../ROADMAP.md) for where M7 is going.
+2. Run the baseline in section 2. Do not start from a red `main`.
+3. **There is no active task.** The next step is to write the M7 RFC in `docs/rfcs/`; do not add
+   M7 implementation cards until that RFC is accepted. The proposed queue is in section 4.
+4. For field evidence, use [`pilot-field.md`](pilot-field.md), [`pilot-dpkg.md`](pilot-dpkg.md),
+   and [`pilot-rpm.md`](pilot-rpm.md), or the wiki
+   [Field pilots](https://github.com/nigamelastic/sbom-lite/wiki/Field-Pilots) page.
+5. Releases require explicit human approval of the `pypi` environment. Do not tag or publish
+   without it.
+
+---
+
 ## 1. Where things stand
 
 | Item | State |
@@ -112,20 +127,30 @@ Full detail: [`TASKS.md`](../TASKS.md), [`CHANGELOG.md`](../CHANGELOG.md), [`ARC
 Every M0–M6 card plus the field-driven **T-22** through **T-28** are `[done]`, and **`v0.8.0`** is
 released following [`docs/release-process.md`](release-process.md).
 
-Next:
+**Next queue, in order:**
 
-- **Extend the field pilot** to a Go application binary under the 8 MiB cap, so the small-file
-  build-info path is measured on a real tree as well. Debian dpkg is covered in
-  [`pilot-dpkg.md`](pilot-dpkg.md) and RPM in [`pilot-rpm.md`](pilot-rpm.md).
-- **Open an RFC for M7** rather than adding cards to M6.
-- **Pick the next gap from the pilot:** non-Go large binaries remain skipped, and absolute
-  symlinks inside a scanned rootfs are still treated as escapes.
-- Keep `docs/handoff.md`, the wiki, and `TASKS.md` in sync as part of each change.
+1. **Write the M7 RFC (first).** No M7 code starts before it is accepted. Candidate scope from the
+   field pilots: absolute symlinks inside a scanned rootfs, non-Go large binaries, Berkeley
+   DB/NDB rpmdb, arm64 RPM, dependency relationships, and Debian licence text. The RFC must pick
+   a bounded subset and define exit gates; see [`ROADMAP.md`](../ROADMAP.md) and
+   [`docs/rfc-process.md`](rfc-process.md).
+2. **Extend the field pilot to a Go application binary under 8 MiB.** This measures the small-file
+   build-info path on a real tree; Gitea and Miniflux only cover the above-cap path.
+3. **Decide the absolute-symlink policy.** Re-rooting links inside a rootfs is security-sensitive;
+   it needs an ADR or RFC before code. Do not silently change containment.
+4. **Then pick from the remaining pilot gaps:** non-Go large binaries, arm64 RPM, or dependency
+   relationships. Each needs its own bounded design.
+5. Keep `docs/handoff.md`, the wiki, `ROADMAP.md`, and `TASKS.md` in sync as part of each change.
+
+Do not add M7 cards to `TASKS.md` until the RFC is accepted. Small fixes and field reports that do
+not change the contract can still use normal task cards.
 
 ---
 
 ## 5. Needs a human before it can proceed
 
+- **M7 scope.** The M7 RFC needs a maintainer decision. Do not start implementation before it is
+  accepted; the candidate gaps are listed in [`ROADMAP.md`](../ROADMAP.md).
 - **Format direction.** CycloneDX 1.6 and SPDX 3.0 are additive but are product decisions; write an
   RFC in `docs/rfcs/` first, then an ADR in `docs/adr/`.
 - **Ecosystem priority.** Homebrew/Nix are done; Snap/Flatpak/JAR/Electron should be re-ranked by
@@ -145,8 +170,9 @@ Next:
 4. **Synthetic bundled index.** Never bundle real component hashes; real indexes are built locally
    and passed with `--index` (ADR 0005).
 5. **No network by default.** Network enrichment only behind an explicit opt-in flag.
-6. **Bounded resources.** Per-file 8 MiB, 100,000 files, 600 s default; the only exception is the
-   bounded Go `.go.buildinfo` section (ADR 0006). Overruns mark the scan incomplete and exit `4`.
+6. **Bounded resources.** Per-file 8 MiB, 100,000 files, 600 s default. The bounded exceptions are
+   the Go `.go.buildinfo` section (ADR 0006) and the read-only/immutable sqlite rpmdb (64 KiB
+   header prefix, 10,000 packages). Overruns mark the scan incomplete and exit `4`.
 7. **No secrets in output.** Credential-shaped strings are redacted before storage.
 
 ---
@@ -158,6 +184,10 @@ Next:
 - Inference does not read symlink paths, so a version that appears only in a symlink's name is
   missed. Binary-string inference ignores all-caps names and names containing underscores, so an
   all-caps product banner can be missed along with the symbol versions that are rejected.
+- Absolute symlinks inside a container/rootfs (for example `/etc/alternatives/awk -> /usr/bin/mawk`)
+  are treated as host escapes because containment resolves against the host. The target file is
+  still walked, but the link name is not used as evidence. This is the next security-sensitive
+  policy decision, not a one-line fix.
 - Container support reads already-unpacked layers; `sbom-lite` never pulls images.
 - A timed-out scan is intentionally not byte-reproducible; it is marked incomplete instead.
 - Homebrew receipts are unsigned, so they cap at confidence `0.9`; a missing receipt falls
@@ -188,5 +218,6 @@ Canonical user-facing version: [`docs/limitations.md`](limitations.md).
 | Architecture and data flow | `ARCHITECTURE.md`, `docs/architecture.html` |
 | Decisions already made | `docs/adr/` |
 | Safety envelope | `docs/safety-review.md`, `docs/limitations.md` |
+| Field evidence | `docs/pilot-field.md`, `docs/pilot-dpkg.md`, `docs/pilot-rpm.md`, wiki `Field-Pilots` |
 | Release procedure | `docs/release-process.md` |
 | Contribution rules | `AGENTS.md`, `CONTRIBUTING.md` |
