@@ -4,7 +4,7 @@ This page is the cold-start brief for a new contributor or agent. It records wha
 prove it, and what to pick up next, so no conversation history is required.
 
 **Last updated:** 2026-12-14 · **Latest release:** `v0.8.0` (commit `7e33bfd`, GitHub and PyPI)
-· **Unreleased on `main`:** T-29 Go-small field report (docs only) and dependency pin updates.
+· **Unreleased on `main`:** T-29/T-30 field reports (docs only) and dependency pin updates.
   **Next milestone:** M7 RFC review.
 
 ---
@@ -17,7 +17,7 @@ prove it, and what to pick up next, so no conversation history is required.
 3. **There is no active implementation task.** The M7 draft RFC is open in PR #71 for the 14-day
    review; do not add M7 implementation cards until it is accepted. The next queue is in section 4.
 4. For field evidence, use [`pilot-field.md`](pilot-field.md), [`pilot-dpkg.md`](pilot-dpkg.md),
-   and [`pilot-rpm.md`](pilot-rpm.md), or the wiki
+   [`pilot-rpm.md`](pilot-rpm.md), and [`pilot-go-small.md`](pilot-go-small.md), or the wiki
    [Field pilots](https://github.com/nigamelastic/sbom-lite/wiki/Field-Pilots) page.
 5. Releases require explicit human approval of the `pypi` environment. Do not tag or publish
    without it.
@@ -34,7 +34,7 @@ prove it, and what to pick up next, so no conversation history is required.
 | Tests | 359 passing in under three seconds; read-only, secret-hygiene, and artifact guards active |
 | CI | `main` green: lint, types, tests (3.12–3.14), read-only guarantee, dependency audit, dependency review, CodeQL, secret scan, package build |
 | Milestones | M0–M6 released; M7 to be defined by RFC, in [`ROADMAP.md`](../ROADMAP.md) |
-| Tasks | T-01–T-29 done in [`TASKS.md`](../TASKS.md) |
+| Tasks | T-01–T-30 done in [`TASKS.md`](../TASKS.md) |
 | Wiki | Synced from `docs/wiki/`; run `./tools/sync_wiki.sh` after editing those pages |
 
 **Field validation:** Gitea 28.4.0 and Miniflux 2.3.6 container images were scanned offline. The
@@ -46,8 +46,8 @@ main module and standard library, matching `go version -m` exactly. Resulting to
 status now reports the 121 and 120 unique skipped paths instead of walk events. The entry-by-entry
 audit is in [`pilot-field.md`](pilot-field.md). The Debian 12.15 amd64 and arm64 pilot reports
 88/88 dpkg packages on both, with deterministic scans; see [`pilot-dpkg.md`](pilot-dpkg.md). The
-Rocky Linux 9 pilot reads the sqlite rpmdb and reports 147/147 packages matching `rpm -qa`, with
-144 licence expressions; see [`pilot-rpm.md`](pilot-rpm.md). The fzf 0.76.0 pilot covers the
+Rocky Linux 9 pilot reads the sqlite rpmdb on amd64 and arm64 and reports 147/147 packages
+matching `rpm -qa` on both, with 144 licence expressions each; see [`pilot-rpm.md`](pilot-rpm.md). The fzf 0.76.0 pilot covers the
 small-file Go path: 9 components matching `go version -m`, no skipped paths; see
 [`pilot-go-small.md`](pilot-go-small.md).
 
@@ -111,9 +111,9 @@ Expected: every command exits `0`, the SBOM contains `sbom-lite:scan:complete=tr
   28.4.0 image at v0.8.0, with their caveats, in [`examples/`](examples/README.md).
 - **Field pilots:** Gitea and Miniflux images, exact APK inventory, and an audit of the inferred
   layer in [`pilot-field.md`](pilot-field.md); Debian 12.15 amd64/arm64 rootfs, exact dpkg
-  inventory, in [`pilot-dpkg.md`](pilot-dpkg.md); Rocky Linux 9 sqlite rpmdb, 147/147 packages
-  against `rpm -qa`, in [`pilot-rpm.md`](pilot-rpm.md); fzf 0.76.0 Go binary under the 8 MiB cap,
-  exact module graph, in [`pilot-go-small.md`](pilot-go-small.md). The Gitea audit drove T-22, which removed
+  inventory, in [`pilot-dpkg.md`](pilot-dpkg.md); Rocky Linux 9 sqlite rpmdb on amd64 and arm64, 147/147 packages
+  against `rpm -qa` on both, in [`pilot-rpm.md`](pilot-rpm.md); fzf 0.76.0 Go binary under the 8 MiB
+  cap, exact module graph, in [`pilot-go-small.md`](pilot-go-small.md). The Gitea audit drove T-22, which removed
   85 of its 151 inferred entries without touching the 87 confirmed packages, and T-23, which added
   the application module graphs without growing the review queue.
 - **Assurance:** end-to-end determinism guards (byte-identical output, timestamps the only
@@ -139,8 +139,8 @@ released following [`docs/release-process.md`](release-process.md).
    the review period; no M7 implementation cards until accepted.
 2. **Decide the absolute-symlink policy.** Re-rooting links inside a rootfs is security-sensitive;
    it needs an ADR or RFC before code. Do not silently change containment.
-3. **Then pick from the remaining pilot gaps:** non-Go large binaries, arm64 RPM, BDB/NDB rpmdb, or
-   the next item accepted in the M7 RFC. Each needs its own bounded design.
+3. **Then pick from the remaining pilot gaps:** non-Go large binaries, BDB/NDB rpmdb, or the next
+   item accepted in the M7 RFC. Each needs its own bounded design.
 4. Keep `docs/handoff.md`, the wiki, `ROADMAP.md`, and `TASKS.md` in sync as part of each change.
 
 Do not add M7 cards to `TASKS.md` until the RFC is accepted. Small fixes and field reports that do

@@ -59,7 +59,7 @@ and emits standard [CycloneDX](https://cyclonedx.org/) and [SPDX](https://spdx.d
 | Repository hygiene | TruffleHog full-history scan, an offline pytest guard, and a package build job that inspects wheel/sdist contents; see [`docs/secret-hygiene.md`](docs/secret-hygiene.md) |
 | Change tracking | `sbom-lite diff` reports added, removed, and changed components |
 | Local index | Filename or manifest-driven `index build`, usable with `scan --index`; see [`docs/index.md`](docs/index.md) |
-| Evaluation | 20-app synthetic corpus plus Gitea/Miniflux, Debian amd64/arm64, Rocky Linux 9, and small Go binary field pilots; see [`docs/pilot.md`](docs/pilot.md), [`docs/pilot-field.md`](docs/pilot-field.md), [`docs/pilot-dpkg.md`](docs/pilot-dpkg.md), [`docs/pilot-rpm.md`](docs/pilot-rpm.md), and [`docs/pilot-go-small.md`](docs/pilot-go-small.md) |
+| Evaluation | 20-app synthetic corpus plus Gitea/Miniflux, Debian amd64/arm64, Rocky Linux 9 amd64/arm64, and small Go binary field pilots; see [`docs/pilot.md`](docs/pilot.md), [`docs/pilot-field.md`](docs/pilot-field.md), [`docs/pilot-dpkg.md`](docs/pilot-dpkg.md), [`docs/pilot-rpm.md`](docs/pilot-rpm.md), and [`docs/pilot-go-small.md`](docs/pilot-go-small.md) |
 | Reproducibility | `--no-timestamps` produces byte-identical output for the same tree |
 
 ### Design principles
@@ -193,7 +193,8 @@ A field pilot on two real self-hosted images — Gitea 28.4.0 and Miniflux 2.3.6
 inventory (87/87 and 18/18 packages) and audits the inferred entries one by one. It is in
 [`docs/pilot-field.md`](docs/pilot-field.md), with the Gitea document checked in beside the
 repository scan. Two more pilots cover Debian 12.15 slim root filesystems on amd64 and arm64
-(88/88 dpkg packages), Rocky Linux 9 (147/147 rpm packages from the sqlite rpmdb), and a 5.4 MiB
+(88/88 dpkg packages), Rocky Linux 9 on amd64 and arm64 (147/147 rpm packages from the sqlite
+rpmdb on both), and a 5.4 MiB
 Go release binary (fzf 0.76.0) for the under-cap build-info path. See
 [`docs/pilot-dpkg.md`](docs/pilot-dpkg.md), [`docs/pilot-rpm.md`](docs/pilot-rpm.md), and
 [`docs/pilot-go-small.md`](docs/pilot-go-small.md).

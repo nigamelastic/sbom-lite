@@ -26,6 +26,8 @@ next milestone is to be defined by RFC. See the
 
 ## Recent changes
 
+- **T-30 — arm64 RPM pilot.** Rocky Linux 9 aarch64 reports 147/147 packages matching `rpm -qa`,
+  with 144 licence expressions and deterministic scans. See [Field pilots](Field-Pilots).
 - **T-29 — small Go binary pilot.** fzf 0.76.0 (5.4 MiB) reports 9 `golang` components matching
   `go version -m`, no skipped paths. See [Field pilots](Field-Pilots).
 - **M7 RFC draft.** RFC 0001 (dependency relationships and licence evidence) is open for review;

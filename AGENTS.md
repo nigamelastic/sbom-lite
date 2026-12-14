@@ -130,8 +130,9 @@ sbom-lite --help
 | T-27 | Verify release artifacts in CI | `tools/check_dist.py`, `.github/workflows/ci.yml`, docs |
 | T-28 | Read the sqlite rpm database | `collectors/linux.py`, `collectors/base.py`, tests, `docs/pilot-rpm.md` |
 | T-29 | Field pilot: Go binary under 8 MiB | `docs/pilot-go-small.md`, docs, wiki |
+| T-30 | RPM field pilot on arm64 | `docs/pilot-rpm.md`, docs, wiki |
 
-**Current queue:** T-01–T-29 are done. There is no active implementation card. M7 draft RFC 0001
+**Current queue:** T-01–T-30 are done. There is no active implementation card. M7 draft RFC 0001
 is open for review in PR #71; do not add M7 implementation cards until it is accepted. See
 [`docs/handoff.md`](docs/handoff.md) section 4.
 
