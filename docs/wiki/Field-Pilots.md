@@ -12,6 +12,7 @@ source code, build file, or existing SBOM. Every scan is offline, read-only, and
 | Debian | 12.15 slim, amd64 | 88/88 dpkg | 156 | 68 | 2.09 s | [pilot-dpkg.md](https://github.com/nigamelastic/sbom-lite/blob/main/docs/pilot-dpkg.md) |
 | Debian | 12.15 slim, arm64 | 88/88 dpkg | 155 | 67 | 2.30 s | [pilot-dpkg.md](https://github.com/nigamelastic/sbom-lite/blob/main/docs/pilot-dpkg.md) |
 | Rocky | Linux 9 container base | 147/147 rpm | 484 | 336 | 4.78 s | [pilot-rpm.md](https://github.com/nigamelastic/sbom-lite/blob/main/docs/pilot-rpm.md) |
+| Go binary | fzf 0.76.0 (5.4 MiB) | 9/9 Go identities | 9 | 9 | 0.28 s | [pilot-go-small.md](https://github.com/nigamelastic/sbom-lite/blob/main/docs/pilot-go-small.md) |
 
 “Inferred” counts every `method="inferred"` component, including Go build-info modules at `0.8`.
 “Components” includes confirmed and inferred identities. The package-inventory column compares
@@ -48,6 +49,15 @@ signature verification.
 - 166 skipped paths: broken symlinks, internal absolute symlinks, permission-denied files, and one
   9 MB cracklib dictionary above the read cap.
 
+## fzf 0.76.0 (Go binary under the cap)
+
+- 5.4 MiB static Go binary from a public GitHub release, asset and binary hashes recorded.
+- 9 `golang` components: main module, standard library, and 7 dependencies, all `inferred` at 0.8.
+- Exact parity with `go version -m`; evidence offsets point at the `go1.27.5`, `mod\t`, and
+  `dep\t` lines in the binary.
+- No skipped paths, 0.28 s scan, 8.3 KiB SBOM, byte-identical repeats. The review queue is empty
+  because 0.8 is above the 0.7 threshold; the components are still `inferred`, not package facts.
+
 ## What the pilots establish
 
 1. **The package databases are read exactly** on APK, dpkg, and RPM, including multi-architecture
@@ -65,7 +75,8 @@ signature verification.
   that packages are trustworthy or correctly signed.
 - Images are public container bases, not running systems. Post-build changes are outside the
   measurement.
-- Alpine, Debian, and Rocky are covered; other distributions and arm64 RPM remain unmeasured.
+- Alpine, Debian, Rocky, and one small Go binary are covered; other distributions, other Go
+  build modes, and arm64 RPM remain unmeasured.
 - Absolute symlinks inside a scanned rootfs are still treated as host escapes; their targets are
   walked, but the link name is not used as evidence.
 - Non-Go large binaries remain skipped, and the RPM Berkeley DB/NDB formats are not decoded.

@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project aims to follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- A field pilot on a real Go binary under the 8 MiB cap: `fzf` 0.76.0 reports 9 `golang` components
+  (main, stdlib, 7 modules) matching `go version -m`, with byte-offset evidence and no skipped
+  paths. See [`docs/pilot-go-small.md`](docs/pilot-go-small.md).
+
 ## [0.8.0] - 2026-12-14
 
 ### Added

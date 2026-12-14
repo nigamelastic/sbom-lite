@@ -10,22 +10,21 @@
 | M5 CLI and pilot | Full CLI, docs, pilot, release | Done; v0.4.0 released |
 | M6 Coverage and assurance | Homebrew/Nix, schema checks, bounded `index build`, determinism, fuzzing | Done; v0.5.0 released |
 | Post-M6 field hardening | T-22 inference de-noising and T-23 Go build info from large binaries, T-24 per-path skip counts, T-25 Debian dpkg validation, T-26 repository secret scanning, T-27 release-artifact checks, T-28 sqlite rpmdb validation | Done; v0.6.0, v0.7.0, v0.7.1, and v0.8.0 released |
+| Post-M6 field report | T-29 small Go binary under 8 MiB (fzf 0.76.0) | Done on `main`, unreleased |
 
 No milestone is marked done until every card in it reaches `[done]` in `TASKS.md`.
 
-**M7 is not yet defined.** The first action is an RFC in `docs/rfcs/`; no M7 implementation card
-may be added before it is accepted. Candidate scope from the field pilots:
+**M7 — RFC under review.** Draft RFC 0001 (dependency relationships and licence evidence) is open
+for the 14-day review period in PR #71. No M7 implementation card may be added before an RFC is
+accepted. Other candidate gaps remain:
 
 - Absolute symlinks inside a rootfs: re-root targets inside the scan root or keep conservative
   host containment. Security-sensitive; needs an ADR.
 - Non-Go large binaries: targeted, bounded metadata readers, not a larger blanket read cap.
 - RPM coverage: Berkeley DB/NDB databases and an arm64 target.
-- Relationships and licences: dependency edges plus Debian copyright parsing with an explicit
-  SPDX-expression policy.
 - Format direction: CycloneDX 1.6 / SPDX 3.0, as a separate product decision.
 
-The RFC must choose a bounded subset and define exit gates. Until then, `main` stays on post-M6
-hardening and small fixes.
+Until an RFC is accepted, `main` stays on post-M6 hardening and small fixes.
 
 Task-level status: [TASKS.md](https://github.com/nigamelastic/sbom-lite/blob/main/TASKS.md).
 Current state and the next queue: [docs/handoff.md](https://github.com/nigamelastic/sbom-lite/blob/main/docs/handoff.md).

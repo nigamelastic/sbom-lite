@@ -129,9 +129,10 @@ sbom-lite --help
 | T-26 | Secret scanning in CI and tests | `tests/test_secret_hygiene.py`, `.github/workflows/ci.yml`, `docs/secret-hygiene.md` |
 | T-27 | Verify release artifacts in CI | `tools/check_dist.py`, `.github/workflows/ci.yml`, docs |
 | T-28 | Read the sqlite rpm database | `collectors/linux.py`, `collectors/base.py`, tests, `docs/pilot-rpm.md` |
+| T-29 | Field pilot: Go binary under 8 MiB | `docs/pilot-go-small.md`, docs, wiki |
 
-**Current queue:** T-01–T-28 are done. There is no active card. The next step is the M7 RFC
-(`docs/rfcs/`); do not add M7 implementation cards until that RFC is accepted. See
+**Current queue:** T-01–T-29 are done. There is no active implementation card. M7 draft RFC 0001
+is open for review in PR #71; do not add M7 implementation cards until it is accepted. See
 [`docs/handoff.md`](docs/handoff.md) section 4.
 
 ---
