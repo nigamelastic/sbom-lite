@@ -26,6 +26,10 @@ next milestone is to be defined by RFC. See the
 
 ## Recent changes
 
+- **T-29 — small Go binary pilot.** fzf 0.76.0 (5.4 MiB) reports 9 `golang` components matching
+  `go version -m`, no skipped paths. See [Field pilots](Field-Pilots).
+- **M7 RFC draft.** RFC 0001 (dependency relationships and licence evidence) is open for review;
+  no M7 implementation cards until accepted.
 - **T-28 — sqlite rpmdb.** RPM 4.16+ `rpmdb.sqlite` is read read-only and immutable, with bounded
   headers. Rocky Linux 9 reports 147/147 packages against `rpm -qa`. See
   [Field pilots](Field-Pilots).
