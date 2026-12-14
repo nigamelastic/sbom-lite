@@ -32,6 +32,8 @@ next milestone is to be defined by RFC. See the
   `go version -m`, no skipped paths. See [Field pilots](Field-Pilots).
 - **M7 RFC draft.** RFC 0001 (dependency relationships and licence evidence) is open for review;
   no M7 implementation cards until accepted.
+- **ADR 0007 proposed.** Keep host containment for absolute symlinks inside scanned rootfs trees;
+  open for decision in PR #75.
 - **T-28 — sqlite rpmdb.** RPM 4.16+ `rpmdb.sqlite` is read read-only and immutable, with bounded
   headers. Rocky Linux 9 reports 147/147 packages against `rpm -qa`. See
   [Field pilots](Field-Pilots).
