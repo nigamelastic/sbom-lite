@@ -18,8 +18,8 @@ No milestone is marked done until every card in it reaches `[done]` in `TASKS.md
 for the 14-day review period in PR #71. No M7 implementation card may be added before an RFC is
 accepted. Other candidate gaps remain:
 
-- Absolute symlinks inside a rootfs: re-root targets inside the scan root or keep conservative
-  host containment. Security-sensitive; needs an ADR.
+- Absolute symlinks inside a rootfs: proposed ADR 0007 (PR #75) recommends keeping conservative
+  host containment; decision pending.
 - Non-Go large binaries: targeted, bounded metadata readers, not a larger blanket read cap.
 - RPM coverage: Berkeley DB/NDB databases (the arm64 target is covered by T-30).
 - Format direction: CycloneDX 1.6 / SPDX 3.0, as a separate product decision.

@@ -133,8 +133,8 @@ sbom-lite --help
 | T-30 | RPM field pilot on arm64 | `docs/pilot-rpm.md`, docs, wiki |
 
 **Current queue:** T-01–T-30 are done. There is no active implementation card. M7 draft RFC 0001
-is open for review in PR #71; do not add M7 implementation cards until it is accepted. See
-[`docs/handoff.md`](docs/handoff.md) section 4.
+(PR #71) and proposed ADR 0007 (PR #75) are open for review; do not add M7 implementation cards
+until the RFC is accepted. See [`docs/handoff.md`](docs/handoff.md) section 4.
 
 ---
 

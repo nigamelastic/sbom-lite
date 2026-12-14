@@ -15,7 +15,8 @@ prove it, and what to pick up next, so no conversation history is required.
    [`ROADMAP.md`](../ROADMAP.md) for where M7 is going.
 2. Run the baseline in section 2. Do not start from a red `main`.
 3. **There is no active implementation task.** The M7 draft RFC is open in PR #71 for the 14-day
-   review; do not add M7 implementation cards until it is accepted. The next queue is in section 4.
+   review, and proposed ADR 0007 (absolute symlinks) is in PR #75. Do not add M7 implementation
+   cards until the RFC is accepted. The next queue is in section 4.
 4. For field evidence, use [`pilot-field.md`](pilot-field.md), [`pilot-dpkg.md`](pilot-dpkg.md),
    [`pilot-rpm.md`](pilot-rpm.md), and [`pilot-go-small.md`](pilot-go-small.md), or the wiki
    [Field pilots](https://github.com/nigamelastic/sbom-lite/wiki/Field-Pilots) page.
@@ -30,7 +31,7 @@ prove it, and what to pick up next, so no conversation history is required.
 |---|---|
 | Version | `0.8.0` in `pyproject.toml` and `src/sbom_lite/__init__.py` |
 | Release | [v0.8.0](https://github.com/nigamelastic/sbom-lite/releases/tag/v0.8.0) (commit `7e33bfd`), published to [PyPI](https://pypi.org/project/sbom-lite/0.8.0/) via trusted publishing |
-| Branch | `main` only; no feature branches; RFC PR #71 open for design review; no open issues |
+| Branch | `main` only; no feature branches; design PRs #71 (M7 RFC) and #75 (ADR 0007) open; no open issues |
 | Tests | 359 passing in under three seconds; read-only, secret-hygiene, and artifact guards active |
 | CI | `main` green: lint, types, tests (3.12–3.14), read-only guarantee, dependency audit, dependency review, CodeQL, secret scan, package build |
 | Milestones | M0–M6 released; M7 to be defined by RFC, in [`ROADMAP.md`](../ROADMAP.md) |
@@ -137,8 +138,9 @@ released following [`docs/release-process.md`](release-process.md).
    ([PR #71](https://github.com/nigamelastic/sbom-lite/pull/71)) proposes dependency relationships
    and licence evidence. Its file is on the RFC branch until review completes. It needs a maintainer decision after
    the review period; no M7 implementation cards until accepted.
-2. **Decide the absolute-symlink policy.** Re-rooting links inside a rootfs is security-sensitive;
-   it needs an ADR or RFC before code. Do not silently change containment.
+2. **Decide the absolute-symlink policy.** Proposed ADR 0007 ([PR #75](https://github.com/nigamelastic/sbom-lite/pull/75))
+   recommends keeping conservative host containment. It needs a maintainer decision; do not silently
+   change containment.
 3. **Then pick from the remaining pilot gaps:** non-Go large binaries, BDB/NDB rpmdb, or the next
    item accepted in the M7 RFC. Each needs its own bounded design.
 4. Keep `docs/handoff.md`, the wiki, `ROADMAP.md`, and `TASKS.md` in sync as part of each change.

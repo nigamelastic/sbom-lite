@@ -122,8 +122,8 @@ is accepted; do not add M7 cards to `TASKS.md` before then.
 
 Candidate scope from the field pilots, to be narrowed by the RFC:
 
-- **Absolute symlinks inside a rootfs.** Decide whether to re-root absolute targets inside the scan
-  root or keep the conservative host-containment policy. Security-sensitive; needs an ADR.
+- **Absolute symlinks inside a rootfs.** Proposed [ADR 0007](https://github.com/nigamelastic/sbom-lite/pull/75)
+  recommends keeping the conservative host-containment policy; decision pending.
 - **Non-Go large binaries.** Targeted, bounded metadata readers for formats other than Go
   `.go.buildinfo`; no blanket increase of the 8 MiB cap.
 - **RPM coverage.** Berkeley DB/NDB databases (the arm64 target is now covered by T-30).
