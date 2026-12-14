@@ -3,9 +3,8 @@
 This page is the cold-start brief for a new contributor or agent. It records what is done, how to
 prove it, and what to pick up next, so no conversation history is required.
 
-**Last updated:** 2026-12-14 · **Latest release:** `v0.7.1` (commit `591bbf5`, GitHub and PyPI)
-· **Unreleased on `main`:** T-27 package build check and T-28 sqlite rpmdb. **Next milestone:** M7,
-  to be defined by RFC.
+**Last updated:** 2026-12-14 · **Latest release:** `v0.8.0` (GitHub and PyPI)
+· **Unreleased on `main`:** nothing. **Next milestone:** M7, to be defined by RFC.
 
 ---
 
@@ -13,8 +12,8 @@ prove it, and what to pick up next, so no conversation history is required.
 
 | Item | State |
 |---|---|
-| Version | `0.7.1` in `pyproject.toml` and `src/sbom_lite/__init__.py` |
-| Release | [v0.7.1](https://github.com/nigamelastic/sbom-lite/releases/tag/v0.7.1) (commit `591bbf5`), published to [PyPI](https://pypi.org/project/sbom-lite/0.7.1/) via trusted publishing |
+| Version | `0.8.0` in `pyproject.toml` and `src/sbom_lite/__init__.py` |
+| Release | [v0.8.0](https://github.com/nigamelastic/sbom-lite/releases/tag/v0.8.0), published to [PyPI](https://pypi.org/project/sbom-lite/0.8.0/) via trusted publishing |
 | Branch | `main` only; no feature branches, no open pull requests, no open issues |
 | Tests | 359 passing in under three seconds; read-only, secret-hygiene, and artifact guards active |
 | CI | `main` green: lint, types, tests (3.12–3.14), read-only guarantee, dependency audit, dependency review, CodeQL, secret scan, package build |
@@ -50,7 +49,7 @@ bandit -c pyproject.toml -r src
 pytest -q                       # 359 passed
 
 # Published artefact, in a separate venv so the editable install is not replaced:
-python -m venv /tmp/sbom-lite-pypi && /tmp/sbom-lite-pypi/bin/pip install sbom-lite==0.7.1
+python -m venv /tmp/sbom-lite-pypi && /tmp/sbom-lite-pypi/bin/pip install sbom-lite==0.8.0
 /tmp/sbom-lite-pypi/bin/sbom-lite scan tests/fixtures/linux/combined --out /tmp/bom.json --no-timestamps
 sbom-lite review /tmp/bom.json
 ```
@@ -91,7 +90,7 @@ Expected: every command exits `0`, the SBOM contains `sbom-lite:scan:complete=tr
   `twine check`, inspects them for caches, virtualenvs, environment files, keys, and scan outputs,
   and installs the wheel in a clean venv for a fixture scan.
 - **Example output:** a checked-in CycloneDX scan of the repository at v0.5.0 and of the Gitea
-  28.4.0 image at v0.7.1, with their caveats, in [`examples/`](examples/README.md).
+  28.4.0 image at v0.8.0, with their caveats, in [`examples/`](examples/README.md).
 - **Field pilots:** Gitea and Miniflux images, exact APK inventory, and an audit of the inferred
   layer in [`pilot-field.md`](pilot-field.md); Debian 12.15 amd64/arm64 rootfs, exact dpkg
   inventory, in [`pilot-dpkg.md`](pilot-dpkg.md); Rocky Linux 9 sqlite rpmdb, 147/147 packages
@@ -110,9 +109,8 @@ Full detail: [`TASKS.md`](../TASKS.md), [`CHANGELOG.md`](../CHANGELOG.md), [`ARC
 
 ## 4. Release and next steps
 
-Every M0–M6 card plus the field-driven **T-22** through **T-28** are `[done]`, and **`v0.7.1`** is
-released following [`docs/release-process.md`](release-process.md). T-27 and T-28 are unreleased
-on `main`.
+Every M0–M6 card plus the field-driven **T-22** through **T-28** are `[done]`, and **`v0.8.0`** is
+released following [`docs/release-process.md`](release-process.md).
 
 Next:
 
