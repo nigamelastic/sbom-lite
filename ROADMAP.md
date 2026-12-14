@@ -13,12 +13,12 @@ The read-only guarantee is a gate for **every** milestone.
 | M4 Exporters & diff | Done — CycloneDX 1.5, SPDX 2.3, and diff released |
 | M5 CLI & pilot | Done — CLI, pilot corpus, release workflow, and v0.4.0 |
 | M6 Coverage & assurance | Done — released in v0.5.0 |
-| Post-M6 field hardening | Done — T-22 (v0.6.0), T-23 (v0.7.0), T-24/T-25/T-26 (v0.7.1), T-27 artifact checks and T-28 sqlite rpmdb (unreleased) |
+| Post-M6 field hardening | Done — T-22 (v0.6.0), T-23 (v0.7.0), T-24/T-25/T-26 (v0.7.1), T-27 artifact checks and T-28 sqlite rpmdb (v0.8.0) |
 
 No milestone is marked done until every card in it reaches `[done]` in `TASKS.md`.
 
-**Latest release:** `v0.7.1` (GitHub and PyPI). **Unreleased on `main`:** T-27 package build check
-and T-28 sqlite rpmdb. **Next milestone:** M7, to be defined by RFC.
+**Latest release:** `v0.8.0` (GitHub and PyPI). **Unreleased on `main`:** nothing. **Next
+milestone:** M7, to be defined by RFC.
 **Field validation:** Gitea 28.4.0 and Miniflux 2.3.6 images scanned; package-database inventory
 exact. The generated audit in [`docs/pilot-field.md`](docs/pilot-field.md) drove T-22, which reduced
 inferred entries from 151 to 66 (Gitea) and 6 to 5 (Miniflux) and cut Gitea scan time from 11.8 s
@@ -126,4 +126,4 @@ M6 work is independent of the field pilot. The pilot ran after M6 on public cont
 tracked outside the milestone table; it produced T-22 (inference de-noising, v0.6.0), T-23 (Go
 build info from large binaries, v0.7.0), and T-24 (per-path skip counts), T-25 (Debian dpkg
 validation on amd64/arm64), and T-26 (repository secret scanning), all in v0.7.1; T-27
-(release-artifact checks) and T-28 (sqlite rpmdb) are unreleased on `main`.
+(release-artifact checks) and T-28 (sqlite rpmdb) in v0.8.0.

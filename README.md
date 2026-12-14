@@ -17,17 +17,15 @@ own.
 
 *Animated demo: inventory, identify, and review. Click it for the interactive architecture diagram.*
 
-> **Status: alpha.** [v0.7.1](https://github.com/nigamelastic/sbom-lite/releases/tag/v0.7.1) fixes
-> per-path skip counts, adds a Debian amd64/arm64 field pilot, and adds repository secret scanning.
-> It builds on v0.7.0, which reads
-> the Go module graph from application binaries even when they exceed the 8 MiB read cap, and on
-> the v0.6.0 inference de-noising and field pilot on real Gitea and Miniflux images. Also included
-> are Homebrew/Nix collection, published-schema validation, a bounded `index build`, determinism
-> guards, an extended read-only guard, parser fuzzing, package and language collectors, container
-> layers, hash matching, CycloneDX/SPDX export, diff, review, local index building, a synthetic
-> pilot corpus, and repository secret scanning. M0–M6 are released and the field-driven T-22, T-23,
-> T-24, T-25, and T-26 are in. T-27 (release-artifact checks) and T-28 (sqlite rpmdb support) are on
-> `main` for the next minor release. The bundled hash index is
+> **Status: alpha.** [v0.8.0](https://github.com/nigamelastic/sbom-lite/releases/tag/v0.8.0) adds
+> RPM 4.16+ sqlite rpmdb support and release-artifact checks. It builds on v0.7.1 (per-path skip
+> counts, Debian amd64/arm64 field pilot, repository secret scanning), v0.7.0 (Go module graph from
+> application binaries above the 8 MiB cap), and v0.6.0 (inference de-noising and the Gitea/Miniflux
+> field pilot). Also included are Homebrew/Nix collection, published-schema validation, a bounded
+> `index build`, determinism guards, an extended read-only guard, parser fuzzing, package and
+> language collectors, container layers, hash matching, CycloneDX/SPDX export, diff, review, local
+> index building, and a synthetic pilot corpus. M0–M6 are released and the field-driven T-22
+> through T-28 are in. The bundled hash index is
 > **synthetic** and identifies nothing real; build a local index with `index build --manifest` and
 > pass it with `scan --index`. New contributors: start with
 > [`docs/handoff.md`](docs/handoff.md).
@@ -244,8 +242,8 @@ The read-only guarantee is a gate for every milestone. Full detail lives in [`RO
 | **M6** Coverage and assurance | Homebrew/Nix, schema checks, bounded `index build`, determinism, fuzzing | Done; v0.5.0 released |
 
 Post-M6 field hardening — T-22 inference de-noising (v0.6.0), T-23 Go build-info coverage (v0.7.0),
-and T-24/T-25 skip accounting plus Debian dpkg validation, with T-26 repository secret scanning
-(v0.7.1) — is released.
+T-24/T-25/T-26 skip accounting, Debian dpkg validation and secret scanning (v0.7.1), and
+T-27/T-28 release-artifact checks plus sqlite rpmdb support (v0.8.0) — is released.
 
 Task-level status is tracked in [`TASKS.md`](TASKS.md). Current state and the next queue are in
 [`docs/handoff.md`](docs/handoff.md). Pilot numbers and their caveats are in

@@ -4,8 +4,7 @@ The Alpine pilot ([`pilot-field.md`](pilot-field.md)) and the Debian pilot
 ([`pilot-dpkg.md`](pilot-dpkg.md)) left RPM unmeasured. This page closes that gap on a real Rocky
 Linux 9 container root filesystem, using the rootfs `rpm` binary as independent ground truth.
 
-> **Version note:** the scans used `main` plus T-28 (unreleased at the time of measurement; planned
-> for the next minor release). T-28 reads the sqlite rpmdb; text exports are still supported.
+> **Version note:** the scans used `v0.8.0`, which includes T-28. Text exports remain supported.
 
 ## Target
 
