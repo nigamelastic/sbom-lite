@@ -4,8 +4,8 @@ This page is the cold-start brief for a new contributor or agent. It records wha
 prove it, and what to pick up next, so no conversation history is required.
 
 **Last updated:** 2026-12-14 · **Latest release:** `v0.8.0` (commit `7e33bfd`, GitHub and PyPI)
-· **Unreleased on `main`:** T-29 Go-small field report (docs only). **Next milestone:** M7 RFC
-  review.
+· **Unreleased on `main`:** T-29 Go-small field report (docs only) and dependency pin updates.
+  **Next milestone:** M7 RFC review.
 
 ---
 
@@ -30,7 +30,7 @@ prove it, and what to pick up next, so no conversation history is required.
 |---|---|
 | Version | `0.8.0` in `pyproject.toml` and `src/sbom_lite/__init__.py` |
 | Release | [v0.8.0](https://github.com/nigamelastic/sbom-lite/releases/tag/v0.8.0) (commit `7e33bfd`), published to [PyPI](https://pypi.org/project/sbom-lite/0.8.0/) via trusted publishing |
-| Branch | `main` only; no feature branches, no open pull requests, no open issues |
+| Branch | `main` only; no feature branches; RFC PR #71 open for design review; no open issues |
 | Tests | 359 passing in under three seconds; read-only, secret-hygiene, and artifact guards active |
 | CI | `main` green: lint, types, tests (3.12–3.14), read-only guarantee, dependency audit, dependency review, CodeQL, secret scan, package build |
 | Milestones | M0–M6 released; M7 to be defined by RFC, in [`ROADMAP.md`](../ROADMAP.md) |
