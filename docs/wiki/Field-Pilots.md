@@ -14,6 +14,7 @@ source code, build file, or existing SBOM. Every scan is offline, read-only, and
 | Rocky | Linux 9 container base | 147/147 rpm | 484 | 336 | 4.78 s | [pilot-rpm.md](https://github.com/nigamelastic/sbom-lite/blob/main/docs/pilot-rpm.md) |
 | Rocky arm64 | Linux 9 container base | 147/147 rpm | 482 | 334 | 5.36 s | [pilot-rpm.md](https://github.com/nigamelastic/sbom-lite/blob/main/docs/pilot-rpm.md) |
 | Go binary | fzf 0.76.0 (5.4 MiB) | 9/9 Go identities | 9 | 9 | 0.28 s | [pilot-go-small.md](https://github.com/nigamelastic/sbom-lite/blob/main/docs/pilot-go-small.md) |
+| Large non-Go | starship 1.28.0 (11.6 MiB) | skipped by read cap | 0 | 0 | 0.20 s | [pilot-large-non-go.md](https://github.com/nigamelastic/sbom-lite/blob/main/docs/pilot-large-non-go.md) |
 
 “Inferred” counts every `method="inferred"` component, including Go build-info modules at `0.8`.
 “Components” includes confirmed and inferred identities. The package-inventory column compares
@@ -61,6 +62,15 @@ signature verification.
   `dep\t` lines in the binary.
 - No skipped paths, 0.28 s scan, 8.3 KiB SBOM, byte-identical repeats. The review queue is empty
   because 0.8 is above the 0.7 threshold; the components are still `inferred`, not package facts.
+
+## starship 1.28.0 (large non-Go binary)
+
+- 11.6 MiB static-pie Rust binary above the 8 MiB cap, asset and binary hashes recorded.
+- Reported as one skipped path with the read-cap reason; 0 components, complete, deterministic.
+- No `.note.package`, Go build-info magic, or other structured package metadata section; `.comment`
+  contains only the compiler string and is not a component identity.
+- Confirms the non-Go large-binary gap is honest and needs a format-specific M7 design, not a
+  larger blanket read cap.
 
 ## What the pilots establish
 
