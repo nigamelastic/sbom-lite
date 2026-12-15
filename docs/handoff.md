@@ -4,8 +4,8 @@ This page is the cold-start brief for a new contributor or agent. It records wha
 prove it, and what to pick up next, so no conversation history is required.
 
 **Last updated:** 2026-12-14 · **Latest release:** `v0.8.0` (commit `7e33bfd`, GitHub and PyPI)
-· **Unreleased on `main`:** T-29/T-30 field reports (docs only), T-31 NDB reporting fix, and
-  dependency pin updates. **Next milestone:** M7 RFC review.
+· **Unreleased on `main`:** T-29/T-30 field reports, T-31 NDB reporting fix, and T-32 action
+  pinning. **Next milestone:** M7 RFC review.
 
 ---
 
@@ -35,7 +35,7 @@ prove it, and what to pick up next, so no conversation history is required.
 | Tests | 359 passing in under three seconds; read-only, secret-hygiene, and artifact guards active |
 | CI | `main` green: lint, types, tests (3.12–3.14), read-only guarantee, dependency audit, dependency review, CodeQL, secret scan, package build |
 | Milestones | M0–M6 released; M7 to be defined by RFC, in [`ROADMAP.md`](../ROADMAP.md) |
-| Tasks | T-01–T-31 done in [`TASKS.md`](../TASKS.md) |
+| Tasks | T-01–T-32 done in [`TASKS.md`](../TASKS.md) |
 | Wiki | Synced from `docs/wiki/`; run `./tools/sync_wiki.sh` after editing those pages |
 
 **Field validation:** Gitea 28.4.0 and Miniflux 2.3.6 container images were scanned offline. The
@@ -121,7 +121,8 @@ Expected: every command exits `0`, the SBOM contains `sbom-lite:scan:complete=tr
   permitted difference), a 30 s ceiling on the 20-app pilot scan, and Hypothesis fuzzing for
   every parser and container-layer precedence.
 - **Process:** CI, CodeQL, dependency review, PR-title check, release workflow, wiki sync, ADRs,
-  RFC process, triage and release docs.
+  RFC process, triage and release docs. External actions are pinned to full commit SHAs; Dependabot
+  updates pins and Python dependencies.
 
 Full detail: [`TASKS.md`](../TASKS.md), [`CHANGELOG.md`](../CHANGELOG.md), [`ARCHITECTURE.md`](../ARCHITECTURE.md).
 

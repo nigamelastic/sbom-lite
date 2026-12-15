@@ -2,7 +2,7 @@
 
 Claim one card. **Read-only guarantee applies to every task.** Status: `[planned]` → `[in progress]` → `[review]` → `[done]`.
 
-**Current queue:** T-01–T-30 are `[done]`; there is no active implementation card. M7 draft
+**Current queue:** T-01–T-32 are `[done]`; there is no active implementation card. M7 draft
 RFC 0001 (PR #71) and proposed ADR 0007 (PR #75) are open for review; do not add M7 cards until
 the RFC is accepted. See [`docs/handoff.md`](docs/handoff.md) section 4.
 
@@ -620,3 +620,23 @@ All CLI commands, the pilot corpus, and precision/recall measurement are impleme
 - Existing text-export and binary-database tests remain green.
 
 **Files:** `collectors/linux.py`, tests, docs. **Estimate:** 1 h. **Depends on:** T-04, T-28.
+
+---
+
+## T-32 — Pin GitHub Actions to commit SHAs `[done]`
+
+**Steps**
+1. Resolve every third-party action used by the CI, CodeQL, dependency-review, and release
+   workflows to its current release commit, keeping a version comment for updates.
+2. Pin the PyPI trusted-publishing action to its commit on `release/v1` instead of the moving
+   branch.
+3. Keep Dependabot's GitHub Actions updates enabled and document the pinning policy.
+4. Validate the workflows on a pull request, including CodeQL, dependency review, secret scan,
+   package build, and release-workflow syntax.
+
+**Acceptance criteria**
+- No workflow uses a mutable tag or branch for an external action.
+- The release workflow still uses OIDC trusted publishing (no token, no secrets added).
+- All required checks pass with the pinned SHAs.
+
+**Files:** `.github/workflows/*.yml`, docs. **Estimate:** 1 h. **Depends on:** T-01, T-26.

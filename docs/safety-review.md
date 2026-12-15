@@ -83,6 +83,10 @@ guard for token formats and personal paths. The only history allowlist is the sy
 URI used by the redaction tests. Scope, results, and the allowlist policy are in
 [`secret-hygiene.md`](secret-hygiene.md).
 
+External GitHub Actions are pinned to full commit SHAs with version comments; Dependabot keeps
+the pins and Python dependencies current. The release pipeline uses OIDC trusted publishing and
+never stores a PyPI token.
+
 ---
 
 ## 3. Resource safety
