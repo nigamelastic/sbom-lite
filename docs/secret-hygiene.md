@@ -83,6 +83,9 @@ history to remove them would change every commit and release tag, so it is delib
 3. **History allowlist** in `tools/trufflehog_gate.py` is an exact value, not a path or detector
    exclusion. Adding a value requires a comment explaining why it is not a credential.
 4. The pytest guard scans the same files, so a secret added next to an ignored fixture still fails.
+5. **CI actions are pinned to full commit SHAs** with version comments. Dependabot updates the pins,
+   and the PyPI trusted-publishing action is pinned to a commit on `release/v1`; no release token
+   exists in repository secrets.
 
 ## Run it locally
 

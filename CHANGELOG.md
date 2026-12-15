@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Security
+
+- Every GitHub Actions workflow step now pins its external action to a full commit SHA, with a
+  version comment for Dependabot updates. The PyPI trusted-publishing step is pinned to a commit
+  on `release/v1` instead of the moving branch; OIDC trusted publishing is unchanged.
+
 ### Fixed
 
 - NDB rpm databases (`var/lib/rpm/Packages.db` and `/usr/lib/sysimage/rpm/Packages.db`) are now

@@ -132,8 +132,9 @@ sbom-lite --help
 | T-29 | Field pilot: Go binary under 8 MiB | `docs/pilot-go-small.md`, docs, wiki |
 | T-30 | RPM field pilot on arm64 | `docs/pilot-rpm.md`, docs, wiki |
 | T-31 | Report NDB rpm databases honestly | `collectors/linux.py`, tests, docs |
+| T-32 | Pin GitHub Actions to commit SHAs | `.github/workflows/*.yml`, docs |
 
-**Current queue:** T-01–T-31 are done. There is no active implementation card. M7 draft RFC 0001
+**Current queue:** T-01–T-32 are done. There is no active implementation card. M7 draft RFC 0001
 (PR #71) and proposed ADR 0007 (PR #75) are open for review; do not add M7 implementation cards
 until the RFC is accepted. See [`docs/handoff.md`](docs/handoff.md) section 4.
 

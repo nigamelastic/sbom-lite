@@ -26,6 +26,8 @@ next milestone is to be defined by RFC. See the
 
 ## Recent changes
 
+- **T-32 — pinned GitHub Actions.** Every workflow action is pinned to a full commit SHA; Dependabot
+  keeps pins and Python dependencies current.
 - **T-31 — NDB rpm detection.** NDB `Packages.db` trees now report an unsupported-format warning
   instead of being silently ignored; sqlite still takes precedence.
 - **T-30 — arm64 RPM pilot.** Rocky Linux 9 aarch64 reports 147/147 packages matching `rpm -qa`,

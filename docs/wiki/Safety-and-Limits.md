@@ -28,7 +28,9 @@ below 0.7 is queued for review. The bundled index is synthetic.
 
 Repository hygiene is part of the build: TruffleHog scans the checked-out tree and full git history
 offline, the pytest secret guard scans every tracked file, and a package-build job inspects the
-wheel and sdist before they can be published. See
+wheel and sdist before they can be published. External GitHub Actions are pinned to full commit
+SHAs; the PyPI trusted-publishing action is pinned on `release/v1` and uses OIDC, not a stored
+token. See
 [Secret hygiene](https://github.com/nigamelastic/sbom-lite/blob/main/docs/secret-hygiene.md).
 
 Berkeley DB (`Packages`) and NDB (`Packages.db`) rpmdb formats are detected and reported as skipped;

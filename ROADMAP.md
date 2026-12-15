@@ -13,11 +13,11 @@ The read-only guarantee is a gate for **every** milestone.
 | M4 Exporters & diff | Done — CycloneDX 1.5, SPDX 2.3, and diff released |
 | M5 CLI & pilot | Done — CLI, pilot corpus, release workflow, and v0.4.0 |
 | M6 Coverage & assurance | Done — released in v0.5.0 |
-| Post-M6 field hardening | Done — T-22 (v0.6.0), T-23 (v0.7.0), T-24/T-25/T-26 (v0.7.1), T-27 artifact checks and T-28 sqlite rpmdb (v0.8.0); T-29/T-30 field reports and T-31 NDB reporting (unreleased) |
+| Post-M6 field hardening | Done — T-22 (v0.6.0), T-23 (v0.7.0), T-24/T-25/T-26 (v0.7.1), T-27 artifact checks and T-28 sqlite rpmdb (v0.8.0); T-29/T-30 field reports, T-31 NDB reporting and T-32 action pinning (unreleased) |
 
 No milestone is marked done until every card in it reaches `[done]` in `TASKS.md`.
 
-**Latest release:** `v0.8.0` (GitHub and PyPI). **Unreleased on `main`:** T-29/T-30 field reports and T-31 NDB reporting.
+**Latest release:** `v0.8.0` (GitHub and PyPI). **Unreleased on `main`:** T-29/T-30 field reports, T-31 NDB reporting and T-32 action pinning.
 **Next milestone:** M7, RFC 0001 under review.
 **Field validation:** Gitea 28.4.0 and Miniflux 2.3.6 images scanned; package-database inventory
 exact. The generated audit in [`docs/pilot-field.md`](docs/pilot-field.md) drove T-22, which reduced
