@@ -3,7 +3,7 @@
 This page is the cold-start brief for a new contributor or agent. It records what is done, how to
 prove it, and what to pick up next, so no conversation history is required.
 
-**Last updated:** 2026-12-14 · **Latest release:** `v0.8.0` (commit `7e33bfd`, GitHub and PyPI)
+**Last updated:** 2026-12-16 · **Latest release:** `v0.8.0` (commit `7e33bfd`, GitHub and PyPI)
 · **Unreleased on `main`:** T-29/T-30/T-33 field reports, T-31 NDB reporting fix, and T-32
   action pinning. **Next milestone:** M7 RFC review.
 
@@ -134,8 +134,9 @@ Full detail: [`TASKS.md`](../TASKS.md), [`CHANGELOG.md`](../CHANGELOG.md), [`ARC
 
 ## 4. Release and next steps
 
-Every M0–M6 card plus the field-driven **T-22** through **T-28** are `[done]`, and **`v0.8.0`** is
-released following [`docs/release-process.md`](release-process.md).
+Every M0–M6 card plus the field-driven **T-22** through **T-33** are `[done]`. **`v0.8.0`** is
+released following [`docs/release-process.md`](release-process.md); T-29–T-33 are on `main` and
+unreleased.
 
 **Next queue, in order:**
 
@@ -161,8 +162,8 @@ not change the contract can still use normal task cards.
   accepted; the candidate gaps are listed in [`ROADMAP.md`](../ROADMAP.md).
 - **Format direction.** CycloneDX 1.6 and SPDX 3.0 are additive but are product decisions; write an
   RFC in `docs/rfcs/` first, then an ADR in `docs/adr/`.
-- **Ecosystem priority.** Homebrew/Nix are done; Snap/Flatpak/JAR/Electron should be re-ranked by
-  actual user requests rather than guesswork.
+- **Ecosystem priority.** Homebrew/Nix are done; Java/JVM, .NET/C#, Snap/Flatpak, and Electron
+  should be re-ranked by actual user requests rather than guesswork.
 - **PyPI release gate.** The `pypi` environment requires explicit approval by design; do not remove
   that protection.
 
@@ -208,7 +209,9 @@ not change the contract can still use normal task cards.
 - RPM licence expressions longer than 256 characters are omitted with a warning because they do
   not fit the component field.
 - Nix store paths are names, not a database; outputs and unversioned paths are skipped.
-- Snap, Flatpak, JAR, and Electron metadata are not collected yet.
+- Java/JVM (JAR manifests, Maven/Gradle), .NET/C# (NuGet, `.deps.json`), PHP/Composer,
+  Swift/CocoaPods, Dart, Elixir, Snap, Flatpak, and Electron metadata are not collected yet;
+  versioned filenames or strings may still become low-confidence heuristic leads.
 - Schema validation covers CycloneDX 1.5 and SPDX 2.3 only, because those are the only formats
   the exporters emit.
 - Not a certified SBOM and not a vulnerability scanner.
