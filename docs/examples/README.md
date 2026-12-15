@@ -1,6 +1,6 @@
 # Example scans
 
-Two real CycloneDX 1.5 documents are checked in so the output format, confidence labels, and
+Two CycloneDX 1.5 documents are checked in so the output format, confidence labels, and
 evidence pointers can be read without running a scan first.
 
 | File | Source | Components | Confirmed | Inferred |
@@ -52,14 +52,15 @@ sbom-lite scan /tmp/gitea-rootfs --no-timestamps --out gitea-28.4.0.cdx.json
 ```
 
 The 87 APK packages are confirmed from `/lib/apk/db/installed` at confidence 0.90. The 285 inferred
-entries are `golang` components from the binary's `.go.buildinfo` plus the older filename and
-binary-string leads, including some noise such as `TLS 1.3` and `LIBPAM_EXTENSION 1.1.1`. They are
-leads, not inventory.
+entries are 219 `golang` components from the binary's `.go.buildinfo` plus 66 filename and
+binary-string leads (for example `brotlicommon 1.2.1` and `Bash 5.3.9`). They are leads, not
+inventory; T-22 removed the older symbol-shaped noise such as `TLS 1.3` and
+`LIBPAM_EXTENSION 1.1.1`.
 
-Of the 285 inferred entries, 219 are the main module (1), the Go standard library (1), and its 217
-module dependencies, all read from the 115 MB application binary at confidence 0.8. The remaining
-66 are filename or string leads at 0.4–0.5. The rest of the binary is still skipped by the 8 MiB
-per-file cap; see [`../pilot-field.md`](../pilot-field.md).
+The 219 Go components are the main module (1), the Go standard library (1), and 217 module
+dependencies, all read from the 115 MB application binary at confidence 0.8. The remaining 66
+leads are at 0.4–0.5. The rest of the binary is still skipped by the 8 MiB per-file cap; see
+[`../pilot-field.md`](../pilot-field.md).
 
 Both documents contain no host paths and no timestamps.
 

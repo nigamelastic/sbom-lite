@@ -1,8 +1,9 @@
 # Published SBOM schemas (test data)
 
 These files are the **official** CycloneDX 1.5 and SPDX 2.3 JSON Schemas, vendored so the test
-suite can validate exporter output without network access. They are not part of the shipped
-package; `pyproject.toml` only includes `src/sbom_lite` in the wheel.
+suite can validate exporter output without network access. They are not included in the wheel;
+`pyproject.toml` only includes `src/sbom_lite` in the wheel. The source distribution carries the
+tests, including these files, so an sdist can reproduce the validation offline.
 
 | File | Source | Licence |
 |---|---|---|
