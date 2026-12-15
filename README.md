@@ -24,10 +24,10 @@ own.
 > field pilot). Also included are Homebrew/Nix collection, published-schema validation, a bounded
 > `index build`, determinism guards, an extended read-only guard, parser fuzzing, package and
 > language collectors, container layers, hash matching, CycloneDX/SPDX export, diff, review, local
-> index building, and a synthetic pilot corpus. M0–M6 are released and the field-driven T-22
-> through T-28 are in. The bundled hash index is
-> **synthetic** and identifies nothing real; build a local index with `index build --manifest` and
-> pass it with `scan --index`. New contributors: start with
+> index building, and a synthetic pilot corpus. M0–M6 and T-22 through T-28 are released; T-29–T-33
+> (field reports, NDB reporting, and pinned CI actions) are on `main` for the next release. The
+> bundled hash index is **synthetic** and identifies nothing real; build a local index with
+> `index build --manifest` and pass it with `scan --index`. New contributors: start with
 > [`docs/handoff.md`](docs/handoff.md).
 
 ---
@@ -49,8 +49,8 @@ and emits standard [CycloneDX](https://cyclonedx.org/) and [SPDX](https://spdx.d
 
 | Capability | Detail |
 |---|---|
-| System packages | dpkg (`var/lib/dpkg/status`), apk (`lib/apk/db/installed`), RPM text exports and the sqlite `rpmdb.sqlite`, Homebrew Cellar receipts, Nix store paths |
-| Language packages | pip, npm (including scoped), Ruby gemspecs, `Cargo.lock`, `go.mod`, Go module cache |
+| System packages | dpkg (`var/lib/dpkg/status`), apk (`lib/apk/db/installed`), RPM text exports and the sqlite `rpmdb.sqlite` (Berkeley DB/NDB reported skipped), Homebrew Cellar receipts, Nix store paths |
+| Language packages | Python pip metadata (`.dist-info/METADATA`, `.egg-info/PKG-INFO`), Node/npm installed `package.json` (including scoped), Ruby gemspecs, Rust `Cargo.lock`, Go `go.mod` and module cache, Go binary `.go.buildinfo` |
 | Containers | `layers` command over pre-unpacked OCI layers, later-layer precedence, whiteouts |
 | Identification | SHA-256 hash index (bundled index is synthetic), bounded binary-string heuristics, Go build info from ELF `.go.buildinfo` even above the read cap |
 | Output | CycloneDX 1.5 JSON, SPDX 2.3 JSON |
@@ -70,16 +70,32 @@ and emits standard [CycloneDX](https://cyclonedx.org/) and [SPDX](https://spdx.d
    `method="inferred"`, confidence below `1.0`, evidence, and a plain-language note.
 3. **Offline by default.** There is no network code in the default path and no telemetry.
 4. **Bounded.** 8 MiB per file, 100,000 files per scan, and a 10-minute wall-clock budget
-   (`--max-seconds`). A Go binary's small `.go.buildinfo` section is the one targeted exception,
-   read through bounded ELF headers. Skipped, truncated, and timed-out work is reported, never
-   silently ignored.
+   (`--max-seconds`). There are two targeted exceptions: a Go binary's small `.go.buildinfo`
+   section read through bounded ELF headers, and the read-only/immutable sqlite rpmdb (64 KiB of
+   each package header, at most 10,000 packages). Skipped, truncated, and timed-out work is
+   reported, never silently ignored.
 5. **Deterministic.** The same tree produces the same bytes, apart from an optional timestamp.
+
+### Coverage gaps
+
+- **No Java/JVM collector** (JAR manifests, Maven/Gradle, `pom.properties`) and **no .NET/C#
+  collector** (NuGet, `.deps.json`, assembly metadata). A versioned `name-1.2.3.jar` filename or
+  printable string can still become a low-confidence heuristic lead, and a local hash index can
+  identify an exact file hash, but there is no package-level parsing for these ecosystems.
+- No PHP/Composer, Swift/CocoaPods, Dart, or Elixir collectors.
+- No language lockfiles beyond `Cargo.lock` and `go.mod` (no `requirements.txt`, `poetry.lock`,
+  `package-lock.json`, `yarn.lock`, `Gemfile.lock`, `Cargo.toml`, or `go.sum` parsing).
+- No dependency graph yet: scans report installed components, not `depends-on` edges. Relationship
+  export is proposed in [RFC 0001](https://github.com/nigamelastic/sbom-lite/pull/71).
+- No source-code analysis. C/C++ and other binaries are covered only by bounded filename, string,
+  hash-index, and Go build-info evidence.
 
 ### What it deliberately does not do
 
 - No modifications, installs, patches, or removals on the target.
 - No exploitation, network scanning, uploads, or telemetry.
-- No calling Docker, `rpm`, `dpkg`, `pip`, `npm`, `gem`, `cargo`, or `go`.
+- No executing package managers or container tools: no Docker, `rpm`, `dpkg`, `pip`, `npm`, `gem`,
+  `cargo`, or `go` subprocesses.
 - No claim that the output is a certified SBOM or that an inference is certain.
 
 ---
@@ -189,17 +205,19 @@ eight inferred entries at 0.4–0.6. Every name is synthetic; it demonstrates th
 the honest confidence labels, not sbom-lite's own dependencies. The two warnings are deliberately
 broken fixtures. See [`docs/examples/README.md`](docs/examples/README.md) for the breakdown.
 
-A field pilot on two real self-hosted images — Gitea 28.4.0 and Miniflux 2.3.6 — reports exact APK
-inventory (87/87 and 18/18 packages) and audits the inferred entries one by one. It is in
-[`docs/pilot-field.md`](docs/pilot-field.md), with the Gitea document checked in beside the
-repository scan. Two more pilots cover Debian 12.15 slim root filesystems on amd64 and arm64
-(88/88 dpkg packages), Rocky Linux 9 on amd64 and arm64 (147/147 rpm packages from the sqlite
-rpmdb on both), and a 5.4 MiB
-Go release binary (fzf 0.76.0) for the under-cap build-info path. A large Rust binary
-(starship 1.28.0, 11.6 MiB) measures the remaining non-Go large-binary skip. See
-[`docs/pilot-dpkg.md`](docs/pilot-dpkg.md), [`docs/pilot-rpm.md`](docs/pilot-rpm.md),
-[`docs/pilot-go-small.md`](docs/pilot-go-small.md), and
-[`docs/pilot-large-non-go.md`](docs/pilot-large-non-go.md).
+Field pilots cover real self-hosted images, distribution root filesystems, and release binaries:
+
+- Gitea 28.4.0 and Miniflux 2.3.6 — exact APK inventory (87/87 and 18/18 packages) and an audit of
+  the inferred entries in [`docs/pilot-field.md`](docs/pilot-field.md), with the Gitea document
+  checked in beside the repository scan.
+- Debian 12.15 slim amd64 and arm64 — 88/88 dpkg packages on both, in
+  [`docs/pilot-dpkg.md`](docs/pilot-dpkg.md).
+- Rocky Linux 9 amd64 and arm64 — 147/147 rpm packages from the sqlite rpmdb on both, in
+  [`docs/pilot-rpm.md`](docs/pilot-rpm.md).
+- fzf 0.76.0 (5.4 MiB Go binary) — 9/9 Go identities on the under-cap build-info path, in
+  [`docs/pilot-go-small.md`](docs/pilot-go-small.md).
+- starship 1.28.0 (11.6 MiB Rust binary) — clean skip with no structured metadata section, in
+  [`docs/pilot-large-non-go.md`](docs/pilot-large-non-go.md).
 
 ---
 
@@ -248,7 +266,10 @@ The read-only guarantee is a gate for every milestone. Full detail lives in [`RO
 
 Post-M6 field hardening — T-22 inference de-noising (v0.6.0), T-23 Go build-info coverage (v0.7.0),
 T-24/T-25/T-26 skip accounting, Debian dpkg validation and secret scanning (v0.7.1), and
-T-27/T-28 release-artifact checks plus sqlite rpmdb support (v0.8.0) — is released.
+T-27/T-28 release-artifact checks plus sqlite rpmdb support (v0.8.0) — is released. T-29–T-33
+(field reports, NDB reporting, and pinned CI actions) are on `main` for the next release. M7 draft
+[RFC 0001](https://github.com/nigamelastic/sbom-lite/pull/71) and proposed
+[ADR 0007](https://github.com/nigamelastic/sbom-lite/pull/75) are open for maintainer review.
 
 Task-level status is tracked in [`TASKS.md`](TASKS.md). Current state and the next queue are in
 [`docs/handoff.md`](docs/handoff.md). Pilot numbers and their caveats are in
