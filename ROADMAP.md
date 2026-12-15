@@ -150,5 +150,6 @@ M6 work is independent of the field pilot. The pilot ran after M6 on public cont
 tracked outside the milestone table; it produced T-22 (inference de-noising, v0.6.0), T-23 (Go
 build info from large binaries, v0.7.0), and T-24 (per-path skip counts), T-25 (Debian dpkg
 validation on amd64/arm64), and T-26 (repository secret scanning), all in v0.7.1; T-27
-(release-artifact checks) and T-28 (sqlite rpmdb) in v0.8.0; T-29 (small-Go field report) on
-`main`. M7 draft RFC 0001 is open for review.
+(release-artifact checks) and T-28 (sqlite rpmdb) in v0.8.0; T-29 (small-Go field report), T-30
+(arm64 RPM), T-31 (NDB reporting), T-32 (pinned actions), and T-33 (large non-Go field report)
+on `main`. M7 draft RFC 0001 is open for review.

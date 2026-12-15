@@ -34,9 +34,11 @@ token. See
 [Secret hygiene](https://github.com/nigamelastic/sbom-lite/blob/main/docs/secret-hygiene.md).
 
 Berkeley DB (`Packages`) and NDB (`Packages.db`) rpmdb formats are detected and reported as skipped;
-they are never decoded. Package licences are reported only when the database carries them. RPM headers provide a `LICENSE`
-tag; expressions longer than the 256-character component field are omitted with a warning. Debian
-copyright files are not parsed. A missing licence means "not found", not "no licence".
+they are never decoded. No Java/JVM or .NET/C# collectors exist; versioned filenames or strings
+may still become low-confidence heuristic leads only. Package licences are reported only when the
+database carries them. RPM headers provide a `LICENSE` tag; expressions longer than the
+256-character component field are omitted with a warning. Debian copyright files are not parsed.
+A missing licence means "not found", not "no licence".
 
 Read [docs/safety-review.md](https://github.com/nigamelastic/sbom-lite/blob/main/docs/safety-review.md)
 and [docs/limitations.md](https://github.com/nigamelastic/sbom-lite/blob/main/docs/limitations.md).

@@ -12,6 +12,7 @@
 | Post-M6 field hardening | T-22 inference de-noising and T-23 Go build info from large binaries, T-24 per-path skip counts, T-25 Debian dpkg validation, T-26 repository secret scanning, T-27 release-artifact checks, T-28 sqlite rpmdb validation | Done; v0.6.0, v0.7.0, v0.7.1, and v0.8.0 released |
 | Post-M6 field reports | T-29 small Go binary under 8 MiB (fzf 0.76.0), T-30 Rocky Linux 9 arm64 RPM | Done on `main`, unreleased |
 | Post-M6 fix | T-31 detect and report NDB rpm databases | Done on `main`, unreleased |
+| Post-M6 security | T-32 pin GitHub Actions to full commit SHAs | Done on `main`, unreleased |
 | Post-M6 field report | T-33 large non-Go binary (starship 1.28.0) | Done on `main`, unreleased |
 
 No milestone is marked done until every card in it reaches `[done]` in `TASKS.md`.

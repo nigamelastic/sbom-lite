@@ -38,6 +38,11 @@ vulnerability-free.
   local directory is dropped because the version that was actually built is unknown.
 - **Stripped binaries** may contain no usable strings.
 - **Minified or bundled JavaScript** rarely preserves package names and versions.
+- **No Java/JVM or .NET/C# collectors.** JAR manifests, Maven/Gradle metadata, NuGet packages,
+  `.deps.json`, and assembly metadata are not parsed. A versioned `name-1.2.3.jar` filename or a
+  printable string can still become a low-confidence heuristic lead, and a local hash index can
+  identify an exact file hash. PHP/Composer, Swift/CocoaPods, Dart, and Elixir are also not
+  collected.
 - **Renamed or vendored code** loses its provenance.
 - **Symlinks are not used for inference.** The target is read under its real path, so a version
   that exists only in a symlink's name is not reported. Symlinks that escape the scan root are
