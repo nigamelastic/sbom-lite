@@ -4,8 +4,8 @@ This page is the cold-start brief for a new contributor or agent. It records wha
 prove it, and what to pick up next, so no conversation history is required.
 
 **Last updated:** 2026-12-14 · **Latest release:** `v0.8.0` (commit `7e33bfd`, GitHub and PyPI)
-· **Unreleased on `main`:** T-29/T-30 field reports (docs only) and dependency pin updates.
-  **Next milestone:** M7 RFC review.
+· **Unreleased on `main`:** T-29/T-30 field reports (docs only), T-31 NDB reporting fix, and
+  dependency pin updates. **Next milestone:** M7 RFC review.
 
 ---
 
@@ -35,7 +35,7 @@ prove it, and what to pick up next, so no conversation history is required.
 | Tests | 359 passing in under three seconds; read-only, secret-hygiene, and artifact guards active |
 | CI | `main` green: lint, types, tests (3.12–3.14), read-only guarantee, dependency audit, dependency review, CodeQL, secret scan, package build |
 | Milestones | M0–M6 released; M7 to be defined by RFC, in [`ROADMAP.md`](../ROADMAP.md) |
-| Tasks | T-01–T-30 done in [`TASKS.md`](../TASKS.md) |
+| Tasks | T-01–T-31 done in [`TASKS.md`](../TASKS.md) |
 | Wiki | Synced from `docs/wiki/`; run `./tools/sync_wiki.sh` after editing those pages |
 
 **Field validation:** Gitea 28.4.0 and Miniflux 2.3.6 container images were scanned offline. The
@@ -141,7 +141,7 @@ released following [`docs/release-process.md`](release-process.md).
 2. **Decide the absolute-symlink policy.** Proposed ADR 0007 ([PR #75](https://github.com/nigamelastic/sbom-lite/pull/75))
    recommends keeping conservative host containment. It needs a maintainer decision; do not silently
    change containment.
-3. **Then pick from the remaining pilot gaps:** non-Go large binaries, BDB/NDB rpmdb, or the next
+3. **Then pick from the remaining pilot gaps:** non-Go large binaries, BDB/NDB decoding, or the next
    item accepted in the M7 RFC. Each needs its own bounded design.
 4. Keep `docs/handoff.md`, the wiki, `ROADMAP.md`, and `TASKS.md` in sync as part of each change.
 
@@ -198,7 +198,8 @@ not change the contract can still use normal task cards.
 - Go build info is linker-written and unsigned. Pre-1.18 pointer layouts, binaries whose section
   headers were removed, and modules replaced by a local directory are not covered.
 - The sqlite rpmdb is read immutable, so a non-empty `-wal` file is warned about and its recent
-  transactions may be missing. Berkeley DB and NDB rpmdb formats are not decoded.
+  transactions may be missing. Berkeley DB (`Packages`) and NDB (`Packages.db`) rpmdb formats are
+  not decoded; they are detected and reported as skipped.
 - RPM licence expressions longer than 256 characters are omitted with a warning because they do
   not fit the component field.
 - Nix store paths are names, not a database; outputs and unversioned paths are skipped.

@@ -49,8 +49,8 @@ vulnerability-free.
   product banner can be missed along with the false positives it avoids.
 - **Binary package databases.** The sqlite rpmdb (`var/lib/rpm/rpmdb.sqlite`, RPM 4.16+) is read
   read-only and immutable, with at most 64 KiB of each package header and 10,000 packages per scan.
-  Berkeley DB (`Packages`) and NDB (`Packages.db`) formats are not decoded; supply a text export
-  instead. A binary file is never misread as text.
+  Berkeley DB (`Packages`) and NDB (`Packages.db`) formats are not decoded; they are detected and
+  reported as skipped, so supply a text export instead. A binary file is never misread as text.
 - **Homebrew receipts are unsigned.** A readable `INSTALL_RECEIPT.json` gives confidence `0.9`,
   not `1.0`. A missing or malformed receipt falls back to the Cellar directory name at
   confidence `0.8` and is marked `inferred`.

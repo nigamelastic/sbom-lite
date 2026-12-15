@@ -602,3 +602,21 @@ All CLI commands, the pilot corpus, and precision/recall measurement are impleme
 - The report states that the tree is read as data on an x86_64 host.
 
 **Files:** `docs/pilot-rpm.md`, docs, wiki. **Estimate:** 1 h. **Depends on:** T-28, T-29.
+
+---
+
+## T-31 — Report NDB rpm databases honestly `[done]`
+
+**Steps**
+1. Detect `var/lib/rpm/Packages.db` and `/usr/lib/sysimage/rpm/Packages.db` (RPM NDB format)
+   when no sqlite or text rpmdb is readable, and emit a warning that the format is unsupported.
+2. Keep behavior unchanged for text exports, binary Berkeley DB (`Packages`), and sqlite rpmdb.
+3. Add synthetic tests for both NDB locations and a mixed tree with sqlite plus NDB.
+4. Update limitations, handoff, roadmap, changelog, and wiki.
+
+**Acceptance criteria**
+- An NDB-only tree returns no components and a warning naming the NDB database.
+- A sqlite rpmdb alongside an NDB file still reports sqlite packages with no unsupported warning.
+- Existing text-export and binary-database tests remain green.
+
+**Files:** `collectors/linux.py`, tests, docs. **Estimate:** 1 h. **Depends on:** T-04, T-28.
