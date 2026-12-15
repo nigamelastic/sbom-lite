@@ -26,6 +26,8 @@ next milestone is to be defined by RFC. See the
 
 ## Recent changes
 
+- **T-33 — large non-Go binary pilot.** starship 1.28.0 (11.6 MiB) is skipped cleanly with 0
+  components; no structured metadata section exists. See [Field pilots](Field-Pilots).
 - **T-32 — pinned GitHub Actions.** Every workflow action is pinned to a full commit SHA; Dependabot
   keeps pins and Python dependencies current.
 - **T-31 — NDB rpm detection.** NDB `Packages.db` trees now report an unsupported-format warning

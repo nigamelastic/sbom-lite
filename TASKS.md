@@ -640,3 +640,22 @@ All CLI commands, the pilot corpus, and precision/recall measurement are impleme
 - All required checks pass with the pinned SHAs.
 
 **Files:** `.github/workflows/*.yml`, docs. **Estimate:** 1 h. **Depends on:** T-01, T-26.
+
+---
+
+## T-33 — Field pilot: large non-Go binary `[done]`
+
+**Steps**
+1. Pick a public non-Go application release above the 8 MiB cap, pin the archive and binary by
+   SHA-256, and confirm it has no Go build info or package-metadata section.
+2. Scan the extracted binary offline; record components, skipped paths, completeness, timing,
+   determinism, and the skip reason.
+3. Record provenance, findings, and limitations in `docs/pilot-large-non-go.md`.
+4. Update README, handoff, roadmap, changelog, and wiki Field-Pilots.
+
+**Acceptance criteria**
+- The binary is reported as skipped for the read cap, with zero invented components.
+- The report distinguishes the measured gap from a regression and links it to M7 scope.
+- No code or contract changes are needed for the report.
+
+**Files:** `docs/pilot-large-non-go.md`, docs, wiki. **Estimate:** 1 h. **Depends on:** T-23, T-29.

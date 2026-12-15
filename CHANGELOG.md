@@ -25,6 +25,9 @@ All notable changes to this project are documented here. The format follows
   paths. See [`docs/pilot-go-small.md`](docs/pilot-go-small.md).
 - Expanded the Rocky Linux 9 RPM field pilot to arm64: 147/147 packages match `rpm -qa`, with 144
   licence expressions and deterministic scans; see [`docs/pilot-rpm.md`](docs/pilot-rpm.md).
+- A field report on a large non-Go binary: `starship` 1.28.0 (11.6 MiB) is skipped by the read cap
+  with zero invented components and no structured package metadata section; see
+  [`docs/pilot-large-non-go.md`](docs/pilot-large-non-go.md).
 
 ## [0.8.0] - 2026-12-14
 
