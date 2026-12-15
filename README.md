@@ -56,7 +56,7 @@ and emits standard [CycloneDX](https://cyclonedx.org/) and [SPDX](https://spdx.d
 | Output | CycloneDX 1.5 JSON, SPDX 2.3 JSON |
 | Confidence | Every component carries `confidence`, `method`, and an evidence pointer |
 | Review | `sbom-lite review` explains low-confidence guesses in plain language |
-| Repository hygiene | TruffleHog full-history scan, an offline pytest guard, and a package build job that inspects wheel/sdist contents; see [`docs/secret-hygiene.md`](docs/secret-hygiene.md) |
+| Repository hygiene | TruffleHog full-history scan, an offline pytest guard, a package build job that inspects wheel/sdist contents, and GitHub Actions pinned to commit SHAs; see [`docs/secret-hygiene.md`](docs/secret-hygiene.md) |
 | Change tracking | `sbom-lite diff` reports added, removed, and changed components |
 | Local index | Filename or manifest-driven `index build`, usable with `scan --index`; see [`docs/index.md`](docs/index.md) |
 | Evaluation | 20-app synthetic corpus plus Gitea/Miniflux, Debian amd64/arm64, Rocky Linux 9 amd64/arm64, small Go binary, and large non-Go binary field pilots; see [`docs/pilot.md`](docs/pilot.md), [`docs/pilot-field.md`](docs/pilot-field.md), [`docs/pilot-dpkg.md`](docs/pilot-dpkg.md), [`docs/pilot-rpm.md`](docs/pilot-rpm.md), [`docs/pilot-go-small.md`](docs/pilot-go-small.md), and [`docs/pilot-large-non-go.md`](docs/pilot-large-non-go.md) |
@@ -290,7 +290,7 @@ src/sbom_lite/
 ├── review.py           # plain-language review view
 ├── safety/             # read-only runtime guard
 ├── collectors/         # dpkg/rpm/apk, Homebrew/Nix, pip/npm/gem/cargo/go, container layers
-├── identifiers/        # hash matching, filename and binary-string heuristics
+├── identifiers/        # hash matching, ELF/Go build info, filename and binary-string heuristics
 ├── exporters/          # CycloneDX, SPDX, diff
 └── data/               # synthetic, versioned component index
 tests/                  # unit, fixture, guard, exporter, CLI and E2E tests

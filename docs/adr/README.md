@@ -12,6 +12,9 @@ are immutable once accepted; a later ADR may supersede an earlier one.
 | [0005](0005-synthetic-index-policy.md) | Keep the bundled index synthetic; use local indexes for real data | Accepted |
 | [0006](0006-targeted-metadata-reads.md) | Read bounded ELF metadata from files above the 8 MiB cap | Accepted |
 
+Proposed ADR 0007 (keep host containment for absolute symlinks) is open for review in PR #75 and
+will be added to this table when accepted.
+
 Template: copy the structure from any ADR below. Keep it to one page.
 
 - **Context** — the forces at play.
