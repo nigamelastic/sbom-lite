@@ -3,7 +3,7 @@
 - **Status:** draft
 - **Author(s):** sbom-lite contributors
 - **Created:** 2026-12-14
-- **Task:** T-31+ (once accepted)
+- **Task:** T-32+ (once accepted)
 
 ## Summary
 
