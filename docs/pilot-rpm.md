@@ -168,7 +168,7 @@ The artifact checksums are in the target table. Nothing in either rootfs is modi
   helper. That is representative for file parsing but is not a test on arm64 hardware.
 - `mode=ro&immutable=1` ignores WAL content. A non-empty `-wal` file produces a warning; live
   databases should be exported or quiesced before scanning.
-- Berkeley DB (`Packages`) and NDB (`Packages.db`) formats are not decoded; text exports remain
-  the fallback.
+- Berkeley DB (`Packages`) and NDB (`Packages.db`) formats are not decoded; they are reported as
+  skipped, and text exports remain the fallback.
 - The inferred layer is high-recall, low-precision; it is not inventory.
 - A scan of a public image is not a security assessment, and no vulnerability claims are made.

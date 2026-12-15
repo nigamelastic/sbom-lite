@@ -31,7 +31,8 @@ offline, the pytest secret guard scans every tracked file, and a package-build j
 wheel and sdist before they can be published. See
 [Secret hygiene](https://github.com/nigamelastic/sbom-lite/blob/main/docs/secret-hygiene.md).
 
-Package licences are reported only when the database carries them. RPM headers provide a `LICENSE`
+Berkeley DB (`Packages`) and NDB (`Packages.db`) rpmdb formats are detected and reported as skipped;
+they are never decoded. Package licences are reported only when the database carries them. RPM headers provide a `LICENSE`
 tag; expressions longer than the 256-character component field are omitted with a warning. Debian
 copyright files are not parsed. A missing licence means "not found", not "no licence".
 

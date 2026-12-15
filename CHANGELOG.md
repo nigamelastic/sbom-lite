@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- NDB rpm databases (`var/lib/rpm/Packages.db` and `/usr/lib/sysimage/rpm/Packages.db`) are now
+  detected and reported as unsupported instead of being silently ignored. A sqlite rpmdb in the
+  same tree still takes precedence without an unsupported-format warning.
+
 ### Added
 
 - A field pilot on a real Go binary under the 8 MiB cap: `fzf` 0.76.0 reports 9 `golang` components
