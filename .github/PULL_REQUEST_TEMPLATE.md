@@ -14,6 +14,8 @@ What changed, in one or two sentences:
 
 ## Definition of done
 
+- [ ] This pull request is ready for maintainer review; the author will **not** approve or merge it.
+
 - [ ] One task claimed and its status moved to `[review]` in `TASKS.md`.
 - [ ] Tests added or updated, including a synthetic fixture where relevant.
 - [ ] `ruff check src tests` passes.

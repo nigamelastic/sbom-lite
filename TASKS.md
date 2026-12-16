@@ -2,9 +2,9 @@
 
 Claim one card. **Read-only guarantee applies to every task.** Status: `[planned]` → `[in progress]` → `[review]` → `[done]`.
 
-**Current queue:** T-01–T-34 are `[done]`; there is no active implementation card. M7 draft
-RFC 0001 (PR #71) and proposed ADR 0007 (PR #75) are open for review; do not add M7 cards until
-the RFC is accepted. See [`docs/handoff.md`](docs/handoff.md) section 4.
+**Current queue:** T-01–T-34 are `[done]`; T-35 is `[review]`. M7 draft RFC 0001 (PR #71) and
+proposed ADR 0007 (PR #75) are open for review; do not add M7 cards until the RFC is accepted.
+Every PR needs maintainer approval. See [`docs/handoff.md`](docs/handoff.md) section 4.
 
 ---
 
@@ -680,3 +680,26 @@ All CLI commands, the pilot corpus, and precision/recall measurement are impleme
 - The report states that no Java/JVM or .NET/C# collector exists yet.
 
 **Files:** `docs/pilot-java-dotnet.md`, docs, wiki. **Estimate:** 1 h. **Depends on:** T-22, T-06.
+
+---
+
+## T-35 — Enforce maintainer review and fix citation version `[review]`
+
+**Steps**
+1. Require a maintainer approval and code-owner review on `main`; keep required checks green and
+   block self-merge/self-approval.
+2. Update contribution, governance, branching/release, and agent instructions so every PR, RFC,
+   ADR, and release explicitly goes through the maintainer (`@nigamelastic`).
+3. Fix `CITATION.cff` version/date drift (was 0.6.0) and add a test that `pyproject.toml`,
+   `sbom_lite.__version__`, and `CITATION.cff` agree, including the changelog release date.
+4. Update the PR template, README maintenance notes, and handoff with the required-review rule.
+
+**Acceptance criteria**
+- The `main` ruleset requires at least one approving review, code-owner review, stale-review
+  dismissal, and resolved conversations.
+- `CITATION.cff` reports 0.8.0 and 2026-12-14, matching the package and changelog.
+- A version-consistency test fails if any of the three metadata sources drifts.
+- Process docs state that authors (including AI agents) never merge or approve their own changes.
+
+**Files:** `CITATION.cff`, `.github/`, `AGENTS.md`, `CONTRIBUTING.md`, `GOVERNANCE.md`, docs, tests.
+**Estimate:** 1 h. **Depends on:** T-01, T-17.

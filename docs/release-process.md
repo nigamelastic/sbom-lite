@@ -16,11 +16,14 @@ PyPI with trusted publishing.
 ## Release pull request
 
 1. Create `release/vX.Y.Z` from an up-to-date `main`.
-2. Bump the version and changelog, then open `release: vX.Y.Z` against `main`.
+2. Bump the version in `pyproject.toml`, `src/sbom_lite/__init__.py`, and `CITATION.cff`, update
+   `CHANGELOG.md`, then open `release: vX.Y.Z` against `main`.
 3. Confirm required CI checks are green:
    `pr-title`, the Python 3.12–3.14 matrix, `read-only guarantee`, `dependency audit`,
    `dependency-review`, `CodeQL`, `secret scan`, and `package build`.
-4. Squash-merge.
+4. The maintainer reviews and approves the release pull request, then squash-merges it. The
+   release author never self-approves or self-merges; the maintainer tags and approves the `pypi`
+   deployment.
 5. Merge any follow-up documentation fix through a normal pull request; never push to `main`.
 
 ## Tag and build
