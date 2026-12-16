@@ -42,7 +42,7 @@ vulnerability-free.
   `.deps.json`, and assembly metadata are not parsed. A versioned `name-1.2.3.jar` filename or a
   printable string can still become a low-confidence heuristic lead, and a local hash index can
   identify an exact file hash. PHP/Composer, Swift/CocoaPods, Dart, and Elixir are also not
-  collected.
+  collected. See [`pilot-java-dotnet.md`](pilot-java-dotnet.md) for the measured behavior.
 - **Renamed or vendored code** loses its provenance.
 - **Symlinks are not used for inference.** The target is read under its real path, so a version
   that exists only in a symlink's name is not reported. Symlinks that escape the scan root are

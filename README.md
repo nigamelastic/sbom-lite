@@ -59,7 +59,7 @@ and emits standard [CycloneDX](https://cyclonedx.org/) and [SPDX](https://spdx.d
 | Repository hygiene | TruffleHog full-history scan, an offline pytest guard, a package build job that inspects wheel/sdist contents, and GitHub Actions pinned to commit SHAs; see [`docs/secret-hygiene.md`](docs/secret-hygiene.md) |
 | Change tracking | `sbom-lite diff` reports added, removed, and changed components |
 | Local index | Filename or manifest-driven `index build`, usable with `scan --index`; see [`docs/index.md`](docs/index.md) |
-| Evaluation | 20-app synthetic corpus plus Gitea/Miniflux, Debian amd64/arm64, Rocky Linux 9 amd64/arm64, small Go binary, and large non-Go binary field pilots; see [`docs/pilot.md`](docs/pilot.md), [`docs/pilot-field.md`](docs/pilot-field.md), [`docs/pilot-dpkg.md`](docs/pilot-dpkg.md), [`docs/pilot-rpm.md`](docs/pilot-rpm.md), [`docs/pilot-go-small.md`](docs/pilot-go-small.md), and [`docs/pilot-large-non-go.md`](docs/pilot-large-non-go.md) |
+| Evaluation | 20-app synthetic corpus plus Gitea/Miniflux, Debian amd64/arm64, Rocky Linux 9 amd64/arm64, Go, non-Go, and Java/.NET artifact field pilots; see [`docs/pilot.md`](docs/pilot.md), [`docs/pilot-field.md`](docs/pilot-field.md), [`docs/pilot-dpkg.md`](docs/pilot-dpkg.md), [`docs/pilot-rpm.md`](docs/pilot-rpm.md), [`docs/pilot-go-small.md`](docs/pilot-go-small.md), [`docs/pilot-large-non-go.md`](docs/pilot-large-non-go.md), and [`docs/pilot-java-dotnet.md`](docs/pilot-java-dotnet.md) |
 | Reproducibility | `--no-timestamps` produces byte-identical output for the same tree |
 
 ### Design principles
@@ -81,7 +81,8 @@ and emits standard [CycloneDX](https://cyclonedx.org/) and [SPDX](https://spdx.d
 - **No Java/JVM collector** (JAR manifests, Maven/Gradle, `pom.properties`) and **no .NET/C#
   collector** (NuGet, `.deps.json`, assembly metadata). A versioned `name-1.2.3.jar` filename or
   printable string can still become a low-confidence heuristic lead, and a local hash index can
-  identify an exact file hash, but there is no package-level parsing for these ecosystems.
+  identify an exact file hash, but there is no package-level parsing for these ecosystems. See
+  [`docs/pilot-java-dotnet.md`](docs/pilot-java-dotnet.md) for the measured behavior.
 - No PHP/Composer, Swift/CocoaPods, Dart, or Elixir collectors.
 - No language lockfiles beyond `Cargo.lock` and `go.mod` (no `requirements.txt`, `poetry.lock`,
   `package-lock.json`, `yarn.lock`, `Gemfile.lock`, `Cargo.toml`, or `go.sum` parsing).
