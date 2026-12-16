@@ -117,7 +117,11 @@ def test_collector_never_writes(assert_read_only, fixture_root):
 
 Reviewers look for: correctness, read-only safety, honest confidence, deterministic output,
 synthetic fixtures, tests, and documentation for user-visible changes. Expect at least one
-review round; a maintainer merges when the definition of done in `AGENTS.md` §6 is met.
+review round; a maintainer approves and merges when the definition of done in `AGENTS.md` §6 is
+met. Authors never approve or merge their own pull requests, including docs and CI changes.
+
+Release pull requests and the `pypi` environment require explicit maintainer approval. RFCs and
+ADRs require a maintainer decision before implementation.
 
 ---
 

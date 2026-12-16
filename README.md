@@ -320,7 +320,8 @@ hashes, or proprietary binaries belong in this repository.
 
 Read [`AGENTS.md`](AGENTS.md), [`docs/handoff.md`](docs/handoff.md), and
 [`CONTRIBUTING.md`](CONTRIBUTING.md), then claim one task from [`TASKS.md`](TASKS.md).
-The read-only guarantee is not negotiable.
+The read-only guarantee is not negotiable, and every pull request, RFC, ADR, and release requires
+review and approval from the maintainer (`@nigamelastic`). Authors never merge their own changes.
 
 - [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) — how we treat each other
 - [`SECURITY.md`](SECURITY.md) — private vulnerability reporting, never a public issue

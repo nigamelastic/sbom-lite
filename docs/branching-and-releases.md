@@ -43,21 +43,27 @@ Rules:
    - `read-only guarantee`
    - `dependency audit`
    - `dependency-review` — no high-severity dependency change.
-7. A maintainer reviews. Address feedback with new commits; do not rewrite reviewed history.
-8. Squash-merge. The squash subject follows `T-05: add pip collector`.
-9. Move the task to `[done]` once it is on `main` and no follow-up is required.
-
-CodeQL runs on every pull request as an additional signal. It is not a required gate yet, because
-its check name can change between CodeQL releases.
+   - `secret scan`
+   - `package build`
+   - `CodeQL`
+7. A maintainer (`@nigamelastic`, the code owner for `*` in `.github/CODEOWNERS`) reviews and
+   **approves** the pull request. Address feedback with new commits; do not rewrite reviewed
+   history. Approvals are dismissed when new commits are pushed.
+8. **Only the maintainer merges.** Authors and AI agents never approve or merge their own pull
+   requests, including docs, dependency, and CI changes.
+9. Squash-merge. The squash subject follows `T-05: add pip collector`.
+10. Move the task to `[done]` once it is on `main` and no follow-up is required.
 
 ## Releases
 
 `main` is always release-ready. A release is a version-bump pull request followed by a tag:
 
-1. Bump the version in `pyproject.toml`, `src/sbom_lite/__init__.py`, and `CITATION.cff`.
+1. Bump the version in `pyproject.toml`, `src/sbom_lite/__init__.py`, and `CITATION.cff`; the
+   version-consistency test enforces this.
 2. Update `CHANGELOG.md`.
 3. Open `release: vX.Y.Z` against `main` (title type `release:`).
-4. Merge after CI. Tag `vX.Y.Z` from `main`.
+4. The maintainer reviews, approves, and merges after CI. The maintainer tags `vX.Y.Z` from
+   `main` and approves the protected `pypi` deployment.
 5. The release workflow builds the artefacts, checks that the tag matches the package version,
    smoke-tests the wheel, and creates the GitHub Release.
 
@@ -80,7 +86,9 @@ The project follows [Semantic Versioning](https://semver.org/):
 
 ## Enforcement
 
-The `main` branch ruleset requires a pull request, the checks above, and blocks force pushes and
-branch deletion. PR titles are validated by `.github/workflows/pr-title.yml`; dependency changes by
-`.github/workflows/dependency-review.yml`. Rules are recorded in GitHub so they cannot be
-forgotten, and here so contributors can predict them.
+The `main` branch ruleset requires a pull request, **at least one approving review**, code-owner
+review, resolved conversations, stale-approval dismissal, the checks above, and blocks force
+pushes and branch deletion. `@nigamelastic` is the code owner for every path in
+`.github/CODEOWNERS`. PR titles are validated by `.github/workflows/pr-title.yml`; dependency
+changes by `.github/workflows/dependency-review.yml`. Rules are recorded in GitHub so they cannot
+be forgotten, and here so contributors can predict them.

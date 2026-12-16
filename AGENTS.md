@@ -67,7 +67,11 @@ sbom-lite --help
 3. Branch `task/T-0X-short-name` from `main`, touch only listed files.
 4. Build synthetic fixtures before collectors where possible.
 5. Run all checks; update status to `[review]`; open a pull request into `main`.
-6. After the change is merged, set the card to `[done]` and record it in `docs/handoff.md`.
+6. **Do not merge or approve your own pull request.** A maintainer (`@nigamelastic`) must review,
+   approve, and merge every change, including docs, CI, dependency updates, RFCs, ADRs, and
+   releases. If feedback arrives, address it with new commits and wait for re-approval.
+7. After the maintainer merges the change, set the card to `[done]` and record it in
+   `docs/handoff.md`.
 
 **Commit style:** `T-05: add dpkg collector` — task ID prefix, under 72 chars.
 
@@ -82,6 +86,8 @@ sbom-lite --help
 5. **No network by default.** Optional enrichment is `--allow-network` only, documented, and never includes hostnames from the target in a request unless the user opts in explicitly.
 6. **Deterministic output.** Same input tree → byte-identical SBOM (timestamps excepted, and those must be optional).
 7. **No exploit content.** No payloads, no proof-of-concept code.
+8. **Maintainer approval.** Every pull request, RFC, ADR, and release requires an explicit
+   maintainer decision. Authors never approve or merge their own changes.
 
 ---
 
@@ -135,10 +141,12 @@ sbom-lite --help
 | T-32 | Pin GitHub Actions to commit SHAs | `.github/workflows/*.yml`, docs |
 | T-33 | Field pilot: large non-Go binary | `docs/pilot-large-non-go.md`, docs, wiki |
 | T-34 | Field pilot: Java JAR and .NET package | `docs/pilot-java-dotnet.md`, docs, wiki |
+| T-35 | Enforce maintainer review and fix citation version | `CITATION.cff`, `.github/`, process docs, tests |
 
-**Current queue:** T-01–T-34 are done. There is no active implementation card. M7 draft RFC 0001
-(PR #71) and proposed ADR 0007 (PR #75) are open for review; do not add M7 implementation cards
-until the RFC is accepted. See [`docs/handoff.md`](docs/handoff.md) section 4.
+**Current queue:** T-01–T-34 are done. T-35 (maintainer-review enforcement and citation fix) is
+open for maintainer review. M7 draft RFC 0001 (PR #71) and proposed ADR 0007 (PR #75) are open
+for review; do not add M7 implementation cards until the RFC is accepted. Maintainer approval is
+required on every PR. See [`docs/handoff.md`](docs/handoff.md) section 4.
 
 ---
 

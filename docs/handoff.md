@@ -20,8 +20,9 @@ prove it, and what to pick up next, so no conversation history is required.
 4. For field evidence, use [`pilot-field.md`](pilot-field.md), [`pilot-dpkg.md`](pilot-dpkg.md),
    [`pilot-rpm.md`](pilot-rpm.md), and [`pilot-go-small.md`](pilot-go-small.md), or the wiki
    [Field pilots](https://github.com/nigamelastic/sbom-lite/wiki/Field-Pilots) page.
-5. Releases require explicit human approval of the `pypi` environment. Do not tag or publish
-   without it.
+5. **Maintainer review is mandatory.** The `main` ruleset requires an approving code-owner
+   review from `@nigamelastic`. Never approve or merge your own PR, RFC, ADR, or release; wait
+   for the maintainer. Releases require explicit approval of the `pypi` environment.
 
 ---
 
@@ -32,10 +33,10 @@ prove it, and what to pick up next, so no conversation history is required.
 | Version | `0.8.0` in `pyproject.toml` and `src/sbom_lite/__init__.py` |
 | Release | [v0.8.0](https://github.com/nigamelastic/sbom-lite/releases/tag/v0.8.0) (commit `7e33bfd`), published to [PyPI](https://pypi.org/project/sbom-lite/0.8.0/) via trusted publishing |
 | Branch | `main` only; no feature branches; design PRs #71 (M7 RFC) and #75 (ADR 0007) open; no open issues |
-| Tests | 359 passing in under three seconds; read-only, secret-hygiene, and artifact guards active |
-| CI | `main` green: lint, types, tests (3.12–3.14), read-only guarantee, dependency audit, dependency review, CodeQL, secret scan, package build |
+| Tests | 364 passing in under three seconds; read-only, secret-hygiene, artifact, and version guards active |
+| CI | `main` green: lint, types, tests (3.12–3.14), read-only guarantee, dependency audit, dependency review, CodeQL, secret scan, package build; merge requires a code-owner approval |
 | Milestones | M0–M6 released; M7 to be defined by RFC, in [`ROADMAP.md`](../ROADMAP.md) |
-| Tasks | T-01–T-34 done in [`TASKS.md`](../TASKS.md) |
+| Tasks | T-01–T-34 done, T-35 in review, in [`TASKS.md`](../TASKS.md) |
 | Wiki | Synced from `docs/wiki/`; run `./tools/sync_wiki.sh` after editing those pages |
 
 **Field validation:** Gitea 28.4.0 and Miniflux 2.3.6 container images were scanned offline. The
@@ -69,7 +70,7 @@ pip install -e ".[dev]"
 ruff check src tests && ruff format --check src tests
 mypy --strict src
 bandit -c pyproject.toml -r src
-pytest -q                       # 359 passed
+pytest -q                       # 364 passed
 
 # Published artefact, in a separate venv so the editable install is not replaced:
 python -m venv /tmp/sbom-lite-pypi && /tmp/sbom-lite-pypi/bin/pip install sbom-lite==0.8.0
@@ -136,9 +137,9 @@ Full detail: [`TASKS.md`](../TASKS.md), [`CHANGELOG.md`](../CHANGELOG.md), [`ARC
 
 ## 4. Release and next steps
 
-Every M0–M6 card plus the field-driven **T-22** through **T-33** are `[done]`. **`v0.8.0`** is
-released following [`docs/release-process.md`](release-process.md); T-29–T-33 are on `main` and
-unreleased.
+Every M0–M6 card plus the field-driven **T-22** through **T-34** are `[done]`. **`v0.8.0`** is
+released following [`docs/release-process.md`](release-process.md); T-29–T-34 are on `main` and
+unreleased. T-35 (maintainer-review enforcement and citation fix) is in review.
 
 **Next queue, in order:**
 

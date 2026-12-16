@@ -12,9 +12,10 @@ See `CONTRIBUTING.md`.
 apply the read-only and honest-confidence rules. Reviewers can approve pull requests but do not
 merge them.
 
-**Maintainers** merge pull requests, manage releases, handle private security reports, and guard
-the scope. The current maintainers are recorded in `MAINTAINERS.md` (kept out of the task list so
-it can be updated without a code review).
+**Maintainers** review and approve pull requests, merge them, manage releases, handle private
+security reports, and guard the scope. Authors (including AI agents) never approve or merge their
+own pull requests. The current maintainers are recorded in `MAINTAINERS.md` (kept out of the task
+list so it can be updated without a code review).
 
 ## How decisions are made
 
@@ -24,6 +25,8 @@ it can be updated without a code review).
 - **Everything else** is decided by lazy consensus in the relevant issue or pull request. If
   consensus does not form, the maintainer who owns the area decides and explains why.
 - **Rejected work** gets a reason, not silence.
+- **Merge approval.** Every pull request needs an approving review from a maintainer who owns the
+  changed files (`CODEOWNERS`). The `main` ruleset enforces this and dismisses stale approvals.
 
 ## Becoming a maintainer
 

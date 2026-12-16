@@ -12,8 +12,8 @@ authors:
 license: Apache-2.0
 repository-code: "https://github.com/nigamelastic/sbom-lite"
 url: "https://github.com/nigamelastic/sbom-lite"
-version: 0.6.0
-date-released: "2026-12-13"
+version: 0.8.0
+date-released: "2026-12-14"
 keywords:
   - sbom
   - cyclonedx
