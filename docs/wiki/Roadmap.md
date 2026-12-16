@@ -14,6 +14,7 @@
 | Post-M6 fix | T-31 detect and report NDB rpm databases | Done on `main`, unreleased |
 | Post-M6 security | T-32 pin GitHub Actions to full commit SHAs | Done on `main`, unreleased |
 | Post-M6 field report | T-33 large non-Go binary (starship 1.28.0) | Done on `main`, unreleased |
+| Post-M6 field report | T-34 Java JAR and .NET NuGet package behavior | Done on `main`, unreleased |
 
 No milestone is marked done until every card in it reaches `[done]` in `TASKS.md`.
 
@@ -25,6 +26,7 @@ accepted. Other candidate gaps remain:
   host containment; decision pending.
 - Non-Go large binaries: targeted, bounded metadata readers, not a larger blanket read cap.
 - RPM coverage: Berkeley DB/NDB databases (the arm64 target is covered by T-30).
+- Java/JVM and .NET/C# coverage: T-34 measures the gap; archive metadata reading needs an RFC.
 - Format direction: CycloneDX 1.6 / SPDX 3.0, as a separate product decision.
 
 Until an RFC is accepted, `main` stays on post-M6 hardening and small fixes.

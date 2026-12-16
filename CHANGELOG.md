@@ -28,6 +28,9 @@ All notable changes to this project are documented here. The format follows
 - A field report on a large non-Go binary: `starship` 1.28.0 (11.6 MiB) is skipped by the read cap
   with zero invented components and no structured package metadata section; see
   [`docs/pilot-large-non-go.md`](docs/pilot-large-non-go.md).
+- A Java and .NET field pilot: Apache Commons Lang 3.14.0 JAR yields only a 0.5 filename lead
+  (its Maven metadata is ignored); Newtonsoft.Json 13.0.3 yields zero components and no false
+  positives. See [`docs/pilot-java-dotnet.md`](docs/pilot-java-dotnet.md).
 
 ## [0.8.0] - 2026-12-14
 

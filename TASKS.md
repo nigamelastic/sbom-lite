@@ -2,7 +2,7 @@
 
 Claim one card. **Read-only guarantee applies to every task.** Status: `[planned]` → `[in progress]` → `[review]` → `[done]`.
 
-**Current queue:** T-01–T-33 are `[done]`; there is no active implementation card. M7 draft
+**Current queue:** T-01–T-34 are `[done]`; there is no active implementation card. M7 draft
 RFC 0001 (PR #71) and proposed ADR 0007 (PR #75) are open for review; do not add M7 cards until
 the RFC is accepted. See [`docs/handoff.md`](docs/handoff.md) section 4.
 
@@ -659,3 +659,24 @@ All CLI commands, the pilot corpus, and precision/recall measurement are impleme
 - No code or contract changes are needed for the report.
 
 **Files:** `docs/pilot-large-non-go.md`, docs, wiki. **Estimate:** 1 h. **Depends on:** T-23, T-29.
+
+---
+
+## T-34 — Field pilot: Java JAR and .NET package `[done]`
+
+**Steps**
+1. Pin one public Java JAR and one public NuGet package by SHA-256 and record the embedded
+   Maven/manifest and `.nuspec` metadata.
+2. Scan both extracted trees offline and record components, confidence, skipped paths,
+   completeness, timing, and determinism.
+3. Document what is currently recognized (heuristic filename lead for Java; nothing for .NET),
+   what metadata is ignored, and the bounded archive-reading requirements for a future collector.
+4. Update README, limitations, handoff, roadmap, changelog, and wiki Field-Pilots.
+
+**Acceptance criteria**
+- Java scan produces only the versioned-filename heuristic lead at 0.5.
+- .NET scan produces zero components with no false positives and reports complete.
+- No JAR/NuGet archive is extracted to disk by the scanner; both scans are deterministic.
+- The report states that no Java/JVM or .NET/C# collector exists yet.
+
+**Files:** `docs/pilot-java-dotnet.md`, docs, wiki. **Estimate:** 1 h. **Depends on:** T-22, T-06.

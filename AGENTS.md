@@ -134,8 +134,9 @@ sbom-lite --help
 | T-31 | Report NDB rpm databases honestly | `collectors/linux.py`, tests, docs |
 | T-32 | Pin GitHub Actions to commit SHAs | `.github/workflows/*.yml`, docs |
 | T-33 | Field pilot: large non-Go binary | `docs/pilot-large-non-go.md`, docs, wiki |
+| T-34 | Field pilot: Java JAR and .NET package | `docs/pilot-java-dotnet.md`, docs, wiki |
 
-**Current queue:** T-01–T-33 are done. There is no active implementation card. M7 draft RFC 0001
+**Current queue:** T-01–T-34 are done. There is no active implementation card. M7 draft RFC 0001
 (PR #71) and proposed ADR 0007 (PR #75) are open for review; do not add M7 implementation cards
 until the RFC is accepted. See [`docs/handoff.md`](docs/handoff.md) section 4.
 

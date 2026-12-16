@@ -15,6 +15,8 @@ source code, build file, or existing SBOM. Every scan is offline, read-only, and
 | Rocky arm64 | Linux 9 container base | 147/147 rpm | 482 | 334 | 5.36 s | [pilot-rpm.md](https://github.com/nigamelastic/sbom-lite/blob/main/docs/pilot-rpm.md) |
 | Go binary | fzf 0.76.0 (5.4 MiB) | 9/9 Go identities | 9 | 9 | 0.28 s | [pilot-go-small.md](https://github.com/nigamelastic/sbom-lite/blob/main/docs/pilot-go-small.md) |
 | Large non-Go | starship 1.28.0 (11.6 MiB) | skipped by read cap | 0 | 0 | 0.20 s | [pilot-large-non-go.md](https://github.com/nigamelastic/sbom-lite/blob/main/docs/pilot-large-non-go.md) |
+| Java JAR | commons-lang3 3.14.0 | heuristic filename lead | 1 | 1 | 0.21 s | [pilot-java-dotnet.md](https://github.com/nigamelastic/sbom-lite/blob/main/docs/pilot-java-dotnet.md) |
+| .NET package | Newtonsoft.Json 13.0.3 | no parser; 0 components | 0 | 0 | 0.47 s | [pilot-java-dotnet.md](https://github.com/nigamelastic/sbom-lite/blob/main/docs/pilot-java-dotnet.md) |
 
 “Inferred” counts every `method="inferred"` component, including Go build-info modules at `0.8`.
 “Components” includes confirmed and inferred identities. The package-inventory column compares
@@ -72,6 +74,16 @@ signature verification.
 - Confirms the non-Go large-binary gap is honest and needs a format-specific M7 design, not a
   larger blanket read cap.
 
+## Java JAR and .NET package
+
+- Apache Commons Lang 3.14.0 JAR: one `commons-lang3 3.14.0` generic inferred lead at 0.5 from its
+  versioned filename. The embedded `pom.properties` (`groupId`, `artifactId`, `version`) and
+  manifest are not read. The same JAR renamed without a version yields zero components.
+- Newtonsoft.Json 13.0.3 NuGet package tree: zero components, zero skipped, complete. The `.nuspec`
+  (id/version/MIT/dependencies) and DLL files are ignored; no false positives.
+- Future archive support needs a bounded ZIP reader (central directory + tiny metadata allowlist),
+  no extraction to disk, and it is a new collector family requiring an RFC.
+
 ## What the pilots establish
 
 1. **The package databases are read exactly** on APK, dpkg, and RPM, including multi-architecture
@@ -89,8 +101,8 @@ signature verification.
   that packages are trustworthy or correctly signed.
 - Images are public container bases, not running systems. Post-build changes are outside the
   measurement.
-- Alpine, Debian, Rocky amd64/arm64, and one small Go binary are covered; other distributions and
-  other Go build modes remain unmeasured.
+- Alpine, Debian, Rocky amd64/arm64, one small Go binary, and one Java/.NET sample are covered;
+  other distributions, other Go build modes, and other Java/.NET layouts remain unmeasured.
 - Absolute symlinks inside a scanned rootfs are still treated as host escapes; their targets are
   walked, but the link name is not used as evidence.
 - Non-Go large binaries remain skipped, and the RPM Berkeley DB/NDB formats are not decoded.

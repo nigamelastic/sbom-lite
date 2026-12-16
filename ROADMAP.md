@@ -13,11 +13,11 @@ The read-only guarantee is a gate for **every** milestone.
 | M4 Exporters & diff | Done — CycloneDX 1.5, SPDX 2.3, and diff released |
 | M5 CLI & pilot | Done — CLI, pilot corpus, release workflow, and v0.4.0 |
 | M6 Coverage & assurance | Done — released in v0.5.0 |
-| Post-M6 field hardening | Done — T-22 (v0.6.0), T-23 (v0.7.0), T-24/T-25/T-26 (v0.7.1), T-27 artifact checks and T-28 sqlite rpmdb (v0.8.0); T-29/T-30/T-33 field reports, T-31 NDB reporting and T-32 action pinning (unreleased) |
+| Post-M6 field hardening | Done — T-22 (v0.6.0), T-23 (v0.7.0), T-24/T-25/T-26 (v0.7.1), T-27 artifact checks and T-28 sqlite rpmdb (v0.8.0); T-29/T-30/T-33/T-34 field reports, T-31 NDB reporting and T-32 action pinning (unreleased) |
 
 No milestone is marked done until every card in it reaches `[done]` in `TASKS.md`.
 
-**Latest release:** `v0.8.0` (GitHub and PyPI). **Unreleased on `main`:** T-29/T-30/T-33 field reports, T-31 NDB reporting and T-32 action pinning.
+**Latest release:** `v0.8.0` (GitHub and PyPI). **Unreleased on `main`:** T-29/T-30/T-33/T-34 field reports, T-31 NDB reporting and T-32 action pinning.
 **Next milestone:** M7, RFC 0001 under review.
 **Field validation:** Gitea 28.4.0 and Miniflux 2.3.6 images scanned; package-database inventory
 exact. The generated audit in [`docs/pilot-field.md`](docs/pilot-field.md) drove T-22, which reduced
@@ -130,6 +130,8 @@ Candidate scope from the field pilots, to be narrowed by the RFC:
 - **RPM coverage.** Berkeley DB/NDB databases (the arm64 target is now covered by T-30).
 - **Relationships and licences.** Dependency edges for CycloneDX/SPDX, and Debian copyright parsing
   with a clear SPDX-expression policy.
+- **Java/JVM and .NET/C# coverage.** T-34 measures the current gap; a bounded archive-metadata
+  reader would be a new collector family and needs an RFC.
 - **Format direction.** CycloneDX 1.6 / SPDX 3.0 are product decisions and need their own RFC.
 
 **Exit gate (to be finalized by the accepted RFC):** read-only, bounded, no network by default,
