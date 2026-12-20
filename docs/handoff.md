@@ -3,8 +3,9 @@
 This page is the cold-start brief for a new contributor or agent. It records what is done, how to
 prove it, and what to pick up next, so no conversation history is required.
 
-**Last updated:** 2026-12-14 · **Latest release:** `v0.8.0` (commit `7e33bfd`, GitHub and PyPI)
-· **Unreleased on `main`:** nothing. **Next milestone:** M7, to be defined by RFC.
+**Last updated:** 2026-12-16 · **Latest release:** `v0.8.0` (commit `7e33bfd`, GitHub and PyPI)
+· **Unreleased on `main`:** T-29/T-30/T-33/T-34 field reports, T-31 NDB reporting fix, and T-32
+  action pinning. **Next milestone:** M7 RFC review.
 
 ---
 
@@ -13,10 +14,11 @@ prove it, and what to pick up next, so no conversation history is required.
 1. Read [`AGENTS.md`](../AGENTS.md) for the non-negotiable rules, then this page for state, then
    [`ROADMAP.md`](../ROADMAP.md) for where M7 is going.
 2. Run the baseline in section 2. Do not start from a red `main`.
-3. **There is no active task.** The next step is to write the M7 RFC in `docs/rfcs/`; do not add
-   M7 implementation cards until that RFC is accepted. The proposed queue is in section 4.
+3. **There is no active implementation task.** The M7 draft RFC is open in PR #71 for the 14-day
+   review, and proposed ADR 0007 (absolute symlinks) is in PR #75. Do not add M7 implementation
+   cards until the RFC is accepted. The next queue is in section 4.
 4. For field evidence, use [`pilot-field.md`](pilot-field.md), [`pilot-dpkg.md`](pilot-dpkg.md),
-   and [`pilot-rpm.md`](pilot-rpm.md), or the wiki
+   [`pilot-rpm.md`](pilot-rpm.md), and [`pilot-go-small.md`](pilot-go-small.md), or the wiki
    [Field pilots](https://github.com/nigamelastic/sbom-lite/wiki/Field-Pilots) page.
 5. Releases require explicit human approval of the `pypi` environment. Do not tag or publish
    without it.
@@ -29,11 +31,11 @@ prove it, and what to pick up next, so no conversation history is required.
 |---|---|
 | Version | `0.8.0` in `pyproject.toml` and `src/sbom_lite/__init__.py` |
 | Release | [v0.8.0](https://github.com/nigamelastic/sbom-lite/releases/tag/v0.8.0) (commit `7e33bfd`), published to [PyPI](https://pypi.org/project/sbom-lite/0.8.0/) via trusted publishing |
-| Branch | `main` only; no feature branches, no open pull requests, no open issues |
+| Branch | `main` only; no feature branches; design PRs #71 (M7 RFC) and #75 (ADR 0007) open; no open issues |
 | Tests | 359 passing in under three seconds; read-only, secret-hygiene, and artifact guards active |
 | CI | `main` green: lint, types, tests (3.12–3.14), read-only guarantee, dependency audit, dependency review, CodeQL, secret scan, package build |
 | Milestones | M0–M6 released; M7 to be defined by RFC, in [`ROADMAP.md`](../ROADMAP.md) |
-| Tasks | T-01–T-28 done in [`TASKS.md`](../TASKS.md) |
+| Tasks | T-01–T-34 done in [`TASKS.md`](../TASKS.md) |
 | Wiki | Synced from `docs/wiki/`; run `./tools/sync_wiki.sh` after editing those pages |
 
 **Field validation:** Gitea 28.4.0 and Miniflux 2.3.6 container images were scanned offline. The
@@ -45,8 +47,14 @@ main module and standard library, matching `go version -m` exactly. Resulting to
 status now reports the 121 and 120 unique skipped paths instead of walk events. The entry-by-entry
 audit is in [`pilot-field.md`](pilot-field.md). The Debian 12.15 amd64 and arm64 pilot reports
 88/88 dpkg packages on both, with deterministic scans; see [`pilot-dpkg.md`](pilot-dpkg.md). The
-Rocky Linux 9 pilot reads the sqlite rpmdb and reports 147/147 packages matching `rpm -qa`, with
-144 licence expressions; see [`pilot-rpm.md`](pilot-rpm.md).
+Rocky Linux 9 pilot reads the sqlite rpmdb on amd64 and arm64 and reports 147/147 packages
+matching `rpm -qa` on both, with 144 licence expressions each; see [`pilot-rpm.md`](pilot-rpm.md). The fzf 0.76.0 pilot covers the
+small-file Go path: 9 components matching `go version -m`, no skipped paths; see
+[`pilot-go-small.md`](pilot-go-small.md). The starship 1.28.0 pilot measures the remaining large
+non-Go gap: an 11.6 MiB Rust binary is skipped with no structured metadata section; see
+[`pilot-large-non-go.md`](pilot-large-non-go.md). The Java/.NET pilot shows a versioned JAR gets
+only a 0.5 filename lead and a NuGet package tree yields zero components; see
+[`pilot-java-dotnet.md`](pilot-java-dotnet.md).
 
 ---
 
@@ -108,15 +116,19 @@ Expected: every command exits `0`, the SBOM contains `sbom-lite:scan:complete=tr
   28.4.0 image at v0.8.0, with their caveats, in [`examples/`](examples/README.md).
 - **Field pilots:** Gitea and Miniflux images, exact APK inventory, and an audit of the inferred
   layer in [`pilot-field.md`](pilot-field.md); Debian 12.15 amd64/arm64 rootfs, exact dpkg
-  inventory, in [`pilot-dpkg.md`](pilot-dpkg.md); Rocky Linux 9 sqlite rpmdb, 147/147 packages
-  against `rpm -qa`, in [`pilot-rpm.md`](pilot-rpm.md). The Gitea audit drove T-22, which removed
-  85 of its 151 inferred entries without touching the 87 confirmed packages, and T-23, which added
+  inventory, in [`pilot-dpkg.md`](pilot-dpkg.md); Rocky Linux 9 sqlite rpmdb on amd64 and arm64,
+  147/147 packages against `rpm -qa` on both, in [`pilot-rpm.md`](pilot-rpm.md); fzf 0.76.0 Go
+  binary under the 8 MiB cap, exact module graph, in [`pilot-go-small.md`](pilot-go-small.md);
+  starship 1.28.0 large non-Go binary gap, in
+  [`pilot-large-non-go.md`](pilot-large-non-go.md). The Gitea audit drove T-22, which removed 85
+  of its 151 inferred entries without touching the 87 confirmed packages, and T-23, which added
   the application module graphs without growing the review queue.
 - **Assurance:** end-to-end determinism guards (byte-identical output, timestamps the only
   permitted difference), a 30 s ceiling on the 20-app pilot scan, and Hypothesis fuzzing for
   every parser and container-layer precedence.
 - **Process:** CI, CodeQL, dependency review, PR-title check, release workflow, wiki sync, ADRs,
-  RFC process, triage and release docs.
+  RFC process, triage and release docs. External actions are pinned to full commit SHAs; Dependabot
+  updates pins and Python dependencies.
 
 Full detail: [`TASKS.md`](../TASKS.md), [`CHANGELOG.md`](../CHANGELOG.md), [`ARCHITECTURE.md`](../ARCHITECTURE.md).
 
@@ -124,23 +136,22 @@ Full detail: [`TASKS.md`](../TASKS.md), [`CHANGELOG.md`](../CHANGELOG.md), [`ARC
 
 ## 4. Release and next steps
 
-Every M0–M6 card plus the field-driven **T-22** through **T-28** are `[done]`, and **`v0.8.0`** is
-released following [`docs/release-process.md`](release-process.md).
+Every M0–M6 card plus the field-driven **T-22** through **T-33** are `[done]`. **`v0.8.0`** is
+released following [`docs/release-process.md`](release-process.md); T-29–T-33 are on `main` and
+unreleased.
 
 **Next queue, in order:**
 
-1. **Write the M7 RFC (first).** No M7 code starts before it is accepted. Candidate scope from the
-   field pilots: absolute symlinks inside a scanned rootfs, non-Go large binaries, Berkeley
-   DB/NDB rpmdb, arm64 RPM, dependency relationships, and Debian licence text. The RFC must pick
-   a bounded subset and define exit gates; see [`ROADMAP.md`](../ROADMAP.md) and
-   [`docs/rfc-process.md`](rfc-process.md).
-2. **Extend the field pilot to a Go application binary under 8 MiB.** This measures the small-file
-   build-info path on a real tree; Gitea and Miniflux only cover the above-cap path.
-3. **Decide the absolute-symlink policy.** Re-rooting links inside a rootfs is security-sensitive;
-   it needs an ADR or RFC before code. Do not silently change containment.
-4. **Then pick from the remaining pilot gaps:** non-Go large binaries, arm64 RPM, or dependency
-   relationships. Each needs its own bounded design.
-5. Keep `docs/handoff.md`, the wiki, `ROADMAP.md`, and `TASKS.md` in sync as part of each change.
+1. **Review the M7 RFC (first).** Draft RFC 0001
+   ([PR #71](https://github.com/nigamelastic/sbom-lite/pull/71)) proposes dependency relationships
+   and licence evidence. Its file is on the RFC branch until review completes. It needs a maintainer decision after
+   the review period; no M7 implementation cards until accepted.
+2. **Decide the absolute-symlink policy.** Proposed ADR 0007 ([PR #75](https://github.com/nigamelastic/sbom-lite/pull/75))
+   recommends keeping conservative host containment. It needs a maintainer decision; do not silently
+   change containment.
+3. **Then pick from the remaining pilot gaps:** non-Go large binaries, BDB/NDB decoding, or the next
+   item accepted in the M7 RFC. Each needs its own bounded design.
+4. Keep `docs/handoff.md`, the wiki, `ROADMAP.md`, and `TASKS.md` in sync as part of each change.
 
 Do not add M7 cards to `TASKS.md` until the RFC is accepted. Small fixes and field reports that do
 not change the contract can still use normal task cards.
@@ -153,8 +164,8 @@ not change the contract can still use normal task cards.
   accepted; the candidate gaps are listed in [`ROADMAP.md`](../ROADMAP.md).
 - **Format direction.** CycloneDX 1.6 and SPDX 3.0 are additive but are product decisions; write an
   RFC in `docs/rfcs/` first, then an ADR in `docs/adr/`.
-- **Ecosystem priority.** Homebrew/Nix are done; Snap/Flatpak/JAR/Electron should be re-ranked by
-  actual user requests rather than guesswork.
+- **Ecosystem priority.** Homebrew/Nix are done; Java/JVM, .NET/C#, Snap/Flatpak, and Electron
+  should be re-ranked by actual user requests rather than guesswork.
 - **PyPI release gate.** The `pypi` environment requires explicit approval by design; do not remove
   that protection.
 
@@ -195,11 +206,14 @@ not change the contract can still use normal task cards.
 - Go build info is linker-written and unsigned. Pre-1.18 pointer layouts, binaries whose section
   headers were removed, and modules replaced by a local directory are not covered.
 - The sqlite rpmdb is read immutable, so a non-empty `-wal` file is warned about and its recent
-  transactions may be missing. Berkeley DB and NDB rpmdb formats are not decoded.
+  transactions may be missing. Berkeley DB (`Packages`) and NDB (`Packages.db`) rpmdb formats are
+  not decoded; they are detected and reported as skipped.
 - RPM licence expressions longer than 256 characters are omitted with a warning because they do
   not fit the component field.
 - Nix store paths are names, not a database; outputs and unversioned paths are skipped.
-- Snap, Flatpak, JAR, and Electron metadata are not collected yet.
+- Java/JVM (JAR manifests, Maven/Gradle), .NET/C# (NuGet, `.deps.json`), PHP/Composer,
+  Swift/CocoaPods, Dart, Elixir, Snap, Flatpak, and Electron metadata are not collected yet;
+  versioned filenames or strings may still become low-confidence heuristic leads.
 - Schema validation covers CycloneDX 1.5 and SPDX 2.3 only, because those are the only formats
   the exporters emit.
 - Not a certified SBOM and not a vulnerability scanner.

@@ -12,6 +12,11 @@ source code, build file, or existing SBOM. Every scan is offline, read-only, and
 | Debian | 12.15 slim, amd64 | 88/88 dpkg | 156 | 68 | 2.09 s | [pilot-dpkg.md](https://github.com/nigamelastic/sbom-lite/blob/main/docs/pilot-dpkg.md) |
 | Debian | 12.15 slim, arm64 | 88/88 dpkg | 155 | 67 | 2.30 s | [pilot-dpkg.md](https://github.com/nigamelastic/sbom-lite/blob/main/docs/pilot-dpkg.md) |
 | Rocky | Linux 9 container base | 147/147 rpm | 484 | 336 | 4.78 s | [pilot-rpm.md](https://github.com/nigamelastic/sbom-lite/blob/main/docs/pilot-rpm.md) |
+| Rocky arm64 | Linux 9 container base | 147/147 rpm | 482 | 334 | 5.36 s | [pilot-rpm.md](https://github.com/nigamelastic/sbom-lite/blob/main/docs/pilot-rpm.md) |
+| Go binary | fzf 0.76.0 (5.4 MiB) | 9/9 Go identities | 9 | 9 | 0.28 s | [pilot-go-small.md](https://github.com/nigamelastic/sbom-lite/blob/main/docs/pilot-go-small.md) |
+| Large non-Go | starship 1.28.0 (11.6 MiB) | skipped by read cap | 0 | 0 | 0.20 s | [pilot-large-non-go.md](https://github.com/nigamelastic/sbom-lite/blob/main/docs/pilot-large-non-go.md) |
+| Java JAR | commons-lang3 3.14.0 | heuristic filename lead | 1 | 1 | 0.21 s | [pilot-java-dotnet.md](https://github.com/nigamelastic/sbom-lite/blob/main/docs/pilot-java-dotnet.md) |
+| .NET package | Newtonsoft.Json 13.0.3 | no parser; 0 components | 0 | 0 | 0.47 s | [pilot-java-dotnet.md](https://github.com/nigamelastic/sbom-lite/blob/main/docs/pilot-java-dotnet.md) |
 
 “Inferred” counts every `method="inferred"` component, including Go build-info modules at `0.8`.
 “Components” includes confirmed and inferred identities. The package-inventory column compares
@@ -37,16 +42,47 @@ signature verification.
   still walked.
 - The arm64 tree was scanned on an x86_64 host; no target binary was executed.
 
-## Rocky Linux 9 (sqlite rpmdb)
+## Rocky Linux 9 (sqlite rpmdb, amd64 and arm64)
 
-- 147 packages in `var/lib/rpm/rpmdb.sqlite`; independent ground truth from the rootfs `rpm -qa`.
-- 147/147 RPM identities, plus one Python `libcomps` egg-info from site-packages.
-- 144/147 RPM licence expressions stored; three glibc expressions exceed the 256-character field
-  and are omitted with a warning.
+- 147 packages in `var/lib/rpm/rpmdb.sqlite` on both architectures; independent ground truth from
+  the rootfs `rpm -qa`.
+- 147/147 RPM identities on each, plus one Python `libcomps` egg-info from site-packages.
+- 144/147 RPM licence expressions stored on each; three glibc expressions exceed the
+  256-character field and are omitted with a warning.
 - `mode=ro&immutable=1` left the database directory unchanged: no WAL, SHM, journal, or mtime
   changes.
-- 166 skipped paths: broken symlinks, internal absolute symlinks, permission-denied files, and one
-  9 MB cracklib dictionary above the read cap.
+- amd64: 484 components, 336 inferred, 166 skipped, 4.78 s. arm64: 482 components, 334 inferred,
+  88 skipped, 5.36 s (read as data on an x86_64 host; no arm64 binary executed).
+- Skips: broken symlinks, internal absolute symlinks, permission-denied files, and one 9 MB
+  cracklib dictionary above the read cap.
+
+## fzf 0.76.0 (Go binary under the cap)
+
+- 5.4 MiB static Go binary from a public GitHub release, asset and binary hashes recorded.
+- 9 `golang` components: main module, standard library, and 7 dependencies, all `inferred` at 0.8.
+- Exact parity with `go version -m`; evidence offsets point at the `go1.27.5`, `mod\t`, and
+  `dep\t` lines in the binary.
+- No skipped paths, 0.28 s scan, 8.3 KiB SBOM, byte-identical repeats. The review queue is empty
+  because 0.8 is above the 0.7 threshold; the components are still `inferred`, not package facts.
+
+## starship 1.28.0 (large non-Go binary)
+
+- 11.6 MiB static-pie Rust binary above the 8 MiB cap, asset and binary hashes recorded.
+- Reported as one skipped path with the read-cap reason; 0 components, complete, deterministic.
+- No `.note.package`, Go build-info magic, or other structured package metadata section; `.comment`
+  contains only the compiler string and is not a component identity.
+- Confirms the non-Go large-binary gap is honest and needs a format-specific M7 design, not a
+  larger blanket read cap.
+
+## Java JAR and .NET package
+
+- Apache Commons Lang 3.14.0 JAR: one `commons-lang3 3.14.0` generic inferred lead at 0.5 from its
+  versioned filename. The embedded `pom.properties` (`groupId`, `artifactId`, `version`) and
+  manifest are not read. The same JAR renamed without a version yields zero components.
+- Newtonsoft.Json 13.0.3 NuGet package tree: zero components, zero skipped, complete. The `.nuspec`
+  (id/version/MIT/dependencies) and DLL files are ignored; no false positives.
+- Future archive support needs a bounded ZIP reader (central directory + tiny metadata allowlist),
+  no extraction to disk, and it is a new collector family requiring an RFC.
 
 ## What the pilots establish
 
@@ -65,7 +101,8 @@ signature verification.
   that packages are trustworthy or correctly signed.
 - Images are public container bases, not running systems. Post-build changes are outside the
   measurement.
-- Alpine, Debian, and Rocky are covered; other distributions and arm64 RPM remain unmeasured.
+- Alpine, Debian, Rocky amd64/arm64, one small Go binary, and one Java/.NET sample are covered;
+  other distributions, other Go build modes, and other Java/.NET layouts remain unmeasured.
 - Absolute symlinks inside a scanned rootfs are still treated as host escapes; their targets are
   walked, but the link name is not used as evidence.
 - Non-Go large binaries remain skipped, and the RPM Berkeley DB/NDB formats are not decoded.

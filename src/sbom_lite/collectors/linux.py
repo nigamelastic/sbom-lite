@@ -39,6 +39,10 @@ _RPM_SQLITE_CANDIDATES = (
     ("var", "lib", "rpm", "rpmdb.sqlite"),
     ("usr", "lib", "sysimage", "rpm", "rpmdb.sqlite"),
 )
+_RPM_NDB_CANDIDATES = (
+    ("var", "lib", "rpm", "Packages.db"),
+    ("usr", "lib", "sysimage", "rpm", "Packages.db"),
+)
 _APK_INSTALLED = ("lib", "apk", "db", "installed")
 
 _RPM_LINE = re.compile(
@@ -361,9 +365,20 @@ def collect_rpm(
         )
         break
 
+    ndb_exports = [
+        relative_posix(root, path)
+        for parts in _RPM_NDB_CANDIDATES
+        if (path := safe_path(root, *parts)) is not None and path.is_file()
+    ]
+
     if binary_exports and not sqlite_found:
         result.warnings.append(
             f"{', '.join(binary_exports)} is a binary rpm database and was skipped; "
+            "supply a text export of 'rpm -qa' or an sqlite rpmdb"
+        )
+    if ndb_exports and not sqlite_found and not result.components:
+        result.warnings.append(
+            f"{', '.join(ndb_exports)} is an NDB rpm database and was skipped; "
             "supply a text export of 'rpm -qa' or an sqlite rpmdb"
         )
 

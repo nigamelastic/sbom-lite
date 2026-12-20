@@ -2,9 +2,9 @@
 
 Claim one card. **Read-only guarantee applies to every task.** Status: `[planned]` → `[in progress]` → `[review]` → `[done]`.
 
-**Current queue:** T-01–T-28 are `[done]`; there is no active card. The next step is the
-M7 RFC in `docs/rfcs/`, not a new implementation card. Do not add M7 cards until that RFC is
-accepted. See [`docs/handoff.md`](docs/handoff.md) section 4.
+**Current queue:** T-01–T-34 are `[done]`; there is no active implementation card. M7 draft
+RFC 0001 (PR #71) and proposed ADR 0007 (PR #75) are open for review; do not add M7 cards until
+the RFC is accepted. See [`docs/handoff.md`](docs/handoff.md) section 4.
 
 ---
 
@@ -561,3 +561,122 @@ All CLI commands, the pilot corpus, and precision/recall measurement are impleme
 
 **Files:** `collectors/linux.py`, `collectors/base.py`, tests, `docs/pilot-rpm.md`, docs.
 **Estimate:** 4 h. **Depends on:** T-02, T-04.
+
+---
+
+## T-29 — Field pilot: Go binary under 8 MiB `[done]`
+
+**Steps**
+1. Pick a public Go application release whose binary is below the 8 MiB read cap, pin the release
+   archive and binary by SHA-256, and record the `go version -m` ground truth.
+2. Scan the extracted binary offline and compare the main module, standard library, and every
+   dependency with `go version -m`; verify evidence offsets point at header lines.
+3. Record provenance, results, review queue, determinism, and limitations in
+   `docs/pilot-go-small.md`.
+4. Update README, handoff, roadmap, changelog, and the wiki Field-Pilots page.
+
+**Acceptance criteria**
+- The small-file build-info path is exercised (whole file under 8 MiB, no ELF-section read).
+- Module identities match `go version -m` exactly; all components remain `inferred` at 0.8.
+- Scan is complete, has no skipped paths, and is byte-identical on repeat.
+
+**Files:** `docs/pilot-go-small.md`, docs, wiki. **Estimate:** 1 h. **Depends on:** T-23.
+
+---
+
+## T-30 — RPM field pilot on arm64 `[done]`
+
+**Steps**
+1. Pull the pinned Rocky Linux 9 aarch64 container base, record the artifact SHA-256, OCI manifest,
+   layer digest, and rootfs size.
+2. Scan offline with `sbom-lite` and compare every RPM `(name, version)` pair against `rpm -qa` run
+   by the x86_64 measurement helper against the arm64 rpmdb (the database format is
+   architecture-independent; no arm64 binary is executed).
+3. Extend `docs/pilot-rpm.md` with amd64/arm64 results, licences, skips, timing, determinism, and
+   limitations.
+4. Update README, handoff, roadmap, changelog, and the wiki Field-Pilots page.
+
+**Acceptance criteria**
+- 147/147 ARM64 rpmdb identities match `rpm -qa`; no missing, extra, or version mismatches.
+- Scan is complete, deterministic, and reports the same 144 licence expressions and 3 omissions.
+- The report states that the tree is read as data on an x86_64 host.
+
+**Files:** `docs/pilot-rpm.md`, docs, wiki. **Estimate:** 1 h. **Depends on:** T-28, T-29.
+
+---
+
+## T-31 — Report NDB rpm databases honestly `[done]`
+
+**Steps**
+1. Detect `var/lib/rpm/Packages.db` and `/usr/lib/sysimage/rpm/Packages.db` (RPM NDB format)
+   when no sqlite or text rpmdb is readable, and emit a warning that the format is unsupported.
+2. Keep behavior unchanged for text exports, binary Berkeley DB (`Packages`), and sqlite rpmdb.
+3. Add synthetic tests for both NDB locations and a mixed tree with sqlite plus NDB.
+4. Update limitations, handoff, roadmap, changelog, and wiki.
+
+**Acceptance criteria**
+- An NDB-only tree returns no components and a warning naming the NDB database.
+- A sqlite rpmdb alongside an NDB file still reports sqlite packages with no unsupported warning.
+- Existing text-export and binary-database tests remain green.
+
+**Files:** `collectors/linux.py`, tests, docs. **Estimate:** 1 h. **Depends on:** T-04, T-28.
+
+---
+
+## T-32 — Pin GitHub Actions to commit SHAs `[done]`
+
+**Steps**
+1. Resolve every third-party action used by the CI, CodeQL, dependency-review, and release
+   workflows to its current release commit, keeping a version comment for updates.
+2. Pin the PyPI trusted-publishing action to its commit on `release/v1` instead of the moving
+   branch.
+3. Keep Dependabot's GitHub Actions updates enabled and document the pinning policy.
+4. Validate the workflows on a pull request, including CodeQL, dependency review, secret scan,
+   package build, and release-workflow syntax.
+
+**Acceptance criteria**
+- No workflow uses a mutable tag or branch for an external action.
+- The release workflow still uses OIDC trusted publishing (no token, no secrets added).
+- All required checks pass with the pinned SHAs.
+
+**Files:** `.github/workflows/*.yml`, docs. **Estimate:** 1 h. **Depends on:** T-01, T-26.
+
+---
+
+## T-33 — Field pilot: large non-Go binary `[done]`
+
+**Steps**
+1. Pick a public non-Go application release above the 8 MiB cap, pin the archive and binary by
+   SHA-256, and confirm it has no Go build info or package-metadata section.
+2. Scan the extracted binary offline; record components, skipped paths, completeness, timing,
+   determinism, and the skip reason.
+3. Record provenance, findings, and limitations in `docs/pilot-large-non-go.md`.
+4. Update README, handoff, roadmap, changelog, and wiki Field-Pilots.
+
+**Acceptance criteria**
+- The binary is reported as skipped for the read cap, with zero invented components.
+- The report distinguishes the measured gap from a regression and links it to M7 scope.
+- No code or contract changes are needed for the report.
+
+**Files:** `docs/pilot-large-non-go.md`, docs, wiki. **Estimate:** 1 h. **Depends on:** T-23, T-29.
+
+---
+
+## T-34 — Field pilot: Java JAR and .NET package `[done]`
+
+**Steps**
+1. Pin one public Java JAR and one public NuGet package by SHA-256 and record the embedded
+   Maven/manifest and `.nuspec` metadata.
+2. Scan both extracted trees offline and record components, confidence, skipped paths,
+   completeness, timing, and determinism.
+3. Document what is currently recognized (heuristic filename lead for Java; nothing for .NET),
+   what metadata is ignored, and the bounded archive-reading requirements for a future collector.
+4. Update README, limitations, handoff, roadmap, changelog, and wiki Field-Pilots.
+
+**Acceptance criteria**
+- Java scan produces only the versioned-filename heuristic lead at 0.5.
+- .NET scan produces zero components with no false positives and reports complete.
+- No JAR/NuGet archive is extracted to disk by the scanner; both scans are deterministic.
+- The report states that no Java/JVM or .NET/C# collector exists yet.
+
+**Files:** `docs/pilot-java-dotnet.md`, docs, wiki. **Estimate:** 1 h. **Depends on:** T-22, T-06.

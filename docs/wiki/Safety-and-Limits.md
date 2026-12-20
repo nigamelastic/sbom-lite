@@ -28,12 +28,18 @@ below 0.7 is queued for review. The bundled index is synthetic.
 
 Repository hygiene is part of the build: TruffleHog scans the checked-out tree and full git history
 offline, the pytest secret guard scans every tracked file, and a package-build job inspects the
-wheel and sdist before they can be published. See
+wheel and sdist before they can be published. External GitHub Actions are pinned to full commit
+SHAs; the PyPI trusted-publishing action is pinned on `release/v1` and uses OIDC, not a stored
+token. See
 [Secret hygiene](https://github.com/nigamelastic/sbom-lite/blob/main/docs/secret-hygiene.md).
 
-Package licences are reported only when the database carries them. RPM headers provide a `LICENSE`
-tag; expressions longer than the 256-character component field are omitted with a warning. Debian
-copyright files are not parsed. A missing licence means "not found", not "no licence".
+Berkeley DB (`Packages`) and NDB (`Packages.db`) rpmdb formats are detected and reported as skipped;
+they are never decoded. No Java/JVM or .NET/C# collectors exist; versioned filenames or strings
+may still become low-confidence heuristic leads only (see
+[Field pilots](Field-Pilots)). Package licences are reported only when the
+database carries them. RPM headers provide a `LICENSE` tag; expressions longer than the
+256-character component field are omitted with a warning. Debian copyright files are not parsed.
+A missing licence means "not found", not "no licence".
 
 Read [docs/safety-review.md](https://github.com/nigamelastic/sbom-lite/blob/main/docs/safety-review.md)
 and [docs/limitations.md](https://github.com/nigamelastic/sbom-lite/blob/main/docs/limitations.md).

@@ -4,6 +4,34 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project aims to follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Security
+
+- Every GitHub Actions workflow step now pins its external action to a full commit SHA, with a
+  version comment for Dependabot updates. The PyPI trusted-publishing step is pinned to a commit
+  on `release/v1` instead of the moving branch; OIDC trusted publishing is unchanged.
+
+### Fixed
+
+- NDB rpm databases (`var/lib/rpm/Packages.db` and `/usr/lib/sysimage/rpm/Packages.db`) are now
+  detected and reported as unsupported instead of being silently ignored. A sqlite rpmdb in the
+  same tree still takes precedence without an unsupported-format warning.
+
+### Added
+
+- A field pilot on a real Go binary under the 8 MiB cap: `fzf` 0.76.0 reports 9 `golang` components
+  (main, stdlib, 7 modules) matching `go version -m`, with byte-offset evidence and no skipped
+  paths. See [`docs/pilot-go-small.md`](docs/pilot-go-small.md).
+- Expanded the Rocky Linux 9 RPM field pilot to arm64: 147/147 packages match `rpm -qa`, with 144
+  licence expressions and deterministic scans; see [`docs/pilot-rpm.md`](docs/pilot-rpm.md).
+- A field report on a large non-Go binary: `starship` 1.28.0 (11.6 MiB) is skipped by the read cap
+  with zero invented components and no structured package metadata section; see
+  [`docs/pilot-large-non-go.md`](docs/pilot-large-non-go.md).
+- A Java and .NET field pilot: Apache Commons Lang 3.14.0 JAR yields only a 0.5 filename lead
+  (its Maven metadata is ignored); Newtonsoft.Json 13.0.3 yields zero components and no false
+  positives. See [`docs/pilot-java-dotnet.md`](docs/pilot-java-dotnet.md).
+
 ## [0.8.0] - 2026-12-14
 
 ### Added

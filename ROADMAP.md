@@ -13,12 +13,12 @@ The read-only guarantee is a gate for **every** milestone.
 | M4 Exporters & diff | Done — CycloneDX 1.5, SPDX 2.3, and diff released |
 | M5 CLI & pilot | Done — CLI, pilot corpus, release workflow, and v0.4.0 |
 | M6 Coverage & assurance | Done — released in v0.5.0 |
-| Post-M6 field hardening | Done — T-22 (v0.6.0), T-23 (v0.7.0), T-24/T-25/T-26 (v0.7.1), T-27 artifact checks and T-28 sqlite rpmdb (v0.8.0) |
+| Post-M6 field hardening | Done — T-22 (v0.6.0), T-23 (v0.7.0), T-24/T-25/T-26 (v0.7.1), T-27 artifact checks and T-28 sqlite rpmdb (v0.8.0); T-29/T-30/T-33/T-34 field reports, T-31 NDB reporting and T-32 action pinning (unreleased) |
 
 No milestone is marked done until every card in it reaches `[done]` in `TASKS.md`.
 
-**Latest release:** `v0.8.0` (GitHub and PyPI). **Unreleased on `main`:** nothing. **Next
-milestone:** M7, to be defined by RFC.
+**Latest release:** `v0.8.0` (GitHub and PyPI). **Unreleased on `main`:** T-29/T-30/T-33/T-34 field reports, T-31 NDB reporting and T-32 action pinning.
+**Next milestone:** M7, RFC 0001 under review.
 **Field validation:** Gitea 28.4.0 and Miniflux 2.3.6 images scanned; package-database inventory
 exact. The generated audit in [`docs/pilot-field.md`](docs/pilot-field.md) drove T-22, which reduced
 inferred entries from 151 to 66 (Gitea) and 6 to 5 (Miniflux) and cut Gitea scan time from 11.8 s
@@ -114,20 +114,24 @@ determinism and performance guards, a wider read-only guard, and parser fuzzing.
 
 ---
 
-## M7 — Not yet defined
+## M7 — RFC under review
 
-No M7 implementation starts until an RFC in [`docs/rfcs/`](docs/rfcs/) is accepted. The first
-action is to write that RFC; do not add M7 cards to `TASKS.md` before acceptance.
+Draft [RFC 0001](https://github.com/nigamelastic/sbom-lite/pull/71) (dependency relationships and
+licence evidence) is open for the 14-day review period in PR #71. No M7 implementation starts until an RFC
+is accepted; do not add M7 cards to `TASKS.md` before then.
 
 Candidate scope from the field pilots, to be narrowed by the RFC:
 
-- **Absolute symlinks inside a rootfs.** Decide whether to re-root absolute targets inside the scan
-  root or keep the conservative host-containment policy. Security-sensitive; needs an ADR.
-- **Non-Go large binaries.** Targeted, bounded metadata readers for formats other than Go
-  `.go.buildinfo`; no blanket increase of the 8 MiB cap.
-- **RPM coverage.** Berkeley DB/NDB databases and an arm64 field target.
+- **Absolute symlinks inside a rootfs.** Proposed [ADR 0007](https://github.com/nigamelastic/sbom-lite/pull/75)
+  recommends keeping the conservative host-containment policy; decision pending.
+- **Non-Go large binaries.** T-33 confirms the skip is clean and no structured metadata section
+  is present in a large Rust binary; any targeted reader still needs a bounded, evidence-backed
+  format. No blanket increase of the 8 MiB cap.
+- **RPM coverage.** Berkeley DB/NDB databases (the arm64 target is now covered by T-30).
 - **Relationships and licences.** Dependency edges for CycloneDX/SPDX, and Debian copyright parsing
   with a clear SPDX-expression policy.
+- **Java/JVM and .NET/C# coverage.** T-34 measures the current gap; a bounded archive-metadata
+  reader would be a new collector family and needs an RFC.
 - **Format direction.** CycloneDX 1.6 / SPDX 3.0 are product decisions and need their own RFC.
 
 **Exit gate (to be finalized by the accepted RFC):** read-only, bounded, no network by default,
@@ -148,4 +152,6 @@ M6 work is independent of the field pilot. The pilot ran after M6 on public cont
 tracked outside the milestone table; it produced T-22 (inference de-noising, v0.6.0), T-23 (Go
 build info from large binaries, v0.7.0), and T-24 (per-path skip counts), T-25 (Debian dpkg
 validation on amd64/arm64), and T-26 (repository secret scanning), all in v0.7.1; T-27
-(release-artifact checks) and T-28 (sqlite rpmdb) in v0.8.0.
+(release-artifact checks) and T-28 (sqlite rpmdb) in v0.8.0; T-29 (small-Go field report), T-30
+(arm64 RPM), T-31 (NDB reporting), T-32 (pinned actions), and T-33 (large non-Go field report)
+on `main`. M7 draft RFC 0001 is open for review.

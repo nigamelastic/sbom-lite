@@ -26,6 +26,22 @@ next milestone is to be defined by RFC. See the
 
 ## Recent changes
 
+- **T-34 — Java/.NET field pilot.** Commons Lang JAR gets only a filename lead; Newtonsoft.Json
+  NuGet tree yields zero components. See [Field pilots](Field-Pilots).
+- **T-33 — large non-Go binary pilot.** starship 1.28.0 (11.6 MiB) is skipped cleanly with 0
+  components; no structured metadata section exists. See [Field pilots](Field-Pilots).
+- **T-32 — pinned GitHub Actions.** Every workflow action is pinned to a full commit SHA; Dependabot
+  keeps pins and Python dependencies current.
+- **T-31 — NDB rpm detection.** NDB `Packages.db` trees now report an unsupported-format warning
+  instead of being silently ignored; sqlite still takes precedence.
+- **T-30 — arm64 RPM pilot.** Rocky Linux 9 aarch64 reports 147/147 packages matching `rpm -qa`,
+  with 144 licence expressions and deterministic scans. See [Field pilots](Field-Pilots).
+- **T-29 — small Go binary pilot.** fzf 0.76.0 (5.4 MiB) reports 9 `golang` components matching
+  `go version -m`, no skipped paths. See [Field pilots](Field-Pilots).
+- **M7 RFC draft.** RFC 0001 (dependency relationships and licence evidence) is open for review;
+  no M7 implementation cards until accepted.
+- **ADR 0007 proposed.** Keep host containment for absolute symlinks inside scanned rootfs trees;
+  open for decision in PR #75.
 - **T-28 — sqlite rpmdb.** RPM 4.16+ `rpmdb.sqlite` is read read-only and immutable, with bounded
   headers. Rocky Linux 9 reports 147/147 packages against `rpm -qa`. See
   [Field pilots](Field-Pilots).
