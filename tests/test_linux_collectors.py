@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
 from sbom_lite.collectors.linux import (
     collect_apk,
     collect_dpkg,
@@ -82,6 +84,22 @@ def test_collect_rpm_skips_binary_database(assert_read_only: ReadOnlyGuard) -> N
 
     assert result.components == []
     assert any("binary rpm database" in warning for warning in result.warnings)
+
+
+@pytest.mark.parametrize(
+    "relative",
+    ["var/lib/rpm/Packages.db", "usr/lib/sysimage/rpm/Packages.db"],
+)
+def test_collect_rpm_reports_ndb_database(tmp_path: Path, relative: str) -> None:
+    database = tmp_path / relative
+    database.parent.mkdir(parents=True)
+    database.write_bytes(b"\x00synthetic NDB database")
+
+    with ReadOnlyGuard():
+        result = collect_rpm(tmp_path)
+
+    assert result.components == []
+    assert any("NDB rpm database" in warning for warning in result.warnings)
 
 
 def test_collect_apk_parses_installed_database(assert_read_only: ReadOnlyGuard) -> None:

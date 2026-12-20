@@ -38,6 +38,11 @@ vulnerability-free.
   local directory is dropped because the version that was actually built is unknown.
 - **Stripped binaries** may contain no usable strings.
 - **Minified or bundled JavaScript** rarely preserves package names and versions.
+- **No Java/JVM or .NET/C# collectors.** JAR manifests, Maven/Gradle metadata, NuGet packages,
+  `.deps.json`, and assembly metadata are not parsed. A versioned `name-1.2.3.jar` filename or a
+  printable string can still become a low-confidence heuristic lead, and a local hash index can
+  identify an exact file hash. PHP/Composer, Swift/CocoaPods, Dart, and Elixir are also not
+  collected. See [`pilot-java-dotnet.md`](pilot-java-dotnet.md) for the measured behavior.
 - **Renamed or vendored code** loses its provenance.
 - **Symlinks are not used for inference.** The target is read under its real path, so a version
   that exists only in a symlink's name is not reported. Symlinks that escape the scan root are
@@ -49,8 +54,8 @@ vulnerability-free.
   product banner can be missed along with the false positives it avoids.
 - **Binary package databases.** The sqlite rpmdb (`var/lib/rpm/rpmdb.sqlite`, RPM 4.16+) is read
   read-only and immutable, with at most 64 KiB of each package header and 10,000 packages per scan.
-  Berkeley DB (`Packages`) and NDB (`Packages.db`) formats are not decoded; supply a text export
-  instead. A binary file is never misread as text.
+  Berkeley DB (`Packages`) and NDB (`Packages.db`) formats are not decoded; they are detected and
+  reported as skipped, so supply a text export instead. A binary file is never misread as text.
 - **Homebrew receipts are unsigned.** A readable `INSTALL_RECEIPT.json` gives confidence `0.9`,
   not `1.0`. A missing or malformed receipt falls back to the Cellar directory name at
   confidence `0.8` and is marked `inferred`.

@@ -114,6 +114,17 @@ def test_sqlite_read_is_immutable_and_leaves_no_side_files(tmp_path: Path) -> No
     assert set(after) == {RPMDB.name}
 
 
+def test_sqlite_rpmdb_wins_over_ndb_and_suppresses_unsupported_warning(tmp_path: Path) -> None:
+    _write_rpmdb(tmp_path, [("synthetic-rpm-core", "1.0", "1")])
+    ndb = tmp_path / "var/lib/rpm/Packages.db"
+    ndb.write_bytes(b"\x00synthetic NDB database")
+
+    result = collect_rpm(tmp_path)
+
+    assert [component.name for component in result.components] == ["synthetic-rpm-core"]
+    assert not any("NDB rpm database" in warning for warning in result.warnings)
+
+
 def test_usr_lib_sysimage_location_is_read(tmp_path: Path) -> None:
     _write_rpmdb(
         tmp_path,

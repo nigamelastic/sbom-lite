@@ -131,10 +131,14 @@ sbom-lite --help
 | T-28 | Read the sqlite rpm database | `collectors/linux.py`, `collectors/base.py`, tests, `docs/pilot-rpm.md` |
 | T-29 | Field pilot: Go binary under 8 MiB | `docs/pilot-go-small.md`, docs, wiki |
 | T-30 | RPM field pilot on arm64 | `docs/pilot-rpm.md`, docs, wiki |
+| T-31 | Report NDB rpm databases honestly | `collectors/linux.py`, tests, docs |
+| T-32 | Pin GitHub Actions to commit SHAs | `.github/workflows/*.yml`, docs |
+| T-33 | Field pilot: large non-Go binary | `docs/pilot-large-non-go.md`, docs, wiki |
+| T-34 | Field pilot: Java JAR and .NET package | `docs/pilot-java-dotnet.md`, docs, wiki |
 
-**Current queue:** T-01–T-30 are done. There is no active implementation card. M7 draft RFC 0001
-is open for review in PR #71; do not add M7 implementation cards until it is accepted. See
-[`docs/handoff.md`](docs/handoff.md) section 4.
+**Current queue:** T-01–T-34 are done. There is no active implementation card. M7 draft RFC 0001
+(PR #71) and proposed ADR 0007 (PR #75) are open for review; do not add M7 implementation cards
+until the RFC is accepted. See [`docs/handoff.md`](docs/handoff.md) section 4.
 
 ---
 
