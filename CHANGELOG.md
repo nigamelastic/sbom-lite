@@ -11,6 +11,8 @@ All notable changes to this project are documented here. The format follows
 - Every GitHub Actions workflow step now pins its external action to a full commit SHA, with a
   version comment for Dependabot updates. The PyPI trusted-publishing step is pinned to a commit
   on `release/v1` instead of the moving branch; OIDC trusted publishing is unchanged.
+- CI lints all GitHub Actions workflow files with actionlint 1.7.12, installed from a
+  checksum-verified release.
 
 ### Fixed
 
