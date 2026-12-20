@@ -84,7 +84,8 @@ URI used by the redaction tests. Scope, results, and the allowlist policy are in
 [`secret-hygiene.md`](secret-hygiene.md).
 
 External GitHub Actions are pinned to full commit SHAs with version comments; Dependabot keeps
-the pins and Python dependencies current. The release pipeline uses OIDC trusted publishing and
+the pins and Python dependencies current. Workflow files are linted in CI with actionlint 1.7.12, installed from a
+checksum-pinned release. The release pipeline uses OIDC trusted publishing and
 never stores a PyPI token.
 
 ---
